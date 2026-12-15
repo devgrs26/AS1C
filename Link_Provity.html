@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workspace &amp; Data Tools</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: #f8fafc; color: #1e293b; padding: 20px 16px; line-height: 1.5; }
+    .container { max-width: 1140px; margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 22px; }
+    .header h1 { font-size: 1.6rem; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+    .header p { font-size: 0.9rem; color: #64748b; }
+    .controls { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 22px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
+    .search-wrap { position: relative; flex: 1 1 280px; }
+    .search-wrap input { width: 100%; padding: 10px 14px 10px 36px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.9rem; outline: none; background: #f8fafc; }
+    .search-wrap input:focus { border-color: #2563eb; background: #ffffff; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+    .search-wrap span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 0.9rem; color: #94a3b8; pointer-events: none; }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .f-btn { padding: 7px 12px; border-radius: 10px; border: none; font-size: 0.78rem; font-weight: 600; cursor: pointer; background: #f1f5f9; color: #475569; transition: 0.15s; }
+    .f-btn.active { background: #2563eb; color: #ffffff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 4px rgba(15,23,42,0.04); transition: transform 0.2s, box-shadow 0.2s; }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(15,23,42,0.07); border-color: #cbd5e1; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .icon-box { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; }
+    .badge { font-size: 0.7rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+    .card h3 { font-size: 1.02rem; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+    .card p { font-size: 0.84rem; color: #64748b; margin-bottom: 16px; }
+    .btn-open { display: block; width: 100%; text-align: center; padding: 10px 14px; background: #2563eb; color: #ffffff; text-decoration: none; font-size: 0.86rem; font-weight: 600; border-radius: 10px; transition: background 0.15s; }
+    .btn-open:hover { background: #1d4ed8; }
+    .empty { display: none; text-align: center; padding: 36px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; color: #64748b; font-size: 0.9rem; }
+    @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Workspace &amp; Data Tools</h1>
+      <p>Portal Internal, Web App &amp; Utilitas Pengolahan Data (35 Aplikasi)</p>
+    </div>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <span>🔍</span>
+        <input type="text" id="q" placeholder="Cari aplikasi (misal: Sales, Layout, Stock, Excel, Plano)..." oninput="filterApps()">
+      </div>
+      <div class="filters">
+        <button class="f-btn active" onclick="setCat('all', this)">Semua (35)</button>
+        <button class="f-btn" onclick="setCat('internal', this)">Web Internal (11)</button>
+        <button class="f-btn" onclick="setCat('gas', this)">Apps Script (8)</button>
+        <button class="f-btn" onclick="setCat('github', this)">GitHub HTML (10)</button>
+        <button class="f-btn" onclick="setCat('sites', this)">Google Sites (6)</button>
+      </div>
+    </div>
+
+    <div class="grid" id="grid">
+
+      <div class="card" data-category="internal" data-search="atk-web portal pengajuan, pemesanan, dan monitoring kebutuhan alat tulis kantor (atk) internal. atk web internal lan alat tulis kantor">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f1f5f9;color:#334155;">🖊️</div>
+            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
+          </div>
+          <h3>ATK-Web</h3>
+          <p>Portal pengajuan, pemesanan, dan monitoring kebutuhan Alat Tulis Kantor (ATK) internal.</p>
+        </div>
+        <a href="http://sd5web1.indomaret.lan/atkweb/" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Portal ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="gas" data-search="cari nik pencarian cepat data karyawan berdasarkan nik, nama, atau divisi beserta fitur salin cepat. cari nik karyawan nama divisi user">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#eff6ff;color:#2563eb;">🪪</div>
+            <span class="badge" style="background:#dbeafe;color:#1e40af;">Apps Script</span>
+          </div>
+          <h3>Cari NIK</h3>
+          <p>Pencarian cepat data karyawan berdasarkan NIK, Nama, atau Divisi beserta fitur salin cepat.</p>
+        </div>
+        <a href="https://script.google.com/macros/s/AKfycbwNbhuyX_uWOxXRLCukc6rzG2A8Fkdrp75HuCD0MK1oV_nOsP8-PculpSekGluLhgia/exec" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Aplikasi ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="github" data-search="cari produk (v3) portal pencarian cepat master data, plu, dan informasi detail produk versi 3. cari produk v3 master plu barang item">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🏷️</div>
+            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
+          </div>
+          <h3>Cari Produk (v3)</h3>
+          <p>Portal pencarian cepat master data, PLU, dan informasi detail produk versi 3.</p>
+        </div>
+        <a href="https://amirset141-arch.github.io/DEV/Portal_Master_Produk_v3" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Aplikasi ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="github" data-search="cari toko (v4) pencarian cepat profil dan informasi database toko versi 4. cari toko v4 database gerai">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🔍</div>
+            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
+          </div>
+          <h3>Cari Toko (v4)</h3>
+          <p>Pencarian cepat profil dan informasi database toko versi 4.</p>
+        </div>
+        <a href="https://amirset141-arch.github.io/DEV/Cari_Toko_v4" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Aplikasi ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="internal" data-search="complain online sistem pelaporan, tindak lanjut, dan monitoring tiket komplain operasional secara online. complain online tiket keluhan internal">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f1f5f9;color:#334155;">📢</div>
+            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
+          </div>
+          <h3>Complain Online</h3>
+          <p>Sistem pelaporan, tindak lanjut, dan monitoring tiket komplain operasional secara online.</p>
+        </div>
+        <a href="http://172.24.16.28/complaintonline" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Portal ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="internal" data-search="e-sign layanan tanda tangan elektronik dan persetujuan dokumen digital internal perusahaan. e-sign esign tanda tangan digital approval">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f1f5f9;color:#334155;">✍️</div>
+            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
+          </div>
+          <h3>E-Sign</h3>
+          <p>Layanan tanda tangan elektronik dan persetujuan dokumen digital internal perusahaan.</p>
+        </div>
+        <a href="http://e-sign.indomaret.lan/esign/#/" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Portal ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="internal" data-search="ess employee self service (ess) untuk absensi, cuti, slip gaji, dan administrasi kepegawaian. ess employee self service hrd absen cuti">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f1f5f9;color:#334155;">👤</div>
+            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
+          </div>
+          <h3>ESS</h3>
+          <p>Employee Self Service (ESS) untuk absensi, cuti, slip gaji, dan administrasi kepegawaian.</p>
+        </div>
+        <a href="http://172.20.30.3/ESS/HomePortal/Login" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Portal ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="github" data-search="gabung file x seasonal (v8) penggabungan multi-file laporan dan pengolahan data seasonal versi 8. gabung file seasonal v8 merge excel">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🧩</div>
+            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
+          </div>
+          <h3>Gabung File x Seasonal (v8)</h3>
+          <p>Penggabungan multi-file laporan dan pengolahan data seasonal versi 8.</p>
+        </div>
+        <a href="https://amirset141-arch.github.io/DEV/Gabung_Seasonal_v8" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Aplikasi ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="internal" data-search="iis akses portal aplikasi sistem informasi internal berbasis server iis. iis server internal web">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f1f5f9;color:#334155;">🖥️</div>
+            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
+          </div>
+          <h3>IIS</h3>
+          <p>Akses portal aplikasi sistem informasi internal berbasis server IIS.</p>
+        </div>
+        <a href="http://172.24.16.160:8088/" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Portal ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="gas" data-search="input fokus jsm as form input target dan monitoring fokus promo jsm untuk area supervisor (as). input fokus jsm as area supervisor promo">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#eff6ff;color:#2563eb;">🎯</div>
+            <span class="badge" style="background:#dbeafe;color:#1e40af;">Apps Script</span>
+          </div>
+          <h3>Input Fokus JSM AS</h3>
+          <p>Form input target dan monitoring fokus promo JSM untuk Area Supervisor (AS).</p>
+        </div>
+        <a href="https://script.google.com/macros/s/AKfycbyzCOUsSebHsn7Lal-noNvKY3-ew6RDectdX90LnHu6jjJA6OcyBRE-Ey0s1Mn1RBur/exec" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Aplikasi ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="sites" data-search="insert as am input dan pembaruan mapping data area supervisor (as) dan area manager (am). insert as am area supervisor manager mapping">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#faf5ff;color:#9333ea;">👥</div>
+            <span class="badge" style="background:#f3e8ff;color:#6b21a8;">Google Sites</span>
+          </div>
+          <h3>Insert As Am</h3>
+          <p>Input dan pembaruan mapping data Area Supervisor (AS) dan Area Manager (AM).</p>
+        </div>
+        <a href="https://sites.google.com/view/insert-as-am/full-page-embed" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Sites ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="sites" data-search="insert deskripsi produk portal input dan pembaruan deskripsi item produk secara terpusat. insert deskripsi produk item keterangan">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#faf5ff;color:#9333ea;">📝</div>
+            <span class="badge" style="background:#f3e8ff;color:#6b21a8;">Google Sites</span>
+          </div>
+          <h3>Insert Deskripsi Produk</h3>
+          <p>Portal input dan pembaruan deskripsi item produk secara terpusat.</p>
+        </div>
+        <a href="https://sites.google.com/view/insert-deskripsi-produk" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Sites ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="sites" data-search="insert suplier portal input dan pembaruan master data nama suplier secara terpusat. insert suplier supplier pemasok vendor">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#faf5ff;color:#9333ea;">🏭</div>
+            <span class="badge" style="background:#f3e8ff;color:#6b21a8;">Google Sites</span>
+          </div>
+          <h3>Insert Suplier</h3>
+          <p>Portal input dan pembaruan master data nama suplier secara terpusat.</p>
+        </div>
+        <a href="https://sites.google.com/view/insert-nama-suplier" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Sites ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="internal" data-search="iris portal login aplikasi iris untuk kebutuhan pelaporan dan operasional jaringan internal. iris login internal operasional">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f1f5f9;color:#334155;">🌐</div>
+            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
+          </div>
+          <h3>IRIS</h3>
+          <p>Portal login aplikasi IRIS untuk kebutuhan pelaporan dan operasional jaringan internal.</p>
+        </div>
+        <a href="http://172.24.16.127:1705/login" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Portal ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="sites" data-search="kalkulator jarak hitung jarak koordinat gps ke daftar toko terdekat, salin format wa, dan ekspor csv. kalkulator jarak koordinat gps radius toko">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#faf5ff;color:#9333ea;">📍</div>
+            <span class="badge" style="background:#f3e8ff;color:#6b21a8;">Google Sites</span>
+          </div>
+          <h3>Kalkulator Jarak</h3>
+          <p>Hitung jarak koordinat GPS ke daftar toko terdekat, salin format WA, dan ekspor CSV.</p>
+        </div>
+        <a href="https://sites.google.com/view/kalkulator-jarak-titik-koordin/full-page-embed" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Sites ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="github" data-search="konvet file (v12) utilitas konversi dan pengolahan format file data versi 12 langsung di browser. konvet file v12 convert csv xlsx">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🔄</div>
+            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
+          </div>
+          <h3>Konvet File (v12)</h3>
+          <p>Utilitas konversi dan pengolahan format file data versi 12 langsung di browser.</p>
+        </div>
+        <a href="https://amirset141-arch.github.io/DEV/Konvet_v12" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Aplikasi ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="github" data-search="laporan produk khusus olah dan rekap laporan penjualan serta stok item produk khusus secara cepat. laporan produk khusus prodsus rekap">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">📊</div>
+            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
+          </div>
+          <h3>Laporan Produk Khusus</h3>
+          <p>Olah dan rekap laporan penjualan serta stok item produk khusus secara cepat.</p>
+        </div>
+        <a href="https://amirset141-arch.github.io/DEV/Laporan_Produk_Khusus" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Aplikasi ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="gas" data-search="layout toko (v2) pencarian cepat status approval layout dan development toko versi 2. layout toko v2 grs approval development">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#eff6ff;color:#2563eb;">🏪</div>
+            <span class="badge" style="background:#dbeafe;color:#1e40af;">Apps Script</span>
+          </div>
+          <h3>Layout Toko (v2)</h3>
+          <p>Pencarian cepat status approval layout dan development toko versi 2.</p>
+        </div>
+        <a href="https://script.google.com/macros/s/AKfycbyQoCFGxV7tcgy13tZ487BHTovVsMV3VEnaDF5y5cvpfpjXmH92Rn6vGyX9Bte7zk-J/exec" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Aplikasi ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="gas" data-search="master stock web app pengecekan dan monitoring data master stock secara real-time. master stock stok barang gudang">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#eff6ff;color:#2563eb;">📦</div>
+            <span class="badge" style="background:#dbeafe;color:#1e40af;">Apps Script</span>
+          </div>
+          <h3>Master Stock</h3>
+          <p>Web app pengecekan dan monitoring data Master Stock secara real-time.</p>
+        </div>
+        <a href="https://script.google.com/macros/s/AKfycbzmioCFchfDNX85tItnGRnqu_3CXbDJXGIRDMym6EotDLONjMhMiSupLHyRBef2U_SF/exec" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Aplikasi ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="internal" data-search="memo cps (new) sistem pembuatan, distribusi, dan arsip memo internal cps online versi terbaru. memo cps online new surat internal">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f1f5f9;color:#334155;">📝</div>
+            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
+          </div>
+          <h3>Memo CPS (NEW)</h3>
+          <p>Sistem pembuatan, distribusi, dan arsip memo internal CPS Online versi terbaru.</p>
+        </div>
+        <a href="http://cpsonline.indomaret.lan/cpsonline/public/" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Portal ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="github" data-search="monitoring upgrade toko pemantauan progres dan status pekerjaan upgrade fasilitas maupun konsep toko. monitoring upgrade toko renovasi">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🚀</div>
+            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
+          </div>
+          <h3>Monitoring Upgrade Toko</h3>
+          <p>Pemantauan progres dan status pekerjaan upgrade fasilitas maupun konsep toko.</p>
+        </div>
+        <a href="https://amirset141-arch.github.io/DEV/Monitoring_Upgrade_Toko" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Aplikasi ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="internal" data-search="mstoko aplikasi database master toko untuk pengecekan profil, kode, dan status gerai. mstoko master toko gerai internal">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f1f5f9;color:#334155;">🏬</div>
+            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
+          </div>
+          <h3>MSTOKO</h3>
+          <p>Aplikasi database master toko untuk pengecekan profil, kode, dan status gerai.</p>
+        </div>
+        <a href="http://appmcg5.indomaret.lan:8110/" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Portal ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="github" data-search="perusak format excel batch excel cleaner: hapus seluruh rumus dan putus external links file .xlsx secara massal. perusak format excel cleaner strip formula links">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🧹</div>
+            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
+          </div>
+          <h3>Perusak format Excel</h3>
+          <p>Batch Excel Cleaner: hapus seluruh rumus dan putus external links file .xlsx secara massal.</p>
+        </div>
+        <a href="https://amirset141-arch.github.io/AMIR/excel_formula_link_cleaner" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Aplikasi ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="gas" data-search="prodsus command center pusat kendali dan monitoring terpadu seluruh aktivitas &amp; performa produk khusus. prodsus command center produk khusus monitoring">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#eff6ff;color:#2563eb;">🎛️</div>
+            <span class="badge" style="background:#dbeafe;color:#1e40af;">Apps Script</span>
+          </div>
+          <h3>PRODSUS COMMAND CENTER</h3>
+          <p>Pusat kendali dan monitoring terpadu seluruh aktivitas &amp; performa produk khusus.</p>
+        </div>
+        <a href="https://script.google.com/macros/s/AKfycbw_mSLvjG2lfdNd75NnUmecRTNcNaj4Q_te74EaVw9T3Wd4_5ifN002htpEeq89Ikol/exec" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Aplikasi ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="gas" data-search="proposal prodsus web app pengelolaan, pengajuan, dan monitoring proposal produk khusus (prodsus). proposal prodsus produk khusus pengajuan">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#eff6ff;color:#2563eb;">📑</div>
+            <span class="badge" style="background:#dbeafe;color:#1e40af;">Apps Script</span>
+          </div>
+          <h3>Proposal Prodsus</h3>
+          <p>Web app pengelolaan, pengajuan, dan monitoring proposal produk khusus (Prodsus).</p>
+        </div>
+        <a href="https://script.google.com/macros/s/AKfycbwVVAsB2menJwbN7Rgr8hd6Be3uX2mtCRROhmXMs09hCw3DCtkjRAinFiiFGytOsyEMHw/exec" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Aplikasi ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="gas" data-search="regis proyek (v3) aplikasi registrasi dan tracking data proyek toko versi 3. regis proyek v3 registrasi project toko">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#eff6ff;color:#2563eb;">🏗️</div>
+            <span class="badge" style="background:#dbeafe;color:#1e40af;">Apps Script</span>
+          </div>
+          <h3>Regis Proyek (v3)</h3>
+          <p>Aplikasi registrasi dan tracking data proyek toko versi 3.</p>
+        </div>
+        <a href="https://script.google.com/macros/s/AKfycbz02a5bM0Dg8dmHPea8510h4f6O3mLnJL4On8yo-Vcb7ZXj0ASNZ06mIA-JDIb1xAQ-bw/exec" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Aplikasi ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="github" data-search="regis usulan layout approval ho registrasi dan rekap usulan approval layout toko untuk pengajuan ke head office (ho). regis usulan layout approval ho">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">📋</div>
+            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
+          </div>
+          <h3>Regis Usulan Layout Approval HO</h3>
+          <p>Registrasi dan rekap usulan approval layout toko untuk pengajuan ke Head Office (HO).</p>
+        </div>
+        <a href="https://amirset141-arch.github.io/DEV/Regis_Usulan_Layout_Approval_HO" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Aplikasi ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="gas" data-search="sales analis dashboard dashboard interaktif analisis performa penjualan, tren, dan pencapaian target. sales analis dashboard penjualan grafik">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#eff6ff;color:#2563eb;">📈</div>
+            <span class="badge" style="background:#dbeafe;color:#1e40af;">Apps Script</span>
+          </div>
+          <h3>SALES ANALIS DASHBOARD</h3>
+          <p>Dashboard interaktif analisis performa penjualan, tren, dan pencapaian target.</p>
+        </div>
+        <a href="https://script.google.com/macros/s/AKfycbyLt6yb9qHXqvBTOSABySzP_KwMVCJRAo6UOlxmZMudf4SIcF9GD60oNuBwF7oAf5gB7w/exec" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Aplikasi ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="github" data-search="sales modis (v3) utilitas pengolahan dan analisis data sales modis versi 3 langsung di browser. sales modis v3 penjualan rak">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🛒</div>
+            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
+          </div>
+          <h3>Sales Modis (v3)</h3>
+          <p>Utilitas pengolahan dan analisis data Sales Modis versi 3 langsung di browser.</p>
+        </div>
+        <a href="https://amirset141-arch.github.io/DEV/Sales_Modis_v3" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Aplikasi ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="sites" data-search="upload sales (harian) portal unggah dan rekap laporan data sales harian. upload sales harian laporan penjualan">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#faf5ff;color:#9333ea;">📤</div>
+            <span class="badge" style="background:#f3e8ff;color:#6b21a8;">Google Sites</span>
+          </div>
+          <h3>Upload Sales (Harian)</h3>
+          <p>Portal unggah dan rekap laporan data sales harian.</p>
+        </div>
+        <a href="https://sites.google.com/view/upload-sales-harian/full-page-embed" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Sites ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="sites" data-search="upload sales (prodsus) portal unggah dan rekap data sales khusus item prodsus. upload sales prodsus produk khusus">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#faf5ff;color:#9333ea;">📦</div>
+            <span class="badge" style="background:#f3e8ff;color:#6b21a8;">Google Sites</span>
+          </div>
+          <h3>Upload Sales (Prodsus)</h3>
+          <p>Portal unggah dan rekap data sales khusus item Prodsus.</p>
+        </div>
+        <a href="https://sites.google.com/view/upload-sales-prodsus/full-page-embed" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Sites ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="github" data-search="usulan for provity portal pengajuan dan pengelolaan usulan untuk tim provity. usulan for provity pengajuan dev">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">💡</div>
+            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
+          </div>
+          <h3>Usulan for Provity</h3>
+          <p>Portal pengajuan dan pengelolaan usulan untuk tim Provity.</p>
+        </div>
+        <a href="https://amirset141-arch.github.io/DEV/Usulan_Provity" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Aplikasi ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="internal" data-search="web plano (md) - new portal planogram merchandising (md) untuk pengaturan display dan rak produk toko. web plano md planogram merchandising display">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f1f5f9;color:#334155;">📐</div>
+            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
+          </div>
+          <h3>Web Plano (MD) - NEW</h3>
+          <p>Portal planogram merchandising (MD) untuk pengaturan display dan rak produk toko.</p>
+        </div>
+        <a href="http://172.20.20.178/webb_plano/" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Portal ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="internal" data-search="web tracking sistem pelacakan status pengiriman, dokumen, dan alur proses operasional. web tracking pelacakan status internal">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f1f5f9;color:#334155;">🚚</div>
+            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
+          </div>
+          <h3>Web Tracking</h3>
+          <p>Sistem pelacakan status pengiriman, dokumen, dan alur proses operasional.</p>
+        </div>
+        <a href="http://172.24.16.160:8942/default" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Portal ↗
+        </a>
+      </div>
+
+      <div class="card" data-category="internal" data-search="wrc portal work request center (wrc) untuk pengajuan dan monitoring permintaan kerja/perbaikan. wrc work request center maintenance perbaikan">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background:#f1f5f9;color:#334155;">🛠️</div>
+            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
+          </div>
+          <h3>WRC</h3>
+          <p>Portal Work Request Center (WRC) untuk pengajuan dan monitoring permintaan kerja/perbaikan.</p>
+        </div>
+        <a href="http://172.31.68.78:8123/default.aspx" target="_blank" rel="noopener noreferrer" class="btn-open">
+          Buka Portal ↗
+        </a>
+      </div>
+    </div>
+
+    <div class="empty" id="empty">Tidak ada aplikasi yang cocok dengan pencarian Anda.</div>
+  </div>
+
+  <script>
+    var currentCat = 'all';
+    function setCat(cat, btn) {
+      currentCat = cat;
+      var btns = document.querySelectorAll('.f-btn');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+      btn.classList.add('active');
+      filterApps();
+    }
+    function filterApps() {
+      var q = document.getElementById('q').value.toLowerCase().trim();
+      var cards = document.querySelectorAll('.card');
+      var shown = 0;
+      for (var i = 0; i < cards.length; i++) {
+        var c = cards[i];
+        var matchCat = (currentCat === 'all') || (c.getAttribute('data-category') === currentCat);
+        var matchText = !q || (c.getAttribute('data-search').indexOf(q) !== -1);
+        if (matchCat && matchText) {
+          c.style.display = 'flex';
+          shown++;
+        } else {
+          c.style.display = 'none';
+        }
+      }
+      document.getElementById('empty').style.display = (shown === 0) ? 'block' : 'none';
+    }
+  </script>
+</body>
+</html>
