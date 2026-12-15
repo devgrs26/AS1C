@@ -19,8 +19,22 @@
       max-width: 380px;
       background: #ffffff;
       border-radius: 12px;
-      padding: 28px 24px;
+      padding: 24px 24px 28px;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .login-logo-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .login-logo {
+      max-width: 240px;
+      width: 100%;
+      max-height: 92px;
+      height: auto;
+      object-fit: contain;
+      display: block;
     }
     .login-card h1 {
       margin: 0 0 20px;
@@ -109,6 +123,18 @@
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
       margin-bottom: 18px;
     }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .header-logo {
+      height: 44px;
+      width: auto;
+      max-width: 140px;
+      object-fit: contain;
+      display: block;
+    }
     .topbar-title { font-size: 18px; font-weight: 700; }
     .topbar-user { font-size: 13px; color: #4b5563; }
     .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -175,9 +201,12 @@
 </head>
 <body>
 
-  <!-- Tampilan Awal: Hanya Login NIK -->
+  <!-- Tampilan Awal: Logo di atas Form Login NIK -->
   <div id="loginView" class="login-wrap">
     <div class="login-card">
+      <div class="login-logo-wrap">
+        <img class="brand-logo login-logo" alt="Development GRS" referrerpolicy="no-referrer" />
+      </div>
       <h1>Web Usulan Online</h1>
       <form id="loginForm" onsubmit="handleLogin(event)">
         <label for="nikInput">NIK</label>
@@ -188,12 +217,15 @@
     </div>
   </div>
 
-  <!-- Tampilan Setelah Login -->
+  <!-- Tampilan Setelah Login: Logo di Header -->
   <div id="appView" class="app-wrap">
     <div class="topbar">
-      <div>
-        <div class="topbar-title">Web Usulan Online</div>
-        <div id="userInfo" class="topbar-user"></div>
+      <div class="topbar-brand">
+        <img class="brand-logo header-logo" alt="Development GRS" referrerpolicy="no-referrer" />
+        <div>
+          <div class="topbar-title">Web Usulan Online</div>
+          <div id="userInfo" class="topbar-user"></div>
+        </div>
       </div>
       <div class="topbar-actions">
         <button id="changePwdBtn" type="button" class="btn-amber" style="display:none;" onclick="openChangePasswordModal()">Ganti Password</button>
@@ -342,6 +374,11 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbxcf3jDxc_66YW90E8DWpj0GFvHTr9Z94f5LCXXI1vtXrEqv1qAkeoaj6hvNTCKfA24/exec';
+    const LOGO_URLS = [
+      'https://drive.google.com/thumbnail?id=1DR9A1nYvY94DuKxje2tB3bDnk2n7_z1O&sz=w1000',
+      'https://lh3.googleusercontent.com/d/1DR9A1nYvY94DuKxje2tB3bDnk2n7_z1O=w1000',
+      'https://drive.google.com/uc?export=view&id=1DR9A1nYvY94DuKxje2tB3bDnk2n7_z1O'
+    ];
 
     let dbState = { complaints: [], users: [], toko: [], tracelog: [] };
     let currentUser = null;
@@ -350,7 +387,23 @@
     let selectedAttachment = { name: '', mimeType: '', base64: '' };
     let sortState = { key: 'ID', dir: 'desc' };
 
+    function initBrandLogos() {
+      document.querySelectorAll('img.brand-logo').forEach(img => {
+        let idx = 0;
+        img.onerror = function () {
+          idx += 1;
+          if (idx < LOGO_URLS.length) {
+            this.src = LOGO_URLS[idx];
+          } else {
+            this.style.display = 'none';
+          }
+        };
+        img.src = LOGO_URLS[0];
+      });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      initBrandLogos();
       loadDataFromApi();
     });
 
