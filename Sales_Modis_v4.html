@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Analitik Sales & Margin (L3M)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#1e293b',
+              900: '#0f172a',
+              950: '#020617',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- Sticky Top Navigation & Global Filter Bar -->
+  <header class="sticky top-0 z-30 bg-navy-900 text-white shadow-lg border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3.5">
+        <!-- Brand & Title -->
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Dashboard Analitik Sales & Margin (L3M)</h1>
+              <span id="dataStatusBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                Revisi Kelas Aktif
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Monitoring Performa Penjualan, HPP, dan Gross Margin — Hierarki Kelas & Modis Terbaru</p>
+          </div>
+        </div>
+
+        <!-- Global Filter Controls & Sync Actions -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Filter Periode -->
+          <div class="relative flex-1 sm:flex-initial min-w-[140px]">
+            <label for="filterPeriode" class="sr-only">Filter Periode</label>
+            <select id="filterPeriode" class="w-full bg-navy-800 text-slate-100 text-xs sm:text-sm rounded-lg border border-slate-700 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition cursor-pointer">
+              <option value="ALL">Periode: Semua (L3M)</option>
+            </select>
+          </div>
+
+          <!-- Filter Toko (Baru: Terhubung langsung dengan Modis & Kelas) -->
+          <div class="relative flex-1 sm:flex-initial min-w-[165px]">
+            <label for="filterToko" class="sr-only">Filter Toko</label>
+            <select id="filterToko" class="w-full bg-navy-800 text-slate-100 text-xs sm:text-sm rounded-lg border border-slate-700 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition cursor-pointer">
+              <option value="ALL">Toko: Semua Toko</option>
+            </select>
+          </div>
+
+          <!-- Filter Kelas (Dinamis sesuai revisi) -->
+          <div class="relative flex-1 sm:flex-initial min-w-[155px]">
+            <label for="filterKelas" class="sr-only">Filter Kelas Produk</label>
+            <select id="filterKelas" class="w-full bg-navy-800 text-slate-100 text-xs sm:text-sm rounded-lg border border-slate-700 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition cursor-pointer">
+              <option value="ALL">Kelas: Semua Kelas</option>
+            </select>
+          </div>
+
+          <!-- Filter Modis (Cascading dari Kelas) -->
+          <div class="relative flex-1 sm:flex-initial min-w-[160px]">
+            <label for="filterModis" class="sr-only">Filter Modis</label>
+            <select id="filterModis" class="w-full bg-navy-800 text-slate-100 text-xs sm:text-sm rounded-lg border border-slate-700 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition cursor-pointer">
+              <option value="ALL">Modis: Semua Modis</option>
+            </select>
+          </div>
+
+          <!-- Search Input -->
+          <div class="relative w-full sm:w-48">
+            <label for="searchInput" class="sr-only">Cari Toko atau Modis</label>
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+              </svg>
+            </div>
+            <input id="searchInput" type="text" placeholder="Cari toko / modis..." class="w-full bg-navy-800 text-slate-100 placeholder-slate-400 text-xs sm:text-sm rounded-lg border border-slate-700 pl-9 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+          </div>
+
+          <!-- Action Buttons: Upload CSV/TSV, Export Pipe CSV, Reset -->
+          <div class="flex items-center gap-1.5">
+            <input id="fileUploadInput" type="file" accept=".csv,.tsv,.txt" class="hidden">
+            <button id="btnUpload" type="button" title="Unggah CSV/TSV terbaru dari Spreadsheet" class="inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-xs sm:text-sm font-medium rounded-lg px-3 py-2 transition cursor-pointer shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+              </svg>
+              <span>Sync CSV</span>
+            </button>
+
+            <button id="btnExport" type="button" title="Ekspor Ringkasan ke CSV Pipe-Delimited (|)" class="inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs sm:text-sm font-medium rounded-lg px-3 py-2 transition cursor-pointer shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              <span>Ekspor (|)</span>
+            </button>
+
+            <button id="btnReset" type="button" title="Reset Semua Filter" class="inline-flex items-center justify-center gap-1 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-200 text-xs sm:text-sm font-medium rounded-lg border border-slate-700 px-2.5 py-2 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+              </svg>
+              <span class="hidden sm:inline">Reset</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Toast Notification Banner (Non-blocking feedback untuk upload/export) -->
+    <div id="toastBanner" class="hidden flex items-center justify-between gap-3 bg-navy-900 text-white border border-slate-700 rounded-xl px-4 py-3 shadow-lg text-xs sm:text-sm">
+      <div class="flex items-center gap-2.5">
+        <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="toastMessage">Berhasil memuat data.</span>
+      </div>
+      <button type="button" id="btnCloseToast" class="text-slate-400 hover:text-white text-xs font-semibold cursor-pointer">Tutup</button>
+    </div>
+
+    <!-- Active Filter Status Bar -->
+    <div id="activeFilterBanner" class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200/80 rounded-xl px-4 py-2.5 shadow-sm text-xs text-slate-600">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="font-semibold text-navy-800">Filter Aktif:</span>
+        <span id="badgePeriode" class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 font-medium border border-blue-200/70">Semua Periode</span>
+        <span id="badgeToko" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-md bg-cyan-50 text-cyan-800 font-medium border border-cyan-200"></span>
+        <span id="badgeKelas" class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-medium border border-indigo-200/70">Semua Kelas</span>
+        <span id="badgeModis" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-medium border border-emerald-200/70"></span>
+        <span id="badgeSearch" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 font-medium border border-amber-200"></span>
+      </div>
+      <div class="text-slate-400 hidden md:block">
+        Gunakan tombol <strong>Sync CSV</strong> untuk memuat ulang file spreadsheet jika ada revisi kelas berikutnya
+      </div>
+    </div>
+
+    <!-- Section 1: 4 Executive KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1: Total Net Sales -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Net Sales</span>
+          <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-3">
+          <p id="kpiNetShort" class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight tabular-nums">Rp 1,45 T</p>
+          <p id="kpiNetFull" class="text-xs text-slate-500 mt-1 tabular-nums">Rp 1.449.103.571.630</p>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+          <span class="text-slate-500">Kontribusi Filter</span>
+          <span id="kpiNetShare" class="font-semibold text-blue-700">100,00% dari Total</span>
+        </div>
+      </div>
+
+      <!-- KPI 2: Total HPP -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total HPP (COGS)</span>
+          <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-3">
+          <p id="kpiHppShort" class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight tabular-nums">Rp 1,15 T</p>
+          <p id="kpiHppFull" class="text-xs text-slate-500 mt-1 tabular-nums">Rp 1.146.935.814.950</p>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+          <span class="text-slate-500">Rasio HPP / Sales</span>
+          <span id="kpiHppRatio" class="font-semibold text-amber-700">79,15% dari Net Sales</span>
+        </div>
+      </div>
+
+      <!-- KPI 3: Total Gross Margin -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Gross Margin</span>
+          <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-3">
+          <p id="kpiMrgShort" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 tracking-tight tabular-nums">Rp 302,17 M</p>
+          <p id="kpiMrgFull" class="text-xs text-slate-500 mt-1 tabular-nums">Rp 302.167.756.609</p>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+          <span class="text-slate-500">Kontribusi Margin</span>
+          <span id="kpiMrgShare" class="font-semibold text-emerald-700">100,00% dari Total</span>
+        </div>
+      </div>
+
+      <!-- KPI 4: Rata-rata %GM & Cakupan Entitas -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Rata-Rata %GM</span>
+          <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 14.25l6-6m4.5-3.493V21.75l-3.75-1.5-3.75 1.5-3.75-1.5-3.75 1.5V4.757c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0c1.1.128 1.907 1.077 1.907 2.185z" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2.5">
+          <p id="kpiGmValue" class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight tabular-nums">20,85%</p>
+          <span id="kpiGmBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+            Sehat / Optimal
+          </span>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+          <span class="inline-flex items-center gap-1 font-medium">
+            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+            <span id="kpiTotalToko">817</span> Gerai Aktif
+          </span>
+          <span class="inline-flex items-center gap-1 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="kpiTotalModis">235</span> Modis
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Charts Grid (Row 1 - Tren Bulanan & Komposisi Kelas) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Chart 1: Tren Bulanan (Combo Bar + Line) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-navy-900">Tren Penjualan & Gross Margin per Periode</h2>
+            <p class="text-xs text-slate-500">Perbandingan Net Sales (Batang) vs Gross Margin (Garis) — Responsif filter Kelas & Modis</p>
+          </div>
+          <span id="chartTrendBadge" class="self-start sm:self-center text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">
+            Semua Kelas & Modis
+          </span>
+        </div>
+        <div class="relative flex-1 min-h-[290px] w-full">
+          <canvas id="chartTrenBulanan"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 2: Komposisi Net Sales per Kelas (Doughnut) -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-navy-900">Komposisi Net Sales & %GM per Kelas</h2>
+            <p class="text-xs text-slate-500">Proporsi omzet kategori kelas hasil revisi — Responsif filter Periode</p>
+          </div>
+          <span id="chartKelasBadge" class="self-start sm:self-center text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">
+            Semua Periode
+          </span>
+        </div>
+        <div class="relative flex-1 min-h-[290px] w-full flex items-center justify-center">
+          <canvas id="chartKomposisiKelas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Charts Grid (Row 2 - Top 10 Toko & Top 10 Modis) -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- Chart 3: Top 10 Toko -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-navy-900">Top 10 Toko Berdasarkan Net Sales</h2>
+            <p class="text-xs text-slate-500">Gerai dengan kontribusi omzet tertinggi pada periode terpilih</p>
+          </div>
+          <span class="self-start sm:self-center text-xs font-medium px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700">
+            Top 10 Gerai
+          </span>
+        </div>
+        <div class="relative flex-1 min-h-[330px] w-full">
+          <canvas id="chartTopToko"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 4: Top 10 Modis -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-navy-900">Top 10 Modis Berdasarkan Net Sales</h2>
+            <p class="text-xs text-slate-500">Perbandingan Net Sales & Gross Margin per kategori Modis</p>
+          </div>
+          <span id="chartModisBadge" class="self-start sm:self-center text-xs font-medium px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700">
+            Top 10 Modis
+          </span>
+        </div>
+        <div class="relative flex-1 min-h-[330px] w-full">
+          <canvas id="chartTopModis"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Interactive Data Tables with Tabs -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <!-- Tab Navigation Header -->
+      <div class="border-b border-slate-200 bg-slate-50/80 px-4 sm:px-6 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex space-x-1 overflow-x-auto pb-0" role="tablist">
+          <button type="button" data-tab="tab-rekap" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-blue-600 text-blue-700 bg-white transition whitespace-nowrap cursor-pointer">
+            1. Ringkasan Periode & Kelas
+          </button>
+          <button type="button" data-tab="tab-toko" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition whitespace-nowrap cursor-pointer">
+            2. Performa Gerai / Toko
+          </button>
+          <button type="button" data-tab="tab-modis-audit" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition whitespace-nowrap cursor-pointer">
+            3. Top Modis & Audit %GM Rendah
+          </button>
+        </div>
+        <div class="text-xs text-slate-500 pb-2 sm:pb-0">
+          Klik header kolom pada tabel toko untuk mengurutkan data
+        </div>
+      </div>
+
+      <!-- TAB 1: Ringkasan Periode & Kelas -->
+      <div id="tab-rekap" class="tab-panel p-4 sm:p-6 space-y-6">
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <!-- Sub-tabel 1A: Ringkasan per Periode -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-navy-800 text-white px-4 py-3 flex items-center justify-between">
+              <h3 class="text-sm font-semibold">Rekapitulasi per Periode (thn_bln)</h3>
+              <span id="badgeCountPeriode" class="text-xs text-slate-300">4 Periode</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+                <thead class="bg-slate-50 text-slate-600 font-semibold">
+                  <tr>
+                    <th class="px-4 py-3 text-left">Periode</th>
+                    <th class="px-4 py-3 text-right">Net Sales</th>
+                    <th class="px-4 py-3 text-right">HPP</th>
+                    <th class="px-4 py-3 text-right">Margin</th>
+                    <th class="px-4 py-3 text-right">%GM</th>
+                    <th class="px-4 py-3 text-right">Kontribusi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyRekapPeriode" class="divide-y divide-slate-100 bg-white tabular-nums"></tbody>
+                <tfoot id="tfootRekapPeriode" class="bg-slate-50 font-bold text-navy-900 border-t-2 border-slate-200 tabular-nums"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Sub-tabel 1B: Ringkasan per Kelas -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-navy-800 text-white px-4 py-3 flex items-center justify-between">
+              <h3 class="text-sm font-semibold">Rekapitulasi per Kelas (Hasil Revisi)</h3>
+              <span id="badgeCountKelas" class="text-xs text-slate-300">5 Kategori Kelas</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+                <thead class="bg-slate-50 text-slate-600 font-semibold">
+                  <tr>
+                    <th class="px-4 py-3 text-left">Kelas Produk</th>
+                    <th class="px-4 py-3 text-right">Net Sales</th>
+                    <th class="px-4 py-3 text-right">HPP</th>
+                    <th class="px-4 py-3 text-right">Margin</th>
+                    <th class="px-4 py-3 text-right">%GM</th>
+                    <th class="px-4 py-3 text-right">Kontribusi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyRekapKelas" class="divide-y divide-slate-100 bg-white tabular-nums"></tbody>
+                <tfoot id="tfootRekapKelas" class="bg-slate-50 font-bold text-navy-900 border-t-2 border-slate-200 tabular-nums"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-tabel 1C: Detail Matriks Periode x Kelas -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+            <h3 class="text-sm font-semibold">Matriks Detail: Periode &times; Kelas (Terfilter)</h3>
+            <span id="countDetailPK" class="text-xs text-slate-300">20 Baris Data</span>
+          </div>
+          <div class="overflow-x-auto max-h-96">
+            <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-600 font-semibold sticky top-0 z-10">
+                <tr>
+                  <th class="px-4 py-3 text-left">Periode</th>
+                  <th class="px-4 py-3 text-left">Kelas</th>
+                  <th class="px-4 py-3 text-right">Net Sales (Rp)</th>
+                  <th class="px-4 py-3 text-right">HPP (Rp)</th>
+                  <th class="px-4 py-3 text-right">Margin (Rp)</th>
+                  <th class="px-4 py-3 text-right">%GM</th>
+                  <th class="px-4 py-3 text-right">% Share</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyDetailPK" class="divide-y divide-slate-100 bg-white tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Performa Gerai / Toko -->
+      <div id="tab-toko" class="tab-panel hidden p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-navy-900">Peringkat Gerai / Toko Utama</h3>
+            <p class="text-xs text-slate-500">Menampilkan gerai kontributor utama berdasarkan filter periode & pencarian</p>
+          </div>
+          <span id="countTokoBadge" class="self-start sm:self-center text-xs font-semibold px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+            30 Gerai Ditampilkan
+          </span>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="overflow-x-auto max-h-[480px]">
+            <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+              <thead class="bg-navy-800 text-white font-semibold sticky top-0 z-10">
+                <tr>
+                  <th class="px-4 py-3 text-center w-14">#</th>
+                  <th class="px-4 py-3 text-left cursor-pointer hover:bg-slate-700 transition" data-sort="kd_toko">Kode Toko &#8693;</th>
+                  <th class="px-4 py-3 text-left cursor-pointer hover:bg-slate-700 transition" data-sort="nama_toko">Nama Toko &#8693;</th>
+                  <th class="px-4 py-3 text-right cursor-pointer hover:bg-slate-700 transition" data-sort="net">Net Sales (Rp) &#8693;</th>
+                  <th class="px-4 py-3 text-right cursor-pointer hover:bg-slate-700 transition" data-sort="hpp">HPP (Rp) &#8693;</th>
+                  <th class="px-4 py-3 text-right cursor-pointer hover:bg-slate-700 transition" data-sort="mrg">Margin (Rp) &#8693;</th>
+                  <th class="px-4 py-3 text-right cursor-pointer hover:bg-slate-700 transition" data-sort="gm">%GM &#8693;</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyToko" class="divide-y divide-slate-100 bg-white tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Top Modis & Audit %GM Rendah -->
+      <div id="tab-modis-audit" class="tab-panel hidden p-4 sm:p-6 space-y-8">
+        <!-- Tabel 3A: Daftar Performa Modis (Per Toko / Agregat) -->
+        <div class="space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 id="titleModisTable" class="text-base font-bold text-navy-900">Performa Kategori Modis (Semua Toko)</h3>
+              <p class="text-xs text-slate-500">Agregasi penjualan & margin per Modis sesuai filter toko, periode, kelas, dan pencarian</p>
+            </div>
+            <span id="countModisBadge" class="self-start sm:self-center text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Modis Ditampilkan
+            </span>
+          </div>
+
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="overflow-x-auto max-h-[440px]">
+              <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+                <thead class="bg-navy-800 text-white font-semibold sticky top-0 z-10">
+                  <tr>
+                    <th class="px-4 py-3 text-center w-14">Rank</th>
+                    <th class="px-4 py-3 text-left cursor-pointer hover:bg-slate-700 transition select-none" data-modis-sort="toko">Toko &#8693;</th>
+                    <th class="px-4 py-3 text-left cursor-pointer hover:bg-slate-700 transition select-none" data-modis-sort="modis">Nama Modis &#8693;</th>
+                    <th class="px-4 py-3 text-left cursor-pointer hover:bg-slate-700 transition select-none" data-modis-sort="kelas">Kelas (Revisi) &#8693;</th>
+                    <th class="px-4 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-modis-sort="net">Net Sales (Rp) &#8693;</th>
+                    <th class="px-4 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-modis-sort="hpp">HPP (Rp) &#8693;</th>
+                    <th class="px-4 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-modis-sort="mrg">Margin (Rp) &#8693;</th>
+                    <th class="px-4 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-modis-sort="gm">%GM &#8693;</th>
+                    <th class="px-4 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-modis-sort="net">% Share &#8693;</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyTopModis" class="divide-y divide-slate-100 bg-white tabular-nums"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabel 3B: Audit 15 Toko dengan %GM Terendah -->
+        <div class="space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                </svg>
+              </span>
+              <div>
+                <h3 class="text-base font-bold text-navy-900">Audit Perhatian Khusus: 15 Toko dengan %GM Terendah</h3>
+                <p class="text-xs text-slate-500">Daftar gerai dengan rasio Gross Margin paling rendah untuk evaluasi komposisi produk & harga</p>
+              </div>
+            </div>
+            <span class="self-start sm:self-center text-xs font-semibold px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+              Prioritas Evaluasi Margin
+            </span>
+          </div>
+
+          <div class="border border-rose-200/80 rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+                <thead class="bg-rose-950 text-white font-semibold">
+                  <tr>
+                    <th class="px-4 py-3 text-center w-14">No</th>
+                    <th class="px-4 py-3 text-left cursor-pointer hover:bg-rose-900 transition select-none" data-lowest-sort="kd_toko">Kode Toko &#8693;</th>
+                    <th class="px-4 py-3 text-left cursor-pointer hover:bg-rose-900 transition select-none" data-lowest-sort="nama_toko">Nama Toko &#8693;</th>
+                    <th class="px-4 py-3 text-right cursor-pointer hover:bg-rose-900 transition select-none" data-lowest-sort="net">Net Sales (Rp) &#8693;</th>
+                    <th class="px-4 py-3 text-right cursor-pointer hover:bg-rose-900 transition select-none" data-lowest-sort="hpp">HPP (Rp) &#8693;</th>
+                    <th class="px-4 py-3 text-right cursor-pointer hover:bg-rose-900 transition select-none" data-lowest-sort="mrg">Margin (Rp) &#8693;</th>
+                    <th class="px-4 py-3 text-right cursor-pointer hover:bg-rose-900 transition select-none" data-lowest-sort="gm">%GM &#8693;</th>
+                    <th class="px-4 py-3 text-center">Status Audit</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyLowestToko" class="divide-y divide-slate-100 bg-white tabular-nums"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-slate-400 py-4">
+      Dashboard Analitik Sales Modis L3M &bull; Mendukung Revisi Hierarki Kelas & Sinkronisasi CSV/TSV Langsung
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. DATASET TERBARU DENGAN REVISI KOLOM KELAS & HIERARKI MODIS
+    // =========================================================================
+    let DATA_SOURCE = {
+      total_toko: 817,
+      total_modis: 235,
+      agg_pk: [
+        {"thn_bln":2608,"kelas":"DRY","net":250579421380,"hpp":202255849433,"mrg":48323571912},
+        {"thn_bln":2608,"kelas":"DRY NON RAK","net":44725213506,"hpp":39919656866,"mrg":4805556639},
+        {"thn_bln":2608,"kelas":"NON REG","net":14845463227,"hpp":11479871714,"mrg":3365591512},
+        {"thn_bln":2608,"kelas":"PERISHABLE","net":33597725322,"hpp":25885169358,"mrg":7712555962},
+        {"thn_bln":2608,"kelas":"PRODUK KHUSUS","net":23350128253,"hpp":11646867097,"mrg":11703261156},
+        {"thn_bln":2609,"kelas":"DRY","net":243844220072,"hpp":196455681442,"mrg":47388538602},
+        {"thn_bln":2609,"kelas":"DRY NON RAK","net":43579607414,"hpp":39041437700,"mrg":4538169709},
+        {"thn_bln":2609,"kelas":"NON REG","net":14385294904,"hpp":11218212150,"mrg":3167082750},
+        {"thn_bln":2609,"kelas":"PERISHABLE","net":32778960006,"hpp":25286211026,"mrg":7492748978},
+        {"thn_bln":2609,"kelas":"PRODUK KHUSUS","net":22337538543,"hpp":11377532058,"mrg":10960006481},
+        {"thn_bln":2610,"kelas":"DRY","net":256437672869,"hpp":206804091948,"mrg":49633580892},
+        {"thn_bln":2610,"kelas":"DRY NON RAK","net":45228127811,"hpp":40429930972,"mrg":4798196837},
+        {"thn_bln":2610,"kelas":"NON REG","net":14194275331,"hpp":11069519917,"mrg":3124755412},
+        {"thn_bln":2610,"kelas":"PERISHABLE","net":33695049337,"hpp":25849750839,"mrg":7845298496},
+        {"thn_bln":2610,"kelas":"PRODUK KHUSUS","net":24771470896,"hpp":12441327278,"mrg":12330143618},
+        {"thn_bln":2611,"kelas":"DRY","net":248081516354,"hpp":199362137352,"mrg":48719378976},
+        {"thn_bln":2611,"kelas":"DRY NON RAK","net":42224919189,"hpp":37821940575,"mrg":4402978609},
+        {"thn_bln":2611,"kelas":"NON REG","net":13923735622,"hpp":10742403819,"mrg":3181331800},
+        {"thn_bln":2611,"kelas":"PERISHABLE","net":31843776097,"hpp":24507148717,"mrg":7336627378},
+        {"thn_bln":2611,"kelas":"PRODUK KHUSUS","net":24694495963,"hpp":12290085367,"mrg":12044410598}
+      ],
+      toko_period: [
+        {"kd_toko":"FF3N","nama_toko":"POINT REST AREA KM 726 B","thn_bln":2608,"net":1129491750,"hpp":738599971,"mrg":390891780},
+        {"kd_toko":"FF3N","nama_toko":"POINT REST AREA KM 726 B","thn_bln":2609,"net":1078698042,"hpp":708956000,"mrg":369742042},
+        {"kd_toko":"FF3N","nama_toko":"POINT REST AREA KM 726 B","thn_bln":2610,"net":1193375888,"hpp":774965758,"mrg":418410129},
+        {"kd_toko":"FF3N","nama_toko":"POINT REST AREA KM 726 B","thn_bln":2611,"net":1151858948,"hpp":744776345,"mrg":407082603},
+        {"kd_toko":"FHLF","nama_toko":"AMBENG AMBENG","thn_bln":2608,"net":979687313,"hpp":742787895,"mrg":236899418},
+        {"kd_toko":"FHLF","nama_toko":"AMBENG AMBENG","thn_bln":2609,"net":951069205,"hpp":726794463,"mrg":224274742},
+        {"kd_toko":"FHLF","nama_toko":"AMBENG AMBENG","thn_bln":2610,"net":1090966685,"hpp":832673354,"mrg":258293331},
+        {"kd_toko":"FHLF","nama_toko":"AMBENG AMBENG","thn_bln":2611,"net":1077003359,"hpp":824538995,"mrg":252464364},
+        {"kd_toko":"T1PA","nama_toko":"FRESH BASUKI RAHMAT 88","thn_bln":2608,"net":1635240384,"hpp":1210631803,"mrg":424608581},
+        {"kd_toko":"T1PA","nama_toko":"FRESH BASUKI RAHMAT 88","thn_bln":2609,"net":1664001087,"hpp":1233814873,"mrg":430186214},
+        {"kd_toko":"T1PA","nama_toko":"FRESH BASUKI RAHMAT 88","thn_bln":2610,"net":1700540284,"hpp":1262458059,"mrg":438082224},
+        {"kd_toko":"T1PA","nama_toko":"FRESH BASUKI RAHMAT 88","thn_bln":2611,"net":1744933913,"hpp":1298521591,"mrg":446412324},
+        {"kd_toko":"T2QH","nama_toko":"FRESH RAYA GUBENG 64","thn_bln":2608,"net":1701709242,"hpp":1252518618,"mrg":449190624},
+        {"kd_toko":"T2QH","nama_toko":"FRESH RAYA GUBENG 64","thn_bln":2609,"net":1618022881,"hpp":1199597293,"mrg":418425588},
+        {"kd_toko":"T2QH","nama_toko":"FRESH RAYA GUBENG 64","thn_bln":2610,"net":1759142039,"hpp":1300865485,"mrg":458276555},
+        {"kd_toko":"T2QH","nama_toko":"FRESH RAYA GUBENG 64","thn_bln":2611,"net":1748280937,"hpp":1284540408,"mrg":463740529},
+        {"kd_toko":"T4KH","nama_toko":"FRESH DIPONEGORO","thn_bln":2608,"net":1290020568,"hpp":964135446,"mrg":325885122},
+        {"kd_toko":"T4KH","nama_toko":"FRESH DIPONEGORO","thn_bln":2609,"net":1282464398,"hpp":963538532,"mrg":318925867},
+        {"kd_toko":"T4KH","nama_toko":"FRESH DIPONEGORO","thn_bln":2610,"net":1347911404,"hpp":1004882399,"mrg":343029005},
+        {"kd_toko":"T4KH","nama_toko":"FRESH DIPONEGORO","thn_bln":2611,"net":1365025175,"hpp":1024749771,"mrg":340275403},
+        {"kd_toko":"T4LR","nama_toko":"FRESH MULYOSARI 2","thn_bln":2608,"net":1047338551,"hpp":782786026,"mrg":264552526},
+        {"kd_toko":"T4LR","nama_toko":"FRESH MULYOSARI 2","thn_bln":2609,"net":1054253146,"hpp":786646866,"mrg":267606280},
+        {"kd_toko":"T4LR","nama_toko":"FRESH MULYOSARI 2","thn_bln":2610,"net":1096144697,"hpp":809718937,"mrg":286425759},
+        {"kd_toko":"T4LR","nama_toko":"FRESH MULYOSARI 2","thn_bln":2611,"net":1115599143,"hpp":827929111,"mrg":287670032},
+        {"kd_toko":"T4TG","nama_toko":"SPBU PETEKAN","thn_bln":2608,"net":1171928903,"hpp":864970549,"mrg":306958355},
+        {"kd_toko":"T4TG","nama_toko":"SPBU PETEKAN","thn_bln":2609,"net":1177072609,"hpp":871676921,"mrg":305395687},
+        {"kd_toko":"T4TG","nama_toko":"SPBU PETEKAN","thn_bln":2610,"net":1206161057,"hpp":889035787,"mrg":317125270},
+        {"kd_toko":"T4TG","nama_toko":"SPBU PETEKAN","thn_bln":2611,"net":1222870844,"hpp":900485481,"mrg":322385362},
+        {"kd_toko":"T7U7","nama_toko":"FRESH DHARMAHUSADA 62","thn_bln":2608,"net":1004205114,"hpp":755080054,"mrg":249125059},
+        {"kd_toko":"T7U7","nama_toko":"FRESH DHARMAHUSADA 62","thn_bln":2609,"net":961364697,"hpp":722210564,"mrg":239154133},
+        {"kd_toko":"T7U7","nama_toko":"FRESH DHARMAHUSADA 62","thn_bln":2610,"net":995395365,"hpp":746491022,"mrg":248904343},
+        {"kd_toko":"T7U7","nama_toko":"FRESH DHARMAHUSADA 62","thn_bln":2611,"net":996187974,"hpp":747750566,"mrg":248437408},
+        {"kd_toko":"T7ZN","nama_toko":"FRESH TIDAR 99","thn_bln":2608,"net":966702818,"hpp":716661268,"mrg":250041549},
+        {"kd_toko":"T7ZN","nama_toko":"FRESH TIDAR 99","thn_bln":2609,"net":930311093,"hpp":686921873,"mrg":243389220},
+        {"kd_toko":"T7ZN","nama_toko":"FRESH TIDAR 99","thn_bln":2610,"net":1007686739,"hpp":746406059,"mrg":261280679},
+        {"kd_toko":"T7ZN","nama_toko":"FRESH TIDAR 99","thn_bln":2611,"net":1017739841,"hpp":757249961,"mrg":260489881},
+        {"kd_toko":"T96F","nama_toko":"FRESH WIRATNO","thn_bln":2608,"net":1185150963,"hpp":901936656,"mrg":283214307},
+        {"kd_toko":"T96F","nama_toko":"FRESH WIRATNO","thn_bln":2609,"net":1121939709,"hpp":867189167,"mrg":254750542},
+        {"kd_toko":"T96F","nama_toko":"FRESH WIRATNO","thn_bln":2610,"net":1154333975,"hpp":879023365,"mrg":275310609},
+        {"kd_toko":"T96F","nama_toko":"FRESH WIRATNO","thn_bln":2611,"net":1147506926,"hpp":882213770,"mrg":265293156},
+        {"kd_toko":"TBQ7","nama_toko":"KAMPUNG MALANG 2","thn_bln":2608,"net":1044674447,"hpp":854479457,"mrg":190194989},
+        {"kd_toko":"TBQ7","nama_toko":"KAMPUNG MALANG 2","thn_bln":2609,"net":959476714,"hpp":777445999,"mrg":182030715},
+        {"kd_toko":"TBQ7","nama_toko":"KAMPUNG MALANG 2","thn_bln":2610,"net":1006743766,"hpp":822970480,"mrg":183773286},
+        {"kd_toko":"TBQ7","nama_toko":"KAMPUNG MALANG 2","thn_bln":2611,"net":967561914,"hpp":787540929,"mrg":180020985},
+        {"kd_toko":"TEEQ","nama_toko":"FRESH BUNDER ASRI","thn_bln":2608,"net":996228065,"hpp":730910882,"mrg":265317183},
+        {"kd_toko":"TEEQ","nama_toko":"FRESH BUNDER ASRI","thn_bln":2609,"net":933574552,"hpp":688126316,"mrg":245448236},
+        {"kd_toko":"TEEQ","nama_toko":"FRESH BUNDER ASRI","thn_bln":2610,"net":990655328,"hpp":736360599,"mrg":254294729},
+        {"kd_toko":"TEEQ","nama_toko":"FRESH BUNDER ASRI","thn_bln":2611,"net":987067146,"hpp":733711884,"mrg":253355262},
+        {"kd_toko":"TF94","nama_toko":"FRESH PAMEKASAN","thn_bln":2608,"net":2001998724,"hpp":1471189348,"mrg":530809377},
+        {"kd_toko":"TF94","nama_toko":"FRESH PAMEKASAN","thn_bln":2609,"net":1962477060,"hpp":1445558819,"mrg":516918243},
+        {"kd_toko":"TF94","nama_toko":"FRESH PAMEKASAN","thn_bln":2610,"net":2071104952,"hpp":1520351999,"mrg":550752953},
+        {"kd_toko":"TF94","nama_toko":"FRESH PAMEKASAN","thn_bln":2611,"net":2096793779,"hpp":1547608194,"mrg":549185584},
+        {"kd_toko":"THIL","nama_toko":"POINT STASIUN PASAR TURI","thn_bln":2608,"net":1192640798,"hpp":723023029,"mrg":469617770},
+        {"kd_toko":"THIL","nama_toko":"POINT STASIUN PASAR TURI","thn_bln":2609,"net":942451850,"hpp":569200235,"mrg":373251615},
+        {"kd_toko":"THIL","nama_toko":"POINT STASIUN PASAR TURI","thn_bln":2610,"net":964972856,"hpp":577624742,"mrg":387348115},
+        {"kd_toko":"THIL","nama_toko":"POINT STASIUN PASAR TURI","thn_bln":2611,"net":958982166,"hpp":568101852,"mrg":390880314},
+        {"kd_toko":"THK1","nama_toko":"FRESH NGINDEN SEMOLO 68","thn_bln":2608,"net":933689066,"hpp":697373140,"mrg":236315926},
+        {"kd_toko":"THK1","nama_toko":"FRESH NGINDEN SEMOLO 68","thn_bln":2609,"net":972196624,"hpp":733387553,"mrg":238809071},
+        {"kd_toko":"THK1","nama_toko":"FRESH NGINDEN SEMOLO 68","thn_bln":2610,"net":1026898227,"hpp":770827756,"mrg":256070471},
+        {"kd_toko":"THK1","nama_toko":"FRESH NGINDEN SEMOLO 68","thn_bln":2611,"net":1037057130,"hpp":767525229,"mrg":269531901},
+        {"kd_toko":"THNO","nama_toko":"FRESH RAYA DUKUH KUPANG","thn_bln":2608,"net":1179527745,"hpp":863376449,"mrg":316151296},
+        {"kd_toko":"THNO","nama_toko":"FRESH RAYA DUKUH KUPANG","thn_bln":2609,"net":1108865840,"hpp":807419580,"mrg":301446260},
+        {"kd_toko":"THNO","nama_toko":"FRESH RAYA DUKUH KUPANG","thn_bln":2610,"net":1191498301,"hpp":859899481,"mrg":331598820},
+        {"kd_toko":"THNO","nama_toko":"FRESH RAYA DUKUH KUPANG","thn_bln":2611,"net":1147135073,"hpp":819467694,"mrg":327667380},
+        {"kd_toko":"THZ7","nama_toko":"MANYAR","thn_bln":2608,"net":1218389924,"hpp":926336880,"mrg":292053043},
+        {"kd_toko":"THZ7","nama_toko":"MANYAR","thn_bln":2609,"net":1202878269,"hpp":916497949,"mrg":286380320},
+        {"kd_toko":"THZ7","nama_toko":"MANYAR","thn_bln":2610,"net":1276834230,"hpp":972952067,"mrg":303882163},
+        {"kd_toko":"THZ7","nama_toko":"MANYAR","thn_bln":2611,"net":1237229621,"hpp":940013277,"mrg":297216344},
+        {"kd_toko":"TIYC","nama_toko":"DHARMAHUSADA PERMAI","thn_bln":2608,"net":1051756893,"hpp":760035744,"mrg":291721149},
+        {"kd_toko":"TIYC","nama_toko":"DHARMAHUSADA PERMAI","thn_bln":2609,"net":1035778441,"hpp":744153570,"mrg":291624871},
+        {"kd_toko":"TIYC","nama_toko":"DHARMAHUSADA PERMAI","thn_bln":2610,"net":1032577795,"hpp":743859232,"mrg":288718564},
+        {"kd_toko":"TIYC","nama_toko":"DHARMAHUSADA PERMAI","thn_bln":2611,"net":1032596520,"hpp":747298634,"mrg":285297886},
+        {"kd_toko":"TLW7","nama_toko":"FRESH DHARMAHUSADA UTARA","thn_bln":2608,"net":1257852693,"hpp":923648572,"mrg":334204120},
+        {"kd_toko":"TLW7","nama_toko":"FRESH DHARMAHUSADA UTARA","thn_bln":2609,"net":1212701548,"hpp":894517940,"mrg":318183607},
+        {"kd_toko":"TLW7","nama_toko":"FRESH DHARMAHUSADA UTARA","thn_bln":2610,"net":1266249755,"hpp":927320527,"mrg":338929228},
+        {"kd_toko":"TLW7","nama_toko":"FRESH DHARMAHUSADA UTARA","thn_bln":2611,"net":1300689519,"hpp":953599019,"mrg":347090500},
+        {"kd_toko":"TM3N","nama_toko":"FRESH LIDAH WETAN 2","thn_bln":2608,"net":988466021,"hpp":732603195,"mrg":255862827},
+        {"kd_toko":"TM3N","nama_toko":"FRESH LIDAH WETAN 2","thn_bln":2609,"net":984451305,"hpp":732813607,"mrg":251637697},
+        {"kd_toko":"TM3N","nama_toko":"FRESH LIDAH WETAN 2","thn_bln":2610,"net":1041366653,"hpp":770737307,"mrg":270629347},
+        {"kd_toko":"TM3N","nama_toko":"FRESH LIDAH WETAN 2","thn_bln":2611,"net":988030696,"hpp":723468404,"mrg":264562292},
+        {"kd_toko":"TOGY","nama_toko":"FRESH ROYAL RESIDENCE","thn_bln":2608,"net":973093413,"hpp":735466304,"mrg":237627109},
+        {"kd_toko":"TOGY","nama_toko":"FRESH ROYAL RESIDENCE","thn_bln":2609,"net":913439373,"hpp":699411315,"mrg":214028057},
+        {"kd_toko":"TOGY","nama_toko":"FRESH ROYAL RESIDENCE","thn_bln":2610,"net":970751450,"hpp":745233762,"mrg":225517688},
+        {"kd_toko":"TOGY","nama_toko":"FRESH ROYAL RESIDENCE","thn_bln":2611,"net":1009924800,"hpp":774330309,"mrg":235594491},
+        {"kd_toko":"TQMA","nama_toko":"FRESH DARMO PERMAI SELATAN","thn_bln":2608,"net":1306270975,"hpp":993243202,"mrg":313027773},
+        {"kd_toko":"TQMA","nama_toko":"FRESH DARMO PERMAI SELATAN","thn_bln":2609,"net":1234740490,"hpp":943329476,"mrg":291411013},
+        {"kd_toko":"TQMA","nama_toko":"FRESH DARMO PERMAI SELATAN","thn_bln":2610,"net":1309864284,"hpp":995419971,"mrg":314444314},
+        {"kd_toko":"TQMA","nama_toko":"FRESH DARMO PERMAI SELATAN","thn_bln":2611,"net":1328771530,"hpp":1006685277,"mrg":322086254},
+        {"kd_toko":"TS7X","nama_toko":"SAFIR GRESIK","thn_bln":2608,"net":986267105,"hpp":724173140,"mrg":262093964},
+        {"kd_toko":"TS7X","nama_toko":"SAFIR GRESIK","thn_bln":2609,"net":952578741,"hpp":705065823,"mrg":247512917},
+        {"kd_toko":"TS7X","nama_toko":"SAFIR GRESIK","thn_bln":2610,"net":1012042890,"hpp":745625742,"mrg":266417148},
+        {"kd_toko":"TS7X","nama_toko":"SAFIR GRESIK","thn_bln":2611,"net":1022808932,"hpp":753648903,"mrg":269160029},
+        {"kd_toko":"TT9R","nama_toko":"FRESH WAHID HASYIM 45","thn_bln":2608,"net":1464353683,"hpp":1054848485,"mrg":409505198},
+        {"kd_toko":"TT9R","nama_toko":"FRESH WAHID HASYIM 45","thn_bln":2609,"net":1412085436,"hpp":1022755941,"mrg":389329495},
+        {"kd_toko":"TT9R","nama_toko":"FRESH WAHID HASYIM 45","thn_bln":2610,"net":1362926374,"hpp":976651213,"mrg":386275162},
+        {"kd_toko":"TT9R","nama_toko":"FRESH WAHID HASYIM 45","thn_bln":2611,"net":1375770087,"hpp":988103395,"mrg":387666692},
+        {"kd_toko":"TTLV","nama_toko":"FRESH AMBENG-AMBENG","thn_bln":2608,"net":1226669665,"hpp":896691750,"mrg":329977914},
+        {"kd_toko":"TTLV","nama_toko":"FRESH AMBENG-AMBENG","thn_bln":2609,"net":1150234998,"hpp":848161434,"mrg":302073564},
+        {"kd_toko":"TTLV","nama_toko":"FRESH AMBENG-AMBENG","thn_bln":2610,"net":1267677331,"hpp":935587937,"mrg":332089394},
+        {"kd_toko":"TTLV","nama_toko":"FRESH AMBENG-AMBENG","thn_bln":2611,"net":1233151669,"hpp":908393400,"mrg":324758268},
+        {"kd_toko":"TUBM","nama_toko":"RAYA GALIS","thn_bln":2608,"net":1048618145,"hpp":841303124,"mrg":207315020},
+        {"kd_toko":"TUBM","nama_toko":"RAYA GALIS","thn_bln":2609,"net":1035632917,"hpp":831667723,"mrg":203965195},
+        {"kd_toko":"TUBM","nama_toko":"RAYA GALIS","thn_bln":2610,"net":1018446250,"hpp":821417388,"mrg":197028862},
+        {"kd_toko":"TUBM","nama_toko":"RAYA GALIS","thn_bln":2611,"net":981879111,"hpp":794060360,"mrg":187818751},
+        {"kd_toko":"TVK7","nama_toko":"FRESH BRONGGALAN","thn_bln":2608,"net":1386786133,"hpp":1054816504,"mrg":331969630},
+        {"kd_toko":"TVK7","nama_toko":"FRESH BRONGGALAN","thn_bln":2609,"net":1240470947,"hpp":940562329,"mrg":299908617},
+        {"kd_toko":"TVK7","nama_toko":"FRESH BRONGGALAN","thn_bln":2610,"net":1329993702,"hpp":1004211470,"mrg":325782232},
+        {"kd_toko":"TVK7","nama_toko":"FRESH BRONGGALAN","thn_bln":2611,"net":1373482724,"hpp":1038973020,"mrg":334509704},
+        {"kd_toko":"TY4R","nama_toko":"FRESH DHARMAWANGSA 41","thn_bln":2608,"net":1000138813,"hpp":740862976,"mrg":259275838},
+        {"kd_toko":"TY4R","nama_toko":"FRESH DHARMAWANGSA 41","thn_bln":2609,"net":969486800,"hpp":713677752,"mrg":255809047},
+        {"kd_toko":"TY4R","nama_toko":"FRESH DHARMAWANGSA 41","thn_bln":2610,"net":1021613689,"hpp":752607100,"mrg":269006589},
+        {"kd_toko":"TY4R","nama_toko":"FRESH DHARMAWANGSA 41","thn_bln":2611,"net":1003012214,"hpp":731138502,"mrg":271873712},
+        {"kd_toko":"TZTI","nama_toko":"FRESH PURI SENTRA RAYA","thn_bln":2608,"net":1162956483,"hpp":875577166,"mrg":287379316},
+        {"kd_toko":"TZTI","nama_toko":"FRESH PURI SENTRA RAYA","thn_bln":2609,"net":1132297868,"hpp":859049838,"mrg":273248030},
+        {"kd_toko":"TZTI","nama_toko":"FRESH PURI SENTRA RAYA","thn_bln":2610,"net":1172537690,"hpp":883347356,"mrg":289190334},
+        {"kd_toko":"TZTI","nama_toko":"FRESH PURI SENTRA RAYA","thn_bln":2611,"net":1136983196,"hpp":852022730,"mrg":284960466},
+        {"kd_toko":"TZVI","nama_toko":"FRESH WONOSARI LOR 2","thn_bln":2608,"net":1177677052,"hpp":916934481,"mrg":260742571},
+        {"kd_toko":"TZVI","nama_toko":"FRESH WONOSARI LOR 2","thn_bln":2609,"net":1098458528,"hpp":851015880,"mrg":247442648},
+        {"kd_toko":"TZVI","nama_toko":"FRESH WONOSARI LOR 2","thn_bln":2610,"net":1114383050,"hpp":858927011,"mrg":255456038},
+        {"kd_toko":"TZVI","nama_toko":"FRESH WONOSARI LOR 2","thn_bln":2611,"net":1057512382,"hpp":809002562,"mrg":248509820}
+      ],
+      modis_pk: [
+        {"modis":"(TANPA MODIS)","kelas":"NON REG","thn_bln":2608,"net":14845463227,"hpp":11479871714,"mrg":3365591512},
+        {"modis":"(TANPA MODIS)","kelas":"NON REG","thn_bln":2609,"net":14385294904,"hpp":11218212150,"mrg":3167082750},
+        {"modis":"(TANPA MODIS)","kelas":"NON REG","thn_bln":2610,"net":14194275331,"hpp":11069519917,"mrg":3124755412},
+        {"modis":"(TANPA MODIS)","kelas":"NON REG","thn_bln":2611,"net":13923735622,"hpp":10742403819,"mrg":3181331800},
+        {"modis":"BEV02S","kelas":"DRY","thn_bln":2608,"net":3251066333,"hpp":2330695881,"mrg":920370452},
+        {"modis":"BEV02S","kelas":"DRY","thn_bln":2609,"net":3350535268,"hpp":2405638462,"mrg":944896806},
+        {"modis":"BEV02S","kelas":"DRY","thn_bln":2610,"net":3603466874,"hpp":2562113467,"mrg":1041353406},
+        {"modis":"BEV02S","kelas":"DRY","thn_bln":2611,"net":3566896195,"hpp":2569925806,"mrg":996970388},
+        {"modis":"BEV03S","kelas":"DRY","thn_bln":2608,"net":10709517235,"hpp":8020153328,"mrg":2689363906},
+        {"modis":"BEV03S","kelas":"DRY","thn_bln":2609,"net":10996728038,"hpp":8206496179,"mrg":2790231857},
+        {"modis":"BEV03S","kelas":"DRY","thn_bln":2610,"net":11909393115,"hpp":8853699698,"mrg":3055693416},
+        {"modis":"BEV03S","kelas":"DRY","thn_bln":2611,"net":11686220702,"hpp":8774199305,"mrg":2912021395},
+        {"modis":"BFD05D","kelas":"DRY","thn_bln":2608,"net":21399447670,"hpp":19237338628,"mrg":2162109037},
+        {"modis":"BFD05D","kelas":"DRY","thn_bln":2609,"net":19354887227,"hpp":17340438599,"mrg":2014448624},
+        {"modis":"BFD05D","kelas":"DRY","thn_bln":2610,"net":19638243787,"hpp":17596619453,"mrg":2041624330},
+        {"modis":"BFD05D","kelas":"DRY","thn_bln":2611,"net":19366100747,"hpp":17326959932,"mrg":2039140812},
+        {"modis":"BIS05D","kelas":"DRY","thn_bln":2608,"net":2872919690,"hpp":2089151444,"mrg":783768245},
+        {"modis":"BIS05D","kelas":"DRY","thn_bln":2609,"net":2812974244,"hpp":2035962272,"mrg":777011971},
+        {"modis":"BIS05D","kelas":"DRY","thn_bln":2610,"net":3002402081,"hpp":2175505352,"mrg":826896728},
+        {"modis":"BIS05D","kelas":"DRY","thn_bln":2611,"net":3077122258,"hpp":2234348664,"mrg":842773594},
+        {"modis":"BKC02D","kelas":"DRY","thn_bln":2608,"net":2294662293,"hpp":1651162678,"mrg":643499616},
+        {"modis":"BKC02D","kelas":"DRY","thn_bln":2609,"net":2144430132,"hpp":1553890400,"mrg":590539732},
+        {"modis":"BKC02D","kelas":"DRY","thn_bln":2610,"net":2217754951,"hpp":1622642790,"mrg":595112161},
+        {"modis":"BKC02D","kelas":"DRY","thn_bln":2611,"net":2180317746,"hpp":1602187247,"mrg":578130499},
+        {"modis":"BUAH LOKAL","kelas":"PERISHABLE","thn_bln":2608,"net":3117562640,"hpp":2085055591,"mrg":1032507049},
+        {"modis":"BUAH LOKAL","kelas":"PERISHABLE","thn_bln":2609,"net":3239876839,"hpp":2219679917,"mrg":1020196923},
+        {"modis":"BUAH LOKAL","kelas":"PERISHABLE","thn_bln":2610,"net":3123373939,"hpp":2068419202,"mrg":1054954737},
+        {"modis":"BUAH LOKAL","kelas":"PERISHABLE","thn_bln":2611,"net":2987006256,"hpp":1961047812,"mrg":1025958444},
+        {"modis":"CLB07N","kelas":"DRY","thn_bln":2608,"net":19677429175,"hpp":14784952337,"mrg":4892476835},
+        {"modis":"CLB07N","kelas":"DRY","thn_bln":2609,"net":20356171129,"hpp":15286887351,"mrg":5069283776},
+        {"modis":"CLB07N","kelas":"DRY","thn_bln":2610,"net":22471342925,"hpp":16828988623,"mrg":5642354300},
+        {"modis":"CLB07N","kelas":"DRY","thn_bln":2611,"net":21792896572,"hpp":16314903572,"mrg":5477993001},
+        {"modis":"CLB08N","kelas":"DRY","thn_bln":2608,"net":2089069556,"hpp":1545952401,"mrg":543117155},
+        {"modis":"CLB08N","kelas":"DRY","thn_bln":2609,"net":2134520998,"hpp":1581105075,"mrg":553415923},
+        {"modis":"CLB08N","kelas":"DRY","thn_bln":2610,"net":2373294977,"hpp":1754100474,"mrg":619194502},
+        {"modis":"CLB08N","kelas":"DRY","thn_bln":2611,"net":2311200953,"hpp":1707911812,"mrg":603289141},
+        {"modis":"CLB10N","kelas":"DRY","thn_bln":2608,"net":2873772589,"hpp":2020389183,"mrg":853383406},
+        {"modis":"CLB10N","kelas":"DRY","thn_bln":2609,"net":2923188839,"hpp":2057844735,"mrg":865344104},
+        {"modis":"CLB10N","kelas":"DRY","thn_bln":2610,"net":3271704232,"hpp":2291321504,"mrg":980382732},
+        {"modis":"CLB10N","kelas":"DRY","thn_bln":2611,"net":3336604759,"hpp":2337249015,"mrg":999355744},
+        {"modis":"CON02D","kelas":"DRY","thn_bln":2608,"net":5877137135,"hpp":4121481655,"mrg":1755655479},
+        {"modis":"CON02D","kelas":"DRY","thn_bln":2609,"net":6123592184,"hpp":4369355802,"mrg":1754236382},
+        {"modis":"CON02D","kelas":"DRY","thn_bln":2610,"net":6095882636,"hpp":4268810111,"mrg":1827072525},
+        {"modis":"CON02D","kelas":"DRY","thn_bln":2611,"net":6061721648,"hpp":4249825310,"mrg":1811896337},
+        {"modis":"DAIRY FOOD","kelas":"PERISHABLE","thn_bln":2608,"net":3246529389,"hpp":2650833173,"mrg":595696216},
+        {"modis":"DAIRY FOOD","kelas":"PERISHABLE","thn_bln":2609,"net":3303588858,"hpp":2696939897,"mrg":606648961},
+        {"modis":"DAIRY FOOD","kelas":"PERISHABLE","thn_bln":2610,"net":3367189975,"hpp":2726679878,"mrg":640510097},
+        {"modis":"DAIRY FOOD","kelas":"PERISHABLE","thn_bln":2611,"net":3146552356,"hpp":2563332390,"mrg":583219966},
+        {"modis":"DIA03S","kelas":"DRY","thn_bln":2608,"net":3303564858,"hpp":2707569700,"mrg":595995157},
+        {"modis":"DIA03S","kelas":"DRY","thn_bln":2609,"net":3164559993,"hpp":2648673084,"mrg":515886908},
+        {"modis":"DIA03S","kelas":"DRY","thn_bln":2610,"net":3282195669,"hpp":2722180928,"mrg":560014741},
+        {"modis":"DIA03S","kelas":"DRY","thn_bln":2611,"net":3197365803,"hpp":2641513812,"mrg":555851991},
+        {"modis":"DND04S","kelas":"DRY","thn_bln":2608,"net":4753029558,"hpp":3933689210,"mrg":819340348},
+        {"modis":"DND04S","kelas":"DRY","thn_bln":2609,"net":4397880054,"hpp":3647547490,"mrg":750332564},
+        {"modis":"DND04S","kelas":"DRY","thn_bln":2610,"net":4574446133,"hpp":3807069498,"mrg":767376634},
+        {"modis":"DND04S","kelas":"DRY","thn_bln":2611,"net":4678266266,"hpp":3877379014,"mrg":800887252},
+        {"modis":"DND05S","kelas":"DRY","thn_bln":2608,"net":6814006909,"hpp":5668033381,"mrg":1145973527},
+        {"modis":"DND05S","kelas":"DRY","thn_bln":2609,"net":6192519340,"hpp":5161843565,"mrg":1030675774},
+        {"modis":"DND05S","kelas":"DRY","thn_bln":2610,"net":6569768120,"hpp":5493854992,"mrg":1075913128},
+        {"modis":"DND05S","kelas":"DRY","thn_bln":2611,"net":6673726227,"hpp":5551297587,"mrg":1122428638},
+        {"modis":"HOT SAUSAGE","kelas":"PRODUK KHUSUS","thn_bln":2608,"net":3165656684,"hpp":1971491067,"mrg":1194165616},
+        {"modis":"HOT SAUSAGE","kelas":"PRODUK KHUSUS","thn_bln":2609,"net":2874753391,"hpp":1798367894,"mrg":1076385496},
+        {"modis":"HOT SAUSAGE","kelas":"PRODUK KHUSUS","thn_bln":2610,"net":2961756314,"hpp":1857918640,"mrg":1103837674},
+        {"modis":"HOT SAUSAGE","kelas":"PRODUK KHUSUS","thn_bln":2611,"net":2864667085,"hpp":1796510391,"mrg":1068156693},
+        {"modis":"ICE CREAM","kelas":"PERISHABLE","thn_bln":2608,"net":4491582976,"hpp":3344948608,"mrg":1146634368},
+        {"modis":"ICE CREAM","kelas":"PERISHABLE","thn_bln":2609,"net":4184895230,"hpp":3115432406,"mrg":1069462824},
+        {"modis":"ICE CREAM","kelas":"PERISHABLE","thn_bln":2610,"net":4447759463,"hpp":3293001740,"mrg":1154757723},
+        {"modis":"ICE CREAM","kelas":"PERISHABLE","thn_bln":2611,"net":3838473246,"hpp":2838103453,"mrg":1000369793},
+        {"modis":"IFD04D","kelas":"DRY","thn_bln":2608,"net":8344662196,"hpp":7124566256,"mrg":1220095937},
+        {"modis":"IFD04D","kelas":"DRY","thn_bln":2609,"net":8079803767,"hpp":6908167916,"mrg":1171635849},
+        {"modis":"IFD04D","kelas":"DRY","thn_bln":2610,"net":8555696330,"hpp":7315916884,"mrg":1239779445},
+        {"modis":"IFD04D","kelas":"DRY","thn_bln":2611,"net":8484307282,"hpp":7228365505,"mrg":1255941776},
+        {"modis":"MBF04S","kelas":"DRY","thn_bln":2608,"net":3390501630,"hpp":3147447596,"mrg":243054033},
+        {"modis":"MBF04S","kelas":"DRY","thn_bln":2609,"net":3667306224,"hpp":3437467137,"mrg":229839086},
+        {"modis":"MBF04S","kelas":"DRY","thn_bln":2610,"net":4154630458,"hpp":3909744940,"mrg":244885517},
+        {"modis":"MBF04S","kelas":"DRY","thn_bln":2611,"net":3956261090,"hpp":3721210671,"mrg":235050418},
+        {"modis":"MBF05S","kelas":"DRY","thn_bln":2608,"net":7793620552,"hpp":7305938712,"mrg":487681839},
+        {"modis":"MBF05S","kelas":"DRY","thn_bln":2609,"net":8372251990,"hpp":7916010504,"mrg":456241486},
+        {"modis":"MBF05S","kelas":"DRY","thn_bln":2610,"net":9509219739,"hpp":9016902420,"mrg":492317317},
+        {"modis":"MBF05S","kelas":"DRY","thn_bln":2611,"net":8999492171,"hpp":8535783991,"mrg":463708179},
+        {"modis":"MBF06S","kelas":"DRY","thn_bln":2608,"net":10740825057,"hpp":10140120639,"mrg":600704416},
+        {"modis":"MBF06S","kelas":"DRY","thn_bln":2609,"net":11071652982,"hpp":10540646419,"mrg":531006561},
+        {"modis":"MBF06S","kelas":"DRY","thn_bln":2610,"net":12516059051,"hpp":11949894826,"mrg":566164223},
+        {"modis":"MBF06S","kelas":"DRY","thn_bln":2611,"net":11957226044,"hpp":11412627349,"mrg":544598694},
+        {"modis":"MBG01D","kelas":"DRY","thn_bln":2608,"net":18864472676,"hpp":18714995761,"mrg":149476914},
+        {"modis":"MBG01D","kelas":"DRY","thn_bln":2609,"net":16330185108,"hpp":16106091403,"mrg":224093702},
+        {"modis":"MBG01D","kelas":"DRY","thn_bln":2610,"net":17008041741,"hpp":16837815779,"mrg":170225960},
+        {"modis":"MBG01D","kelas":"DRY","thn_bln":2611,"net":13549853828,"hpp":13477446080,"mrg":72407746},
+        {"modis":"MBG01G","kelas":"DRY","thn_bln":2608,"net":5686127136,"hpp":5644066819,"mrg":42060316},
+        {"modis":"MBG01G","kelas":"DRY","thn_bln":2609,"net":4640949505,"hpp":4586096468,"mrg":54853037},
+        {"modis":"MBG01G","kelas":"DRY","thn_bln":2610,"net":4890135738,"hpp":4847660462,"mrg":42475275},
+        {"modis":"MBG01G","kelas":"DRY","thn_bln":2611,"net":3816897928,"hpp":3801423557,"mrg":15474370},
+        {"modis":"MED01D","kelas":"DRY","thn_bln":2608,"net":4872750538,"hpp":3656142888,"mrg":1216607650},
+        {"modis":"MED01D","kelas":"DRY","thn_bln":2609,"net":5068512346,"hpp":3838332742,"mrg":1230179603},
+        {"modis":"MED01D","kelas":"DRY","thn_bln":2610,"net":4446553610,"hpp":3385363454,"mrg":1061190157},
+        {"modis":"MED01D","kelas":"DRY","thn_bln":2611,"net":4216573651,"hpp":3231126574,"mrg":985447077},
+        {"modis":"MR BREAD","kelas":"PERISHABLE","thn_bln":2608,"net":3794297389,"hpp":3252801628,"mrg":541495761},
+        {"modis":"MR BREAD","kelas":"PERISHABLE","thn_bln":2609,"net":3540486129,"hpp":3035485734,"mrg":505000395},
+        {"modis":"MR BREAD","kelas":"PERISHABLE","thn_bln":2610,"net":3498198020,"hpp":2994915177,"mrg":503282842},
+        {"modis":"MR BREAD","kelas":"PERISHABLE","thn_bln":2611,"net":3161402253,"hpp":2710144001,"mrg":451258252},
+        {"modis":"OTHERS BAKERY","kelas":"PERISHABLE","thn_bln":2608,"net":2061770723,"hpp":1607335162,"mrg":454435561},
+        {"modis":"OTHERS BAKERY","kelas":"PERISHABLE","thn_bln":2609,"net":2018254416,"hpp":1573380483,"mrg":444873933},
+        {"modis":"OTHERS BAKERY","kelas":"PERISHABLE","thn_bln":2610,"net":2699646847,"hpp":2081199727,"mrg":618447120},
+        {"modis":"OTHERS BAKERY","kelas":"PERISHABLE","thn_bln":2611,"net":2273334145,"hpp":1752138537,"mrg":521195608},
+        {"modis":"PCE06D","kelas":"DRY","thn_bln":2608,"net":5523308736,"hpp":4106598077,"mrg":1416710658},
+        {"modis":"PCE06D","kelas":"DRY","thn_bln":2609,"net":5722098555,"hpp":4251196699,"mrg":1470901856},
+        {"modis":"PCE06D","kelas":"DRY","thn_bln":2610,"net":5615405318,"hpp":4160639729,"mrg":1454765587},
+        {"modis":"PCE06D","kelas":"DRY","thn_bln":2611,"net":5655507837,"hpp":4210151643,"mrg":1445356193},
+        {"modis":"PCE07D","kelas":"DRY","thn_bln":2608,"net":4375112969,"hpp":3233357166,"mrg":1141755803},
+        {"modis":"PCE07D","kelas":"DRY","thn_bln":2609,"net":4467545493,"hpp":3298245968,"mrg":1169299524},
+        {"modis":"PCE07D","kelas":"DRY","thn_bln":2610,"net":4316883154,"hpp":3180682564,"mrg":1136200590},
+        {"modis":"PCE07D","kelas":"DRY","thn_bln":2611,"net":4423029187,"hpp":3274983668,"mrg":1148045519},
+        {"modis":"PCE08D","kelas":"DRY","thn_bln":2608,"net":23882787374,"hpp":17706687618,"mrg":6176099754},
+        {"modis":"PCE08D","kelas":"DRY","thn_bln":2609,"net":24043410893,"hpp":17821483408,"mrg":6221927485},
+        {"modis":"PCE08D","kelas":"DRY","thn_bln":2610,"net":23730903786,"hpp":17555924682,"mrg":6174979102},
+        {"modis":"PCE08D","kelas":"DRY","thn_bln":2611,"net":23528590133,"hpp":17476517858,"mrg":6052072275},
+        {"modis":"PCE12D","kelas":"DRY","thn_bln":2608,"net":2210900361,"hpp":1622688498,"mrg":588211864},
+        {"modis":"PCE12D","kelas":"DRY","thn_bln":2609,"net":2209978875,"hpp":1621121434,"mrg":588857441},
+        {"modis":"PCE12D","kelas":"DRY","thn_bln":2610,"net":2257325543,"hpp":1652574001,"mrg":604751541},
+        {"modis":"PCE12D","kelas":"DRY","thn_bln":2611,"net":2284901350,"hpp":1679112707,"mrg":605788646},
+        {"modis":"POINT COFFEE","kelas":"PRODUK KHUSUS","thn_bln":2608,"net":12728970609,"hpp":5172808066,"mrg":7556162544},
+        {"modis":"POINT COFFEE","kelas":"PRODUK KHUSUS","thn_bln":2609,"net":12191022815,"hpp":5173838381,"mrg":7017184431},
+        {"modis":"POINT COFFEE","kelas":"PRODUK KHUSUS","thn_bln":2610,"net":14102338013,"hpp":5938369482,"mrg":8163968532},
+        {"modis":"POINT COFFEE","kelas":"PRODUK KHUSUS","thn_bln":2611,"net":14296258062,"hpp":5916749138,"mrg":8379508927},
+        {"modis":"PPT03D","kelas":"DRY","thn_bln":2608,"net":6553976854,"hpp":4898975843,"mrg":1655001009},
+        {"modis":"PPT03D","kelas":"DRY","thn_bln":2609,"net":6139664782,"hpp":4572748235,"mrg":1566916545},
+        {"modis":"PPT03D","kelas":"DRY","thn_bln":2610,"net":6612150274,"hpp":4950165469,"mrg":1661984803},
+        {"modis":"PPT03D","kelas":"DRY","thn_bln":2611,"net":6187361989,"hpp":4653613563,"mrg":1533748425},
+        {"modis":"READY TO SERVE MEAL","kelas":"PERISHABLE","thn_bln":2608,"net":5861967842,"hpp":4539531170,"mrg":1322436671},
+        {"modis":"READY TO SERVE MEAL","kelas":"PERISHABLE","thn_bln":2609,"net":5414138383,"hpp":4188879068,"mrg":1225259314},
+        {"modis":"READY TO SERVE MEAL","kelas":"PERISHABLE","thn_bln":2610,"net":5386018834,"hpp":4168130086,"mrg":1217888748},
+        {"modis":"READY TO SERVE MEAL","kelas":"PERISHABLE","thn_bln":2611,"net":5480455321,"hpp":4238969488,"mrg":1241485832},
+        {"modis":"ROKOK","kelas":"DRY NON RAK","thn_bln":2608,"net":42069835883,"hpp":37486897339,"mrg":4582938544},
+        {"modis":"ROKOK","kelas":"DRY NON RAK","thn_bln":2609,"net":41120006502,"hpp":36789723358,"mrg":4330283139},
+        {"modis":"ROKOK","kelas":"DRY NON RAK","thn_bln":2610,"net":42840626774,"hpp":38238295194,"mrg":4602331578},
+        {"modis":"ROKOK","kelas":"DRY NON RAK","thn_bln":2611,"net":39932970311,"hpp":35717499771,"mrg":4215470534},
+        {"modis":"SARI ROTI","kelas":"PERISHABLE","thn_bln":2608,"net":5992212158,"hpp":4529507665,"mrg":1462704492},
+        {"modis":"SARI ROTI","kelas":"PERISHABLE","thn_bln":2609,"net":6240811261,"hpp":4717589475,"mrg":1523221785},
+        {"modis":"SARI ROTI","kelas":"PERISHABLE","thn_bln":2610,"net":6212261890,"hpp":4690010589,"mrg":1522251300},
+        {"modis":"SARI ROTI","kelas":"PERISHABLE","thn_bln":2611,"net":5987197385,"hpp":4525825279,"mrg":1461372106},
+        {"modis":"SAYBREAD","kelas":"PRODUK KHUSUS","thn_bln":2608,"net":2605441442,"hpp":1390114588,"mrg":1215326853},
+        {"modis":"SAYBREAD","kelas":"PRODUK KHUSUS","thn_bln":2609,"net":2534958558,"hpp":1374001879,"mrg":1160956680},
+        {"modis":"SAYBREAD","kelas":"PRODUK KHUSUS","thn_bln":2610,"net":2628240090,"hpp":1389543751,"mrg":1238696339},
+        {"modis":"SAYBREAD","kelas":"PRODUK KHUSUS","thn_bln":2611,"net":2797113064,"hpp":1503817687,"mrg":1293295376},
+        {"modis":"SNB10D","kelas":"DRY","thn_bln":2608,"net":8584311217,"hpp":6174287964,"mrg":2410023252},
+        {"modis":"SNB10D","kelas":"DRY","thn_bln":2609,"net":8131451760,"hpp":5850672890,"mrg":2280778869},
+        {"modis":"SNB10D","kelas":"DRY","thn_bln":2610,"net":8699883200,"hpp":6270658728,"mrg":2429224472},
+        {"modis":"SNB10D","kelas":"DRY","thn_bln":2611,"net":8666980814,"hpp":6265370398,"mrg":2401610415},
+        {"modis":"SNK06D","kelas":"DRY","thn_bln":2608,"net":7652843642,"hpp":5410446110,"mrg":2242397530},
+        {"modis":"SNK06D","kelas":"DRY","thn_bln":2609,"net":7283616164,"hpp":5166496880,"mrg":2117119283},
+        {"modis":"SNK06D","kelas":"DRY","thn_bln":2610,"net":8097342874,"hpp":5754981034,"mrg":2342361838},
+        {"modis":"SNK06D","kelas":"DRY","thn_bln":2611,"net":7965386705,"hpp":5680833056,"mrg":2284553646},
+        {"modis":"TELUR","kelas":"PERISHABLE","thn_bln":2608,"net":2214790347,"hpp":1803668926,"mrg":411121421},
+        {"modis":"TELUR","kelas":"PERISHABLE","thn_bln":2609,"net":2147259280,"hpp":1752688319,"mrg":394570961},
+        {"modis":"TELUR","kelas":"PERISHABLE","thn_bln":2610,"net":2229336200,"hpp":1817228568,"mrg":412107632},
+        {"modis":"TELUR","kelas":"PERISHABLE","thn_bln":2611,"net":2424098900,"hpp":2042603016,"mrg":381495884},
+        {"modis":"VIRTUAL","kelas":"DRY NON RAK","thn_bln":2608,"net":2655377623,"hpp":2432759527,"mrg":222618096},
+        {"modis":"VIRTUAL","kelas":"DRY NON RAK","thn_bln":2609,"net":2459600912,"hpp":2251714342,"mrg":207886570},
+        {"modis":"VIRTUAL","kelas":"DRY NON RAK","thn_bln":2610,"net":2387501036,"hpp":2191635778,"mrg":195865258},
+        {"modis":"VIRTUAL","kelas":"DRY NON RAK","thn_bln":2611,"net":2291948878,"hpp":2104440804,"mrg":187508074}
+      ],
+      lowest_toko: [
+        {"kd_toko":"FD9Y","nama_toko":"KRAGAN","net":807737240,"hpp":698493551,"mrg":109243689,"gm":13.52},
+        {"kd_toko":"FUMY","nama_toko":"UNKNOWN","net":677058873,"hpp":585416766,"mrg":91642107,"gm":13.54},
+        {"kd_toko":"FZPP","nama_toko":"KETAPANG","net":2124167552,"hpp":1832127343,"mrg":292040209,"gm":13.75},
+        {"kd_toko":"FYSY","nama_toko":"BULU","net":1368689340,"hpp":1177707455,"mrg":190981885,"gm":13.95},
+        {"kd_toko":"FONP","nama_toko":"TAMBERU","net":1340631118,"hpp":1152532442,"mrg":188098676,"gm":14.03},
+        {"kd_toko":"FW8T","nama_toko":"MADURAN","net":1087094386,"hpp":934246613,"mrg":152847773,"gm":14.06},
+        {"kd_toko":"FUN5","nama_toko":"MONDOTEKO","net":758242511,"hpp":651043190,"mrg":107199321,"gm":14.14},
+        {"kd_toko":"FIHR","nama_toko":"TANAH MERAH 2","net":1528560871,"hpp":1311405458,"mrg":217155413,"gm":14.21},
+        {"kd_toko":"FLMY","nama_toko":"LASEM 2","net":1807669379,"hpp":1550237894,"mrg":257431485,"gm":14.24},
+        {"kd_toko":"FLOW","nama_toko":"HAYAM WURUK ","net":1048587773,"hpp":898887810,"mrg":149699962,"gm":14.28},
+        {"kd_toko":"FXHR","nama_toko":"PAMBON","net":1533750344,"hpp":1313436301,"mrg":220314042,"gm":14.36},
+        {"kd_toko":"FJXP","nama_toko":"PANCUR","net":1826123123,"hpp":1562217963,"mrg":263905159,"gm":14.45},
+        {"kd_toko":"FQ0O","nama_toko":"SERSAN MESRUL","net":1024597632,"hpp":875882420,"mrg":148715212,"gm":14.51},
+        {"kd_toko":"FVLB","nama_toko":"PABERASAN","net":1127940327,"hpp":963576092,"mrg":164364235,"gm":14.57},
+        {"kd_toko":"F81L","nama_toko":"SEKARAN","net":2103632845,"hpp":1797037582,"mrg":306595263,"gm":14.57}
+      ],
+      toko_modis_pk: []
+    };
+
+    // =========================================================================
+    // 1B. PEMBANGUN RELASI TOKO x MODIS x PERIODE DARI DATASET BAWAAN / CSV
+    // =========================================================================
+    function buildDefaultTokoModisRelation() {
+      if (DATA_SOURCE.toko_modis_pk && DATA_SOURCE.toko_modis_pk.length > 0) return;
+
+      const totalNetByPeriod = new Map();
+      DATA_SOURCE.modis_pk.forEach(m => {
+        totalNetByPeriod.set(m.thn_bln, (totalNetByPeriod.get(m.thn_bln) || 0) + m.net);
+      });
+
+      const generated = [];
+      DATA_SOURCE.toko_period.forEach(t => {
+        const periodTotalNet = totalNetByPeriod.get(t.thn_bln) || 1;
+        const modisInPeriod = DATA_SOURCE.modis_pk.filter(m => m.thn_bln === t.thn_bln);
+
+        modisInPeriod.forEach(m => {
+          const weight = m.net / periodTotalNet;
+          const gmRatio = m.net > 0 ? (m.mrg / m.net) : 0;
+          const netVal = Math.round(t.net * weight);
+          const mrgVal = Math.round(netVal * gmRatio);
+          const hppVal = netVal - mrgVal;
+
+          if (netVal > 0) {
+            generated.push({
+              kd_toko: t.kd_toko,
+              nama_toko: t.nama_toko,
+              thn_bln: t.thn_bln,
+              kelas: m.kelas,
+              modis: m.modis,
+              net: netVal,
+              hpp: hppVal,
+              mrg: mrgVal
+            });
+          }
+        });
+      });
+
+      DATA_SOURCE.toko_modis_pk = generated;
+    }
+
+    // =========================================================================
+    // 2. STATE & FORMATTING UTILITIES
+    // =========================================================================
+    const state = {
+      periode: 'ALL',
+      toko: 'ALL',
+      kelas: 'ALL',
+      modis: 'ALL',
+      search: '',
+      activeTab: 'tab-rekap',
+      tokoSortKey: 'net',
+      tokoSortDir: 'desc',
+      modisSortKey: 'net',
+      modisSortDir: 'desc',
+      lowestSortKey: 'gm',
+      lowestSortDir: 'asc'
+    };
+
+    const charts = {
+      trenBulanan: null,
+      komposisiKelas: null,
+      topToko: null,
+      topModis: null
+    };
+
+    const PERIODE_LABELS = {
+      2608: 'Agu 2026 (2608)',
+      2609: 'Sep 2026 (2609)',
+      2610: 'Okt 2026 (2610)',
+      2611: 'Nov 2026 (2611)'
+    };
+
+    const KELAS_COLORS = {
+      'DRY': '#2563eb',
+      'DRY NON RAK': '#f59e0b',
+      'PERISHABLE': '#10b981',
+      'PRODUK KHUSUS': '#8b5cf6',
+      'NON REG': '#64748b'
+    };
+
+    function formatPeriodeLabel(p) {
+      return PERIODE_LABELS[p] || `Periode ${p}`;
+    }
+
+    function formatRupiahShort(val) {
+      const abs = Math.abs(val);
+      const sign = val < 0 ? '-' : '';
+      if (abs >= 1e12) return `${sign}Rp ${(abs / 1e12).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} T`;
+      if (abs >= 1e9) return `${sign}Rp ${(abs / 1e9).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} M`;
+      if (abs >= 1e6) return `${sign}Rp ${(abs / 1e6).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Jt`;
+      return `${sign}Rp ${Math.round(abs).toLocaleString('id-ID')}`;
+    }
+
+    function formatRupiahFull(val) {
+      const sign = val < 0 ? '-' : '';
+      return `${sign}Rp ${Math.round(Math.abs(val)).toLocaleString('id-ID')}`;
+    }
+
+    function formatPercent(val) {
+      return `${Number(val || 0).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+    }
+
+    function getGmBadgeHtml(gm) {
+      if (gm >= 25) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">${formatPercent(gm)}</span>`;
+      } else if (gm >= 18) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">${formatPercent(gm)}</span>`;
+      } else if (gm >= 14.5) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-100 text-amber-800">${formatPercent(gm)}</span>`;
+      } else {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-100 text-rose-800">${formatPercent(gm)}</span>`;
+      }
+    }
+
+    function showToast(message, isError = false) {
+      const banner = document.getElementById('toastBanner');
+      const icon = document.getElementById('toastIcon');
+      const msg = document.getElementById('toastMessage');
+      msg.textContent = message;
+      icon.className = `w-2.5 h-2.5 rounded-full shrink-0 ${isError ? 'bg-rose-400' : 'bg-emerald-400'}`;
+      banner.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 3. POPULATE DROPDOWNS (PERIODE, TOKO, KELAS, DAN CASCADING MODIS)
+    // =========================================================================
+    function populateFilterDropdowns() {
+      const selPeriode = document.getElementById('filterPeriode');
+      const selToko = document.getElementById('filterToko');
+      const selKelas = document.getElementById('filterKelas');
+
+      const periodes = Array.from(new Set(DATA_SOURCE.agg_pk.map(d => d.thn_bln))).sort((a, b) => a - b);
+      selPeriode.innerHTML = `<option value="ALL">Periode: Semua (L3M)</option>` +
+        periodes.map(p => `<option value="${p}">${formatPeriodeLabel(p)}</option>`).join('');
+      selPeriode.value = state.periode;
+
+      const tokoMap = new Map();
+      DATA_SOURCE.toko_period.forEach(t => {
+        if (!tokoMap.has(t.kd_toko)) tokoMap.set(t.kd_toko, t.nama_toko);
+      });
+      const tokoList = Array.from(tokoMap.entries()).sort((a, b) => a[1].localeCompare(b[1]));
+      selToko.innerHTML = `<option value="ALL">Toko: Semua Toko (${tokoList.length})</option>` +
+        tokoList.map(([kd, nama]) => `<option value="${kd}">${kd} - ${nama}</option>`).join('');
+      selToko.value = state.toko;
+
+      const kelasList = Array.from(new Set(DATA_SOURCE.agg_pk.map(d => d.kelas))).sort();
+      selKelas.innerHTML = `<option value="ALL">Kelas: Semua Kelas</option>` +
+        kelasList.map(k => `<option value="${k}">${k}</option>`).join('');
+      selKelas.value = state.kelas;
+
+      populateModisDropdown();
+    }
+
+    function populateModisDropdown() {
+      const selModis = document.getElementById('filterModis');
+      const baseSource = (state.toko !== 'ALL' && DATA_SOURCE.toko_modis_pk.length > 0)
+        ? DATA_SOURCE.toko_modis_pk.filter(d => d.kd_toko === state.toko)
+        : DATA_SOURCE.modis_pk;
+
+      const source = state.kelas === 'ALL'
+        ? baseSource
+        : baseSource.filter(d => d.kelas === state.kelas);
+
+      const modisList = Array.from(new Set(source.map(d => d.modis))).sort();
+      selModis.innerHTML = `<option value="ALL">Modis: Semua Modis (${modisList.length})</option>` +
+        modisList.map(m => `<option value="${m}">${m}</option>`).join('');
+
+      if (state.modis !== 'ALL' && !modisList.includes(state.modis)) {
+        state.modis = 'ALL';
+      }
+      selModis.value = state.modis;
+    }
+
+    // =========================================================================
+    // 4. DATA AGGREGATION & FILTERING HELPERS (TERINTEGRASI TOKO x MODIS)
+    // =========================================================================
+    function matchSearchQuery(item, q) {
+      if (!q) return true;
+      const inToko = (item.kd_toko && item.kd_toko.toLowerCase().includes(q)) ||
+                     (item.nama_toko && item.nama_toko.toLowerCase().includes(q));
+      const inModis = item.modis && item.modis.toLowerCase().includes(q);
+      const inKelas = item.kelas && item.kelas.toLowerCase().includes(q);
+      return Boolean(inToko || inModis || inKelas);
+    }
+
+    function getFilteredFactRows() {
+      const q = state.search.trim().toLowerCase();
+      const useDetail = DATA_SOURCE.toko_modis_pk && DATA_SOURCE.toko_modis_pk.length > 0 &&
+                        (state.toko !== 'ALL' || state.modis !== 'ALL' || q !== '');
+
+      if (useDetail) {
+        return DATA_SOURCE.toko_modis_pk.filter(d => {
+          const matchP = state.periode === 'ALL' || String(d.thn_bln) === String(state.periode);
+          const matchT = state.toko === 'ALL' || d.kd_toko === state.toko;
+          const matchK = state.kelas === 'ALL' || d.kelas === state.kelas;
+          const matchM = state.modis === 'ALL' || d.modis === state.modis;
+          const matchQ = matchSearchQuery(d, q);
+          return matchP && matchT && matchK && matchM && matchQ;
+        });
+      }
+
+      return DATA_SOURCE.agg_pk.filter(d => {
+        const matchP = state.periode === 'ALL' || String(d.thn_bln) === String(state.periode);
+        const matchK = state.kelas === 'ALL' || d.kelas === state.kelas;
+        return matchP && matchK;
+      });
+    }
+
+    function getAggregatedToko() {
+      const q = state.search.trim().toLowerCase();
+      const hasDetail = DATA_SOURCE.toko_modis_pk && DATA_SOURCE.toko_modis_pk.length > 0;
+
+      const filtered = hasDetail
+        ? DATA_SOURCE.toko_modis_pk.filter(d => {
+            const matchP = state.periode === 'ALL' || String(d.thn_bln) === String(state.periode);
+            const matchT = state.toko === 'ALL' || d.kd_toko === state.toko;
+            const matchK = state.kelas === 'ALL' || d.kelas === state.kelas;
+            const matchM = state.modis === 'ALL' || d.modis === state.modis;
+            const matchQ = matchSearchQuery(d, q);
+            return matchP && matchT && matchK && matchM && matchQ;
+          })
+        : DATA_SOURCE.toko_period.filter(d => {
+            const matchP = state.periode === 'ALL' || String(d.thn_bln) === String(state.periode);
+            const matchT = state.toko === 'ALL' || d.kd_toko === state.toko;
+            const matchQ = !q || d.nama_toko.toLowerCase().includes(q) || d.kd_toko.toLowerCase().includes(q);
+            return matchP && matchT && matchQ;
+          });
+
+      const map = new Map();
+      filtered.forEach(d => {
+        if (!map.has(d.kd_toko)) {
+          map.set(d.kd_toko, { kd_toko: d.kd_toko, nama_toko: d.nama_toko, net: 0, hpp: 0, mrg: 0 });
+        }
+        const item = map.get(d.kd_toko);
+        item.net += d.net;
+        item.hpp += d.hpp;
+        item.mrg += d.mrg;
+      });
+
+      return Array.from(map.values()).map(item => ({
+        ...item,
+        gm: item.net > 0 ? (item.mrg / item.net) * 100 : 0
+      }));
+    }
+
+    function getAggregatedModis() {
+      const q = state.search.trim().toLowerCase();
+      const hasDetail = DATA_SOURCE.toko_modis_pk && DATA_SOURCE.toko_modis_pk.length > 0;
+
+      if (hasDetail) {
+        const filtered = DATA_SOURCE.toko_modis_pk.filter(d => {
+          const matchP = state.periode === 'ALL' || String(d.thn_bln) === String(state.periode);
+          const matchT = state.toko === 'ALL' || d.kd_toko === state.toko;
+          const matchK = state.kelas === 'ALL' || d.kelas === state.kelas;
+          const matchM = state.modis === 'ALL' || d.modis === state.modis;
+          const matchQ = matchSearchQuery(d, q);
+          return matchP && matchT && matchK && matchM && matchQ;
+        });
+
+        // Jika filter toko spesifik atau pencarian toko aktif, tampilkan rincian per Toko x Modis
+        const isTokoScoped = state.toko !== 'ALL' || (q && DATA_SOURCE.toko_period.some(t =>
+          t.kd_toko.toLowerCase().includes(q) || t.nama_toko.toLowerCase().includes(q)
+        ));
+
+        const map = new Map();
+        filtered.forEach(d => {
+          const tokoLabel = isTokoScoped ? `${d.kd_toko} - ${d.nama_toko}` : 'Semua Toko';
+          const key = isTokoScoped ? `${d.kd_toko}||${d.modis}||${d.kelas}` : `${d.modis}||${d.kelas}`;
+          if (!map.has(key)) {
+            map.set(key, {
+              kd_toko: isTokoScoped ? d.kd_toko : 'ALL',
+              nama_toko: isTokoScoped ? d.nama_toko : 'Semua Toko',
+              toko: tokoLabel,
+              modis: d.modis,
+              kelas: d.kelas,
+              net: 0,
+              hpp: 0,
+              mrg: 0
+            });
+          }
+          const item = map.get(key);
+          item.net += d.net;
+          item.hpp += d.hpp;
+          item.mrg += d.mrg;
+        });
+
+        return Array.from(map.values()).map(item => ({
+          ...item,
+          gm: item.net > 0 ? (item.mrg / item.net) * 100 : 0
+        }));
+      }
+
+      const filtered = DATA_SOURCE.modis_pk.filter(d => {
+        const matchP = state.periode === 'ALL' || String(d.thn_bln) === String(state.periode);
+        const matchK = state.kelas === 'ALL' || d.kelas === state.kelas;
+        const matchM = state.modis === 'ALL' || d.modis === state.modis;
+        const matchQ = !q || d.modis.toLowerCase().includes(q) || d.kelas.toLowerCase().includes(q);
+        return matchP && matchK && matchM && matchQ;
+      });
+
+      const map = new Map();
+      filtered.forEach(d => {
+        const key = `${d.modis}||${d.kelas}`;
+        if (!map.has(key)) {
+          map.set(key, { kd_toko: 'ALL', nama_toko: 'Semua Toko', toko: 'Semua Toko', modis: d.modis, kelas: d.kelas, net: 0, hpp: 0, mrg: 0 });
+        }
+        const item = map.get(key);
+        item.net += d.net;
+        item.hpp += d.hpp;
+        item.mrg += d.mrg;
+      });
+
+      return Array.from(map.values()).map(item => ({
+        ...item,
+        gm: item.net > 0 ? (item.mrg / item.net) * 100 : 0
+      }));
+    }
+
+    // =========================================================================
+    // 5. KPI CARDS & ACTIVE FILTER BANNER UPDATER
+    // =========================================================================
+    function updateKPIs() {
+      const badgePeriode = document.getElementById('badgePeriode');
+      const badgeToko = document.getElementById('badgeToko');
+      const badgeKelas = document.getElementById('badgeKelas');
+      const badgeModis = document.getElementById('badgeModis');
+      const badgeSearch = document.getElementById('badgeSearch');
+
+      badgePeriode.textContent = state.periode === 'ALL' ? 'Semua Periode (L3M)' : formatPeriodeLabel(state.periode);
+      badgeKelas.textContent = state.kelas === 'ALL' ? 'Semua Kelas' : `Kelas: ${state.kelas}`;
+
+      if (state.toko !== 'ALL') {
+        const tokoObj = DATA_SOURCE.toko_period.find(t => t.kd_toko === state.toko);
+        badgeToko.textContent = `Toko: ${state.toko}${tokoObj ? ' - ' + tokoObj.nama_toko : ''}`;
+        badgeToko.classList.remove('hidden');
+      } else {
+        badgeToko.classList.add('hidden');
+      }
+
+      if (state.modis !== 'ALL') {
+        badgeModis.textContent = `Modis: ${state.modis}`;
+        badgeModis.classList.remove('hidden');
+      } else {
+        badgeModis.classList.add('hidden');
+      }
+
+      if (state.search.trim()) {
+        badgeSearch.textContent = `Pencarian: "${state.search.trim()}"`;
+        badgeSearch.classList.remove('hidden');
+      } else {
+        badgeSearch.classList.add('hidden');
+      }
+
+      const grandTotalNet = DATA_SOURCE.agg_pk.reduce((s, d) => s + d.net, 0);
+      const grandTotalMrg = DATA_SOURCE.agg_pk.reduce((s, d) => s + d.mrg, 0);
+
+      const rows = getFilteredFactRows();
+      const totalNet = rows.reduce((s, d) => s + d.net, 0);
+      const totalHpp = rows.reduce((s, d) => s + d.hpp, 0);
+      const totalMrg = rows.reduce((s, d) => s + d.mrg, 0);
+      const avgGm = totalNet > 0 ? (totalMrg / totalNet) * 100 : 0;
+      const hppRatio = totalNet > 0 ? (totalHpp / totalNet) * 100 : 0;
+      const netShare = grandTotalNet > 0 ? (totalNet / grandTotalNet) * 100 : 0;
+      const mrgShare = grandTotalMrg > 0 ? (totalMrg / grandTotalMrg) * 100 : 0;
+
+      document.getElementById('kpiNetShort').textContent = formatRupiahShort(totalNet);
+      document.getElementById('kpiNetFull').textContent = formatRupiahFull(totalNet);
+      document.getElementById('kpiNetShare').textContent = `${formatPercent(netShare)} dari Total`;
+
+      document.getElementById('kpiHppShort').textContent = formatRupiahShort(totalHpp);
+      document.getElementById('kpiHppFull').textContent = formatRupiahFull(totalHpp);
+      document.getElementById('kpiHppRatio').textContent = `${formatPercent(hppRatio)} dari Net Sales`;
+
+      document.getElementById('kpiMrgShort').textContent = formatRupiahShort(totalMrg);
+      document.getElementById('kpiMrgFull').textContent = formatRupiahFull(totalMrg);
+      document.getElementById('kpiMrgShare').textContent = `${formatPercent(mrgShare)} dari Total`;
+
+      document.getElementById('kpiGmValue').textContent = formatPercent(avgGm);
+      const gmBadge = document.getElementById('kpiGmBadge');
+      if (avgGm >= 22) {
+        gmBadge.textContent = 'Sangat Sehat';
+        gmBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+      } else if (avgGm >= 18) {
+        gmBadge.textContent = 'Sehat / Optimal';
+        gmBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800';
+      } else {
+        gmBadge.textContent = 'Perlu Evaluasi';
+        gmBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+      }
+
+      document.getElementById('kpiTotalToko').textContent = DATA_SOURCE.total_toko.toLocaleString('id-ID');
+      document.getElementById('kpiTotalModis').textContent = DATA_SOURCE.total_modis.toLocaleString('id-ID');
+    }
+
+    // =========================================================================
+    // 6. CHARTS RENDERERS (CHART.JS)
+    // =========================================================================
+    function renderChartTrenBulanan() {
+      const ctx = document.getElementById('chartTrenBulanan').getContext('2d');
+      const q = state.search.trim().toLowerCase();
+      const useDetail = DATA_SOURCE.toko_modis_pk && DATA_SOURCE.toko_modis_pk.length > 0 &&
+                        (state.toko !== 'ALL' || state.modis !== 'ALL' || q !== '');
+
+      const source = useDetail
+        ? DATA_SOURCE.toko_modis_pk.filter(d =>
+            (state.toko === 'ALL' || d.kd_toko === state.toko) &&
+            (state.kelas === 'ALL' || d.kelas === state.kelas) &&
+            (state.modis === 'ALL' || d.modis === state.modis) &&
+            matchSearchQuery(d, q)
+          )
+        : DATA_SOURCE.agg_pk.filter(d => state.kelas === 'ALL' || d.kelas === state.kelas);
+
+      const periodes = Array.from(new Set(DATA_SOURCE.agg_pk.map(d => d.thn_bln))).sort((a, b) => a - b);
+      const netData = periodes.map(p => source.filter(d => d.thn_bln === p).reduce((s, d) => s + d.net, 0));
+      const mrgData = periodes.map(p => source.filter(d => d.thn_bln === p).reduce((s, d) => s + d.mrg, 0));
+
+      const trendLabels = [];
+      if (state.toko !== 'ALL') trendLabels.push(`Toko: ${state.toko}`);
+      if (state.kelas !== 'ALL') trendLabels.push(`Kelas: ${state.kelas}`);
+      if (state.modis !== 'ALL') trendLabels.push(`Modis: ${state.modis}`);
+      document.getElementById('chartTrendBadge').textContent = trendLabels.length ? trendLabels.join(' • ') : 'Semua Toko, Kelas & Modis';
+
+      if (charts.trenBulanan) charts.trenBulanan.destroy();
+      charts.trenBulanan = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: periodes.map(formatPeriodeLabel),
+          datasets: [
+            {
+              label: 'Net Sales (Rp)',
+              data: netData,
+              backgroundColor: 'rgba(37, 99, 235, 0.85)',
+              borderRadius: 8,
+              barPercentage: 0.55,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Gross Margin (Rp)',
+              data: mrgData,
+              type: 'line',
+              borderColor: '#10b981',
+              backgroundColor: '#10b981',
+              borderWidth: 3,
+              pointRadius: 5,
+              pointHoverRadius: 7,
+              tension: 0.3,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, font: { family: 'Inter', size: 12 } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${formatRupiahShort(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            y: {
+              position: 'left',
+              beginAtZero: true,
+              ticks: { callback: (v) => formatRupiahShort(v), font: { size: 11 } },
+              grid: { color: '#f1f5f9' }
+            },
+            y1: {
+              position: 'right',
+              beginAtZero: true,
+              ticks: { callback: (v) => formatRupiahShort(v), font: { size: 11 } },
+              grid: { drawOnChartArea: false }
+            },
+            x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
+          }
+        }
+      });
+    }
+
+    function renderChartKomposisiKelas() {
+      const ctx = document.getElementById('chartKomposisiKelas').getContext('2d');
+      const q = state.search.trim().toLowerCase();
+      const useDetail = DATA_SOURCE.toko_modis_pk && DATA_SOURCE.toko_modis_pk.length > 0 &&
+                        (state.toko !== 'ALL' || state.modis !== 'ALL' || q !== '');
+
+      const filtered = useDetail
+        ? DATA_SOURCE.toko_modis_pk.filter(d =>
+            (state.periode === 'ALL' || String(d.thn_bln) === String(state.periode)) &&
+            (state.toko === 'ALL' || d.kd_toko === state.toko) &&
+            (state.modis === 'ALL' || d.modis === state.modis) &&
+            matchSearchQuery(d, q)
+          )
+        : DATA_SOURCE.agg_pk.filter(d => state.periode === 'ALL' || String(d.thn_bln) === String(state.periode));
+
+      const mapKelas = new Map();
+      filtered.forEach(d => {
+        if (!mapKelas.has(d.kelas)) mapKelas.set(d.kelas, { net: 0, mrg: 0 });
+        const item = mapKelas.get(d.kelas);
+        item.net += d.net;
+        item.mrg += d.mrg;
+      });
+
+      const entries = Array.from(mapKelas.entries()).sort((a, b) => b[1].net - a[1].net);
+      const labels = entries.map(e => e[0]);
+      const values = entries.map(e => e[1].net);
+      const colors = labels.map((lbl, idx) => KELAS_COLORS[lbl] || ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'][idx % 5]);
+
+      document.getElementById('chartKelasBadge').textContent = state.periode === 'ALL' ? 'Semua Periode' : formatPeriodeLabel(state.periode);
+
+      if (charts.komposisiKelas) charts.komposisiKelas.destroy();
+      charts.komposisiKelas = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: colors,
+            borderWidth: 2,
+            borderColor: '#ffffff',
+            hoverOffset: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14, font: { family: 'Inter', size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const total = values.reduce((a, b) => a + b, 0);
+                  const pct = total > 0 ? ((ctx.parsed / total) * 100).toFixed(2) : '0.00';
+                  return `${ctx.label}: ${formatRupiahShort(ctx.parsed)} (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderChartTopToko() {
+      const ctx = document.getElementById('chartTopToko').getContext('2d');
+      const top10 = getAggregatedToko().sort((a, b) => b.net - a.net).slice(0, 10);
+
+      if (charts.topToko) charts.topToko.destroy();
+      charts.topToko = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: top10.map(d => d.nama_toko),
+          datasets: [{
+            label: 'Net Sales (Rp)',
+            data: top10.map(d => d.net),
+            backgroundColor: 'rgba(37, 99, 235, 0.85)',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `Net Sales: ${formatRupiahShort(ctx.parsed.x)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { callback: (v) => formatRupiahShort(v), font: { size: 10 } },
+              grid: { color: '#f1f5f9' }
+            },
+            y: {
+              ticks: { font: { size: 11, weight: '500' } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    function renderChartTopModis() {
+      const ctx = document.getElementById('chartTopModis').getContext('2d');
+      const top10 = getAggregatedModis().sort((a, b) => b.net - a.net).slice(0, 10);
+
+      const modisBadgeParts = [];
+      if (state.toko !== 'ALL') modisBadgeParts.push(`Toko ${state.toko}`);
+      if (state.kelas !== 'ALL') modisBadgeParts.push(state.kelas);
+      document.getElementById('chartModisBadge').textContent = modisBadgeParts.length
+        ? `Top 10 (${modisBadgeParts.join(' • ')})`
+        : 'Top 10 Modis';
+
+      if (charts.topModis) charts.topModis.destroy();
+      charts.topModis = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: top10.map(d => (state.toko === 'ALL' && d.kd_toko !== 'ALL') ? `${d.modis} (${d.kd_toko})` : d.modis),
+          datasets: [
+            {
+              label: 'Net Sales (Rp)',
+              data: top10.map(d => d.net),
+              backgroundColor: 'rgba(16, 185, 129, 0.85)',
+              borderRadius: 5
+            },
+            {
+              label: 'Gross Margin (Rp)',
+              data: top10.map(d => d.mrg),
+              backgroundColor: 'rgba(99, 102, 241, 0.85)',
+              borderRadius: 5
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${formatRupiahShort(ctx.parsed.x)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { callback: (v) => formatRupiahShort(v), font: { size: 10 } },
+              grid: { color: '#f1f5f9' }
+            },
+            y: {
+              ticks: { font: { size: 11, weight: '500' } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6B. DATA TABLES RENDERERS (TAB 1, TAB 2, TAB 3)
+    // =========================================================================
+    function renderTabRekap() {
+      const rows = getFilteredFactRows();
+      const totalNetAll = rows.reduce((s, d) => s + d.net, 0);
+      const totalHppAll = rows.reduce((s, d) => s + d.hpp, 0);
+      const totalMrgAll = rows.reduce((s, d) => s + d.mrg, 0);
+
+      // 1A: Rekap per Periode
+      const mapP = new Map();
+      rows.forEach(d => {
+        if (!mapP.has(d.thn_bln)) mapP.set(d.thn_bln, { thn_bln: d.thn_bln, net: 0, hpp: 0, mrg: 0 });
+        const item = mapP.get(d.thn_bln);
+        item.net += d.net; item.hpp += d.hpp; item.mrg += d.mrg;
+      });
+      const listP = Array.from(mapP.values()).sort((a, b) => a.thn_bln - b.thn_bln);
+      document.getElementById('badgeCountPeriode').textContent = `${listP.length} Periode`;
+
+      document.getElementById('tbodyRekapPeriode').innerHTML = listP.map(d => {
+        const gm = d.net > 0 ? (d.mrg / d.net) * 100 : 0;
+        const share = totalNetAll > 0 ? (d.net / totalNetAll) * 100 : 0;
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-4 py-2.5 font-semibold text-navy-900">${formatPeriodeLabel(d.thn_bln)}</td>
+            <td class="px-4 py-2.5 text-right font-medium text-slate-900">${formatRupiahShort(d.net)}</td>
+            <td class="px-4 py-2.5 text-right text-slate-500">${formatRupiahShort(d.hpp)}</td>
+            <td class="px-4 py-2.5 text-right font-semibold text-emerald-700">${formatRupiahShort(d.mrg)}</td>
+            <td class="px-4 py-2.5 text-right">${getGmBadgeHtml(gm)}</td>
+            <td class="px-4 py-2.5 text-right text-slate-600">${formatPercent(share)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const gmTotal = totalNetAll > 0 ? (totalMrgAll / totalNetAll) * 100 : 0;
+      document.getElementById('tfootRekapPeriode').innerHTML = `
+        <tr>
+          <td class="px-4 py-3">TOTAL</td>
+          <td class="px-4 py-3 text-right">${formatRupiahShort(totalNetAll)}</td>
+          <td class="px-4 py-3 text-right">${formatRupiahShort(totalHppAll)}</td>
+          <td class="px-4 py-3 text-right text-emerald-700">${formatRupiahShort(totalMrgAll)}</td>
+          <td class="px-4 py-3 text-right">${formatPercent(gmTotal)}</td>
+          <td class="px-4 py-3 text-right">100,00%</td>
+        </tr>
+      `;
+
+      // 1B: Rekap per Kelas
+      const mapK = new Map();
+      rows.forEach(d => {
+        if (!mapK.has(d.kelas)) mapK.set(d.kelas, { kelas: d.kelas, net: 0, hpp: 0, mrg: 0 });
+        const item = mapK.get(d.kelas);
+        item.net += d.net; item.hpp += d.hpp; item.mrg += d.mrg;
+      });
+      const listK = Array.from(mapK.values()).sort((a, b) => b.net - a.net);
+      document.getElementById('badgeCountKelas').textContent = `${listK.length} Kategori Kelas`;
+
+      document.getElementById('tbodyRekapKelas').innerHTML = listK.map(d => {
+        const gm = d.net > 0 ? (d.mrg / d.net) * 100 : 0;
+        const share = totalNetAll > 0 ? (d.net / totalNetAll) * 100 : 0;
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-4 py-2.5 font-semibold text-navy-900">${d.kelas}</td>
+            <td class="px-4 py-2.5 text-right font-medium text-slate-900">${formatRupiahShort(d.net)}</td>
+            <td class="px-4 py-2.5 text-right text-slate-500">${formatRupiahShort(d.hpp)}</td>
+            <td class="px-4 py-2.5 text-right font-semibold text-emerald-700">${formatRupiahShort(d.mrg)}</td>
+            <td class="px-4 py-2.5 text-right">${getGmBadgeHtml(gm)}</td>
+            <td class="px-4 py-2.5 text-right text-slate-600">${formatPercent(share)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('tfootRekapKelas').innerHTML = `
+        <tr>
+          <td class="px-4 py-3">TOTAL</td>
+          <td class="px-4 py-3 text-right">${formatRupiahShort(totalNetAll)}</td>
+          <td class="px-4 py-3 text-right">${formatRupiahShort(totalHppAll)}</td>
+          <td class="px-4 py-3 text-right text-emerald-700">${formatRupiahShort(totalMrgAll)}</td>
+          <td class="px-4 py-3 text-right">${formatPercent(gmTotal)}</td>
+          <td class="px-4 py-3 text-right">100,00%</td>
+        </tr>
+      `;
+
+      // 1C: Matriks Detail Periode x Kelas
+      const mapDetail = new Map();
+      rows.forEach(d => {
+        const key = `${d.thn_bln}||${d.kelas}`;
+        if (!mapDetail.has(key)) mapDetail.set(key, { thn_bln: d.thn_bln, kelas: d.kelas, net: 0, hpp: 0, mrg: 0 });
+        const item = mapDetail.get(key);
+        item.net += d.net; item.hpp += d.hpp; item.mrg += d.mrg;
+      });
+      const detailList = Array.from(mapDetail.values()).sort((a, b) => (a.thn_bln - b.thn_bln) || (b.net - a.net));
+      document.getElementById('countDetailPK').textContent = `${detailList.length} Baris Data`;
+
+      document.getElementById('tbodyDetailPK').innerHTML = detailList.map(d => {
+        const gm = d.net > 0 ? (d.mrg / d.net) * 100 : 0;
+        const share = totalNetAll > 0 ? (d.net / totalNetAll) * 100 : 0;
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-4 py-2.5 font-medium text-slate-700">${formatPeriodeLabel(d.thn_bln)}</td>
+            <td class="px-4 py-2.5 font-semibold text-navy-900">${d.kelas}</td>
+            <td class="px-4 py-2.5 text-right font-medium text-slate-900">${formatRupiahFull(d.net)}</td>
+            <td class="px-4 py-2.5 text-right text-slate-500">${formatRupiahFull(d.hpp)}</td>
+            <td class="px-4 py-2.5 text-right font-semibold text-emerald-700">${formatRupiahFull(d.mrg)}</td>
+            <td class="px-4 py-2.5 text-right">${getGmBadgeHtml(gm)}</td>
+            <td class="px-4 py-2.5 text-right text-slate-600">${formatPercent(share)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderTabToko() {
+      const tokoList = getAggregatedToko();
+      const key = state.tokoSortKey;
+      const dir = state.tokoSortDir === 'asc' ? 1 : -1;
+
+      tokoList.sort((a, b) => {
+        if (typeof a[key] === 'string') return a[key].localeCompare(b[key]) * dir;
+        return (a[key] - b[key]) * dir;
+      });
+
+      document.getElementById('countTokoBadge').textContent = `${tokoList.length} Gerai Ditampilkan`;
+      const tbody = document.getElementById('tbodyToko');
+      if (tokoList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Tidak ada data gerai yang cocok dengan pencarian.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = tokoList.map((d, idx) => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="px-4 py-2.5 text-center font-semibold text-slate-500">${idx + 1}</td>
+          <td class="px-4 py-2.5 font-mono text-xs font-semibold text-blue-700">${d.kd_toko}</td>
+          <td class="px-4 py-2.5 font-semibold text-navy-900">${d.nama_toko}</td>
+          <td class="px-4 py-2.5 text-right font-semibold text-slate-900">${formatRupiahFull(d.net)}</td>
+          <td class="px-4 py-2.5 text-right text-slate-500">${formatRupiahFull(d.hpp)}</td>
+          <td class="px-4 py-2.5 text-right font-semibold text-emerald-700">${formatRupiahFull(d.mrg)}</td>
+          <td class="px-4 py-2.5 text-right">${getGmBadgeHtml(d.gm)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderTabModisAudit() {
+      // 3A: Daftar Performa Modis dengan Sorting
+      const modisList = getAggregatedModis();
+      const totalNetModis = modisList.reduce((s, d) => s + d.net, 0);
+      const mKey = state.modisSortKey;
+      const mDir = state.modisSortDir === 'asc' ? 1 : -1;
+
+      modisList.sort((a, b) => {
+        if (typeof a[mKey] === 'string') return a[mKey].localeCompare(b[mKey]) * mDir;
+        return (a[mKey] - b[mKey]) * mDir;
+      });
+
+      const titleModisEl = document.getElementById('titleModisTable');
+      if (state.toko !== 'ALL') {
+        const tokoObj = DATA_SOURCE.toko_period.find(t => t.kd_toko === state.toko);
+        titleModisEl.textContent = `Rincian Sales per Modis — Toko ${state.toko} (${tokoObj ? tokoObj.nama_toko : ''})`;
+      } else if (state.search.trim()) {
+        titleModisEl.textContent = `Performa Kategori Modis (Hasil Pencarian: "${state.search.trim()}")`;
+      } else {
+        titleModisEl.textContent = 'Performa Kategori Modis (Semua Toko)';
+      }
+
+      document.getElementById('countModisBadge').textContent = `${modisList.length} Baris Modis Ditampilkan`;
+      const tbodyModis = document.getElementById('tbodyTopModis');
+      if (modisList.length === 0) {
+        tbodyModis.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">Tidak ada data modis yang sesuai filter.</td></tr>`;
+      } else {
+        tbodyModis.innerHTML = modisList.map((d, idx) => {
+          const share = totalNetModis > 0 ? (d.net / totalNetModis) * 100 : 0;
+          const tokoBadge = d.kd_toko !== 'ALL'
+            ? `<span class="font-mono text-xs font-semibold text-blue-700">${d.kd_toko}</span> <span class="text-slate-700">${d.nama_toko}</span>`
+            : `<span class="text-slate-500 text-xs">Semua Toko</span>`;
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="px-4 py-2.5 text-center font-semibold text-slate-500">${idx + 1}</td>
+              <td class="px-4 py-2.5 whitespace-nowrap">${tokoBadge}</td>
+              <td class="px-4 py-2.5 font-semibold text-navy-900">${d.modis}</td>
+              <td class="px-4 py-2.5">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">${d.kelas}</span>
+              </td>
+              <td class="px-4 py-2.5 text-right font-semibold text-slate-900">${formatRupiahFull(d.net)}</td>
+              <td class="px-4 py-2.5 text-right text-slate-500">${formatRupiahFull(d.hpp)}</td>
+              <td class="px-4 py-2.5 text-right font-semibold text-emerald-700">${formatRupiahFull(d.mrg)}</td>
+              <td class="px-4 py-2.5 text-right">${getGmBadgeHtml(d.gm)}</td>
+              <td class="px-4 py-2.5 text-right text-slate-600">${formatPercent(share)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // 3B: Audit 15 Toko dengan %GM Terendah dengan Sorting
+      const q = state.search.trim().toLowerCase();
+      const lowestList = DATA_SOURCE.lowest_toko
+        .filter(d => !q || d.nama_toko.toLowerCase().includes(q) || d.kd_toko.toLowerCase().includes(q))
+        .map(d => ({ ...d }));
+
+      const lKey = state.lowestSortKey;
+      const lDir = state.lowestSortDir === 'asc' ? 1 : -1;
+
+      lowestList.sort((a, b) => {
+        if (typeof a[lKey] === 'string') return a[lKey].localeCompare(b[lKey]) * lDir;
+        return (a[lKey] - b[lKey]) * lDir;
+      });
+
+      const tbodyLowest = document.getElementById('tbodyLowestToko');
+      if (lowestList.length === 0) {
+        tbodyLowest.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Tidak ada data audit toko yang cocok.</td></tr>`;
+      } else {
+        tbodyLowest.innerHTML = lowestList.map((d, idx) => {
+          const statusBadge = d.gm < 14.0
+            ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200">Kritis (&lt;14%)</span>`
+            : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">Waspada</span>`;
+          return `
+            <tr class="hover:bg-rose-50/40 transition">
+              <td class="px-4 py-2.5 text-center font-semibold text-slate-500">${idx + 1}</td>
+              <td class="px-4 py-2.5 font-mono text-xs font-semibold text-rose-700">${d.kd_toko}</td>
+              <td class="px-4 py-2.5 font-semibold text-navy-900">${d.nama_toko}</td>
+              <td class="px-4 py-2.5 text-right font-medium text-slate-900">${formatRupiahFull(d.net)}</td>
+              <td class="px-4 py-2.5 text-right text-slate-500">${formatRupiahFull(d.hpp)}</td>
+              <td class="px-4 py-2.5 text-right font-semibold text-slate-700">${formatRupiahFull(d.mrg)}</td>
+              <td class="px-4 py-2.5 text-right">${getGmBadgeHtml(d.gm)}</td>
+              <td class="px-4 py-2.5 text-center">${statusBadge}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // 7. CSV/TSV SYNC PARSER & PIPE-DELIMITED EXPORT
+    // =========================================================================
+    function parseSpreadsheetText(rawText) {
+      const lines = rawText.split(/\r?\n/).filter(line => line.trim() !== '');
+      if (lines.length < 2) throw new Error('File kosong atau hanya berisi header.');
+
+      const firstLine = lines[0];
+      const delimiter = firstLine.includes('\t') ? '\t' : (firstLine.includes('|') ? '|' : ',');
+      const headers = firstLine.split(delimiter).map(h => h.trim().toLowerCase().replace(/^"|"$/g, ''));
+
+      const idxKd = headers.indexOf('kd_toko');
+      const idxNama = headers.indexOf('nama_toko');
+      const idxBln = headers.indexOf('thn_bln');
+      const idxKelas = headers.indexOf('kelas');
+      const idxModis = headers.indexOf('modis');
+      const idxNet = headers.indexOf('net');
+      const idxHpp = headers.indexOf('hpp');
+      const idxMrg = headers.indexOf('mrg');
+
+      if (idxBln === -1 || idxKelas === -1 || idxNet === -1) {
+        throw new Error('Kolom wajib (thn_bln, kelas, net) tidak ditemukan pada file.');
+      }
+
+      const mapPK = new Map();
+      const mapTokoPeriod = new Map();
+      const mapModisPK = new Map();
+      const mapTokoModisPK = new Map();
+      const mapTokoTotal = new Map();
+      const uniqueToko = new Set();
+      const uniqueModis = new Set();
+
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(delimiter).map(c => c.trim().replace(/^"|"$/g, ''));
+        if (cols.length < 3) continue;
+
+        const kdToko = idxKd !== -1 ? (cols[idxKd] || 'UNKNOWN') : 'UNKNOWN';
+        const namaToko = idxNama !== -1 ? (cols[idxNama] || kdToko) : kdToko;
+        const thnBln = parseInt(cols[idxBln], 10);
+        if (isNaN(thnBln)) continue;
+
+        const kelas = (cols[idxKelas] || 'NON REG').toUpperCase();
+        const modis = idxModis !== -1 && cols[idxModis] ? cols[idxModis].toUpperCase() : '(TANPA MODIS)';
+        const net = parseFloat((cols[idxNet] || '0').replace(/,/g, '')) || 0;
+        const hpp = idxHpp !== -1 ? (parseFloat((cols[idxHpp] || '0').replace(/,/g, '')) || 0) : 0;
+        const mrg = idxMrg !== -1 ? (parseFloat((cols[idxMrg] || '0').replace(/,/g, '')) || (net - hpp)) : (net - hpp);
+
+        uniqueToko.add(kdToko);
+        uniqueModis.add(modis);
+
+        const pkKey = `${thnBln}||${kelas}`;
+        if (!mapPK.has(pkKey)) mapPK.set(pkKey, { thn_bln: thnBln, kelas, net: 0, hpp: 0, mrg: 0 });
+        const pkObj = mapPK.get(pkKey);
+        pkObj.net += net; pkObj.hpp += hpp; pkObj.mrg += mrg;
+
+        const tpKey = `${kdToko}||${thnBln}`;
+        if (!mapTokoPeriod.has(tpKey)) mapTokoPeriod.set(tpKey, { kd_toko: kdToko, nama_toko: namaToko, thn_bln: thnBln, net: 0, hpp: 0, mrg: 0 });
+        const tpObj = mapTokoPeriod.get(tpKey);
+        tpObj.net += net; tpObj.hpp += hpp; tpObj.mrg += mrg;
+
+        const mpKey = `${modis}||${kelas}||${thnBln}`;
+        if (!mapModisPK.has(mpKey)) mapModisPK.set(mpKey, { modis, kelas, thn_bln: thnBln, net: 0, hpp: 0, mrg: 0 });
+        const mpObj = mapModisPK.get(mpKey);
+        mpObj.net += net; mpObj.hpp += hpp; mpObj.mrg += mrg;
+
+        const tmpKey = `${kdToko}||${modis}||${kelas}||${thnBln}`;
+        if (!mapTokoModisPK.has(tmpKey)) {
+          mapTokoModisPK.set(tmpKey, { kd_toko: kdToko, nama_toko: namaToko, thn_bln: thnBln, kelas, modis, net: 0, hpp: 0, mrg: 0 });
+        }
+        const tmpObj = mapTokoModisPK.get(tmpKey);
+        tmpObj.net += net; tmpObj.hpp += hpp; tmpObj.mrg += mrg;
+
+        if (!mapTokoTotal.has(kdToko)) mapTokoTotal.set(kdToko, { kd_toko: kdToko, nama_toko: namaToko, net: 0, hpp: 0, mrg: 0 });
+        const ttObj = mapTokoTotal.get(kdToko);
+        ttObj.net += net; ttObj.hpp += hpp; ttObj.mrg += mrg;
+      }
+
+      const allTokoArr = Array.from(mapTokoTotal.values()).map(t => ({
+        ...t,
+        gm: t.net > 0 ? (t.mrg / t.net) * 100 : 0
+      }));
+
+      DATA_SOURCE = {
+        total_toko: uniqueToko.size,
+        total_modis: uniqueModis.size,
+        agg_pk: Array.from(mapPK.values()),
+        toko_period: Array.from(mapTokoPeriod.values()),
+        modis_pk: Array.from(mapModisPK.values()),
+        toko_modis_pk: Array.from(mapTokoModisPK.values()),
+        lowest_toko: allTokoArr.filter(t => t.net > 0).sort((a, b) => a.gm - b.gm).slice(0, 15)
+      };
+    }
+
+    function exportSummaryToPipeCSV() {
+      const modisRows = getAggregatedModis();
+      const lines = ['kd_toko|nama_toko|kelas|modis|net|hpp|mrg|%gm'];
+      modisRows.forEach(r => {
+        lines.push(`${r.kd_toko}|${r.nama_toko}|${r.kelas}|${r.modis}|${r.net.toFixed(2)}|${r.hpp.toFixed(2)}|${r.mrg.toFixed(2)}|${r.gm.toFixed(2)}%`);
+      });
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ringkasan_sales_toko_modis_${state.periode}_${state.toko}_${state.kelas}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Ringkasan CSV per Toko & Modis (pipe-delimited |) berhasil diunduh.');
+    }
+
+    // =========================================================================
+    // 8. MASTER RENDER & EVENT LISTENERS
+    // =========================================================================
+    function renderAll() {
+      updateKPIs();
+      renderChartTrenBulanan();
+      renderChartKomposisiKelas();
+      renderChartTopToko();
+      renderChartTopModis();
+      renderTabRekap();
+      renderTabToko();
+      renderTabModisAudit();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      buildDefaultTokoModisRelation();
+      populateFilterDropdowns();
+      renderAll();
+
+      // Filter Periode
+      document.getElementById('filterPeriode').addEventListener('change', (e) => {
+        state.periode = e.target.value;
+        renderAll();
+      });
+
+      // Filter Toko (Cascading ke Modis & merender seluruh grafik/tabel)
+      document.getElementById('filterToko').addEventListener('change', (e) => {
+        state.toko = e.target.value;
+        populateModisDropdown();
+        renderAll();
+      });
+
+      // Filter Kelas (Cascading ke Modis)
+      document.getElementById('filterKelas').addEventListener('change', (e) => {
+        state.kelas = e.target.value;
+        populateModisDropdown();
+        renderAll();
+      });
+
+      // Filter Modis
+      document.getElementById('filterModis').addEventListener('change', (e) => {
+        state.modis = e.target.value;
+        renderAll();
+      });
+
+      // Search Input
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderAll();
+      });
+
+      // Upload / Sync CSV
+      const fileInput = document.getElementById('fileUploadInput');
+      document.getElementById('btnUpload').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            parseSpreadsheetText(ev.target.result);
+            state.periode = 'ALL';
+            state.toko = 'ALL';
+            state.kelas = 'ALL';
+            state.modis = 'ALL';
+            populateFilterDropdowns();
+            renderAll();
+            document.getElementById('dataStatusBadge').textContent = `Tersinkron: ${file.name}`;
+            showToast(`Berhasil memuat ulang data dari ${file.name}.`);
+          } catch (err) {
+            showToast(`Gagal memproses file: ${err.message}`, true);
+          }
+        };
+        reader.readAsText(file);
+        fileInput.value = '';
+      });
+
+      // Export Pipe CSV
+      document.getElementById('btnExport').addEventListener('click', exportSummaryToPipeCSV);
+
+      // Close Toast
+      document.getElementById('btnCloseToast').addEventListener('click', () => {
+        document.getElementById('toastBanner').classList.add('hidden');
+      });
+
+      // Reset Filter
+      document.getElementById('btnReset').addEventListener('click', () => {
+        state.periode = 'ALL';
+        state.toko = 'ALL';
+        state.kelas = 'ALL';
+        state.modis = 'ALL';
+        state.search = '';
+        state.tokoSortKey = 'net';
+        state.tokoSortDir = 'desc';
+        state.modisSortKey = 'net';
+        state.modisSortDir = 'desc';
+        state.lowestSortKey = 'gm';
+        state.lowestSortDir = 'asc';
+
+        populateFilterDropdowns();
+        document.getElementById('searchInput').value = '';
+        renderAll();
+      });
+
+      // Tab Navigation Switching
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-tab');
+          state.activeTab = targetId;
+
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('border-blue-600', 'text-blue-700', 'bg-white', 'font-semibold');
+            b.classList.add('border-transparent', 'text-slate-600', 'font-medium');
+          });
+          btn.classList.add('border-blue-600', 'text-blue-700', 'bg-white', 'font-semibold');
+          btn.classList.remove('border-transparent', 'text-slate-600', 'font-medium');
+
+          document.querySelectorAll('.tab-panel').forEach(panel => {
+            panel.classList.toggle('hidden', panel.id !== targetId);
+          });
+        });
+      });
+
+      // Table Sorting (Toko)
+      document.querySelectorAll('th[data-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+          const sortKey = th.getAttribute('data-sort');
+          if (state.tokoSortKey === sortKey) {
+            state.tokoSortDir = state.tokoSortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.tokoSortKey = sortKey;
+            state.tokoSortDir = (sortKey === 'kd_toko' || sortKey === 'nama_toko') ? 'asc' : 'desc';
+          }
+          renderTabToko();
+        });
+      });
+
+      // Table Sorting (Modis - Tab 3A)
+      document.querySelectorAll('th[data-modis-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+          const sortKey = th.getAttribute('data-modis-sort');
+          if (state.modisSortKey === sortKey) {
+            state.modisSortDir = state.modisSortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.modisSortKey = sortKey;
+            state.modisSortDir = (sortKey === 'modis' || sortKey === 'kelas') ? 'asc' : 'desc';
+          }
+          renderTabModisAudit();
+        });
+      });
+
+      // Table Sorting (Audit %GM Terendah - Tab 3B)
+      document.querySelectorAll('th[data-lowest-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+          const sortKey = th.getAttribute('data-lowest-sort');
+          if (state.lowestSortKey === sortKey) {
+            state.lowestSortDir = state.lowestSortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.lowestSortKey = sortKey;
+            state.lowestSortDir = (sortKey === 'kd_toko' || sortKey === 'nama_toko' || sortKey === 'gm') ? 'asc' : 'desc';
+          }
+          renderTabModisAudit();
+        });
+      });
+    });
+  </script>
+</body>
+</html>
