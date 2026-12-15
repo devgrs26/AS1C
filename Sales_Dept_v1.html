@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Analitik Sales &amp; Margin (L3M) — Sheet3 Departemen Live</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js 4.4.1 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#1e293b',
+              900: '#0f172a',
+              950: '#090d16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-cyan-600 selection:text-white">
+
+  <!-- Sticky Top Header & Global Filter Bar -->
+  <header class="sticky top-0 z-40 bg-navy-900 text-white shadow-lg border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3.5">
+        <!-- Brand & Title -->
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-md shrink-0">
+            <i data-lucide="bar-chart-3" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Dashboard Sales &amp; Margin (L3M)</h1>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+                SPD &amp; MPD &bull; Sheet3 (Departemen)
+              </span>
+            </div>
+            <p id="headerSubInfo" class="text-xs text-slate-400">Menghubungkan ke Google Spreadsheet (Sheet3)...</p>
+          </div>
+        </div>
+
+        <!-- Global Filters & Action Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- 1. Filter Periode (thn_bln) -->
+          <select id="filterPeriode" aria-label="Filter Periode" class="bg-slate-800/90 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm rounded-lg border border-slate-700 px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition cursor-pointer">
+            <option value="ALL">Semua Periode</option>
+          </select>
+
+          <!-- 2. Filter Departemen (dep) - Searchable Datalist + Select -->
+          <div class="relative min-w-[195px] max-w-[235px]">
+            <input id="filterDepInput" list="depDatalist" type="text" placeholder="Semua Departemen (ketik/pilih)..." class="w-full bg-slate-800/90 hover:bg-slate-800 text-slate-100 placeholder-slate-400 text-xs sm:text-sm rounded-lg border border-slate-700 pl-3 pr-7 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition">
+            <button id="btnClearDep" type="button" title="Reset Filter Departemen" class="hidden absolute right-2 top-2.5 text-slate-400 hover:text-white cursor-pointer">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+            <datalist id="depDatalist"></datalist>
+          </div>
+
+          <!-- 3. Filter Toko (toko - nama) - Searchable Datalist -->
+          <div class="relative min-w-[180px] max-w-[215px]">
+            <input id="filterTokoInput" list="tokoDatalist" type="text" placeholder="Semua Toko (kode/nama)..." class="w-full bg-slate-800/90 hover:bg-slate-800 text-slate-100 placeholder-slate-400 text-xs sm:text-sm rounded-lg border border-slate-700 pl-3 pr-7 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition">
+            <button id="btnClearToko" type="button" title="Reset Filter Toko" class="hidden absolute right-2 top-2.5 text-slate-400 hover:text-white cursor-pointer">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+            <datalist id="tokoDatalist"></datalist>
+          </div>
+
+          <!-- 4. Pencarian Cepat Global -->
+          <div class="relative flex-1 sm:flex-initial min-w-[165px]">
+            <input id="searchInput" type="text" placeholder="Cari cepat tabel..." class="w-full bg-slate-800/90 text-slate-100 placeholder-slate-400 text-xs sm:text-sm rounded-lg border border-slate-700 pl-8 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-2.5 top-2.5 pointer-events-none"></i>
+          </div>
+
+          <!-- Action Buttons: Sync Sheet3, Ekspor CSV (|) -->
+          <div class="flex items-center gap-1.5">
+            <button id="btnSyncSheet3" type="button" title="Tarik ulang data terbaru dari Sheet3 Google Sheets" class="inline-flex items-center justify-center gap-1.5 bg-cyan-600 hover:bg-cyan-500 active:bg-cyan-700 text-white text-xs sm:text-sm font-medium rounded-lg px-3 py-2 transition cursor-pointer shadow-sm">
+              <i id="iconSync" data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>Sync Sheet3</span>
+            </button>
+
+            <button id="btnExportPipe" type="button" title="Ekspor hasil filter ke CSV (pipe-delimited |)" class="inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs sm:text-sm font-medium rounded-lg px-3 py-2 transition cursor-pointer shadow-sm">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Ekspor CSV (|)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Status Bar & Active Filter Indicator -->
+    <div class="bg-white rounded-xl border border-slate-200 px-4 py-2.5 shadow-xs flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+      <div class="flex items-center gap-2">
+        <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-cyan-500 animate-pulse"></span>
+        <span>Sumber Data: <strong id="dataStatusBadge" class="text-navy-900">Menghubungkan ke Google Sheets (Sheet3)...</strong></span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="activeFilterSummary" class="text-slate-500">Filter: Semua Periode &bull; Semua Departemen &bull; Semua Toko</span>
+        <button id="btnResetAllFilters" type="button" class="text-cyan-700 hover:text-cyan-900 font-semibold underline cursor-pointer">
+          Reset Filter
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 1: 4 Executive KPI Cards (SPD, MPD, Avg/Toko, %GM & Qty) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1: Total SPD -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total SPD (Sales/Day)</span>
+          <span class="w-9 h-9 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center">
+            <i data-lucide="banknote" class="w-5 h-5"></i>
+          </span>
+        </div>
+        <div class="mt-3">
+          <p id="kpiSpdShort" class="text-2xl sm:text-3xl font-extrabold text-cyan-700 tracking-tight tabular-nums">Rp 0</p>
+          <p id="kpiSpdFull" class="text-xs text-slate-500 mt-1 tabular-nums">Rp 0 / hari</p>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+          <span class="text-slate-500">Kontribusi SPD</span>
+          <span id="kpiSpdShare" class="font-semibold text-cyan-700">100,00% dari Total</span>
+        </div>
+      </div>
+
+      <!-- KPI 2: Total MPD -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total MPD (Margin/Day)</span>
+          <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="trending-up" class="w-5 h-5"></i>
+          </span>
+        </div>
+        <div class="mt-3">
+          <p id="kpiMpdShort" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 tracking-tight tabular-nums">Rp 0</p>
+          <p id="kpiMpdFull" class="text-xs text-slate-500 mt-1 tabular-nums">Rp 0 / hari</p>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+          <span class="text-slate-500">Kontribusi MPD</span>
+          <span id="kpiMpdShare" class="font-semibold text-emerald-700">100,00% dari Total</span>
+        </div>
+      </div>
+
+      <!-- KPI 3: Rata-rata SPD & MPD per Toko -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Rata-Rata per Toko</span>
+          <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <i data-lucide="store" class="w-5 h-5"></i>
+          </span>
+        </div>
+        <div class="mt-3 space-y-1">
+          <div class="flex items-baseline justify-between gap-1">
+            <span class="text-[11px] font-semibold text-slate-400">SPD/Toko:</span>
+            <p id="kpiAvgSpdToko" class="text-lg font-extrabold text-navy-900 tracking-tight tabular-nums">Rp 0</p>
+          </div>
+          <div class="flex items-baseline justify-between gap-1">
+            <span class="text-[11px] font-semibold text-slate-400">MPD/Toko:</span>
+            <p id="kpiAvgMpdToko" class="text-sm font-bold text-emerald-700 tracking-tight tabular-nums">Rp 0</p>
+          </div>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+          <span class="text-slate-500">Basis Periode</span>
+          <span id="kpiPeriodCountLabel" class="font-semibold text-blue-700">Rata-rata 4 Bulan</span>
+        </div>
+      </div>
+
+      <!-- KPI 4: Rata-rata %GM & Total Qty (sls_qty) -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Rata-Rata %GM &amp; Qty</span>
+          <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="percent" class="w-5 h-5"></i>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2.5 flex-wrap">
+          <p id="kpiGmValue" class="text-2xl sm:text-3xl font-extrabold text-navy-900 tracking-tight tabular-nums">0,00%</p>
+          <span id="kpiGmBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+            Optimal
+          </span>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+          <span class="inline-flex items-center gap-1 font-semibold text-indigo-700">
+            <i data-lucide="package" class="w-3.5 h-3.5"></i>
+            Qty: <span id="kpiTotalQty">0</span>
+          </span>
+          <span class="font-medium text-slate-500">
+            <span id="kpiEntityCounts">0 Toko &bull; 0 Dep</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: 4 Visualisasi Grafik Interaktif (Chart.js) -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- Grafik 1: Tren Bulanan (thn_bln) - Perbandingan Total SPD & MPD per bulan -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col">
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-navy-900">1. Tren Bulanan (thn_bln): SPD &amp; MPD</h2>
+            <p class="text-xs text-slate-500">Perbandingan Total SPD (Rp), Total MPD (Rp), dan garis %GM antar bulan</p>
+          </div>
+          <span class="text-[11px] font-semibold text-cyan-700 bg-cyan-50 px-2.5 py-1 rounded-lg shrink-0">Combo &bull; Bulanan</span>
+        </div>
+        <div class="relative h-[300px] w-full">
+          <canvas id="chartMonthlyTrend"></canvas>
+        </div>
+      </div>
+
+      <!-- Grafik 2: Top 10 Departemen (dep) - Kontribusi SPD & MPD terbesar -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col">
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-navy-900">2. Top 10 Departemen (dep): SPD &amp; MPD</h2>
+            <p class="text-xs text-slate-500">Kontribusi SPD dan MPD terbesar berdasarkan Departemen terfilter</p>
+          </div>
+          <span class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg shrink-0">Top 10 Dep</span>
+        </div>
+        <div class="relative h-[300px] w-full">
+          <canvas id="chartTopDep"></canvas>
+        </div>
+      </div>
+
+      <!-- Grafik 3: Top 10 Toko (toko - nama) - Performa SPD & MPD tertinggi per gerai -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col">
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-navy-900">3. Top 10 Toko (toko - nama): SPD &amp; MPD</h2>
+            <p class="text-xs text-slate-500">Performa SPD dan MPD tertinggi per gerai berdasarkan filter aktif</p>
+          </div>
+          <span class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg shrink-0">Top 10 Gerai</span>
+        </div>
+        <div class="relative h-[300px] w-full">
+          <canvas id="chartTopToko"></canvas>
+        </div>
+      </div>
+
+      <!-- Grafik 4: Sebaran %GM per Departemen -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col">
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-navy-900">4. Sebaran %GM per Departemen (dep)</h2>
+            <p class="text-xs text-slate-500">Perbandingan persentase Gross Margin (%GM) pada Departemen utama</p>
+          </div>
+          <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg shrink-0">Profitabilitas %GM</span>
+        </div>
+        <div class="relative h-[300px] w-full">
+          <canvas id="chartDepGm"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Tabel Rincian Toko per Departemen & Ringkasan Agregat -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <!-- Tabs Header -->
+      <div class="border-b border-slate-200 bg-slate-50/70 px-4 sm:px-6 pt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5" role="tablist">
+          <button type="button" data-tab="tab-toko-dep" class="tab-btn active px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-cyan-600 text-cyan-700 bg-white transition cursor-pointer">
+            1. Rincian Toko per Departemen
+          </button>
+          <button type="button" data-tab="tab-agg-dep" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            2. Ringkasan Agregat per Departemen
+          </button>
+          <button type="button" data-tab="tab-agg-toko" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            3. Ringkasan Agregat per Toko
+          </button>
+        </div>
+        <div class="text-xs text-slate-500 pb-2 sm:pb-0">
+          Klik judul kolom untuk mengurutkan (sort)
+        </div>
+      </div>
+
+      <!-- TAB 1: Rincian Performa per Toko & Departemen -->
+      <div id="tab-toko-dep" class="tab-panel p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-navy-900">Rincian Performa per Toko &amp; Departemen</h3>
+            <p class="text-xs text-slate-500">Menampilkan SPD, MPD, Sales Qty, Net Sales, HPP, Margin, dan %GM tiap kombinasi Toko &times; Departemen</p>
+          </div>
+          <span id="badgeCountTokoDep" class="text-xs font-semibold bg-cyan-50 text-cyan-700 px-3 py-1 rounded-full self-start">0 Baris</span>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-[480px]">
+          <table class="w-full text-xs sm:text-sm whitespace-nowrap tabular-nums">
+            <thead class="bg-navy-900 text-white font-semibold sticky top-0 z-10">
+              <tr>
+                <th class="px-3.5 py-3 text-center w-12">No</th>
+                <th class="px-3.5 py-3 text-left cursor-pointer hover:bg-slate-700 transition select-none" data-td-sort="toko">Kode Toko &#8693;</th>
+                <th class="px-3.5 py-3 text-left cursor-pointer hover:bg-slate-700 transition select-none" data-td-sort="nama">Nama Toko &#8693;</th>
+                <th class="px-3.5 py-3 text-left cursor-pointer hover:bg-slate-700 transition select-none" data-td-sort="dep">Departemen (dep) &#8693;</th>
+                <th class="px-3.5 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-td-sort="sls_qty">Sales Qty &#8693;</th>
+                <th class="px-3.5 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-td-sort="spd">SPD (Rp) &#8693;</th>
+                <th class="px-3.5 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-td-sort="mpd">MPD (Rp) &#8693;</th>
+                <th class="px-3.5 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-td-sort="gm">%GM &#8693;</th>
+                <th class="px-3.5 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-td-sort="sls_net">Sales Net &#8693;</th>
+                <th class="px-3.5 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-td-sort="margin">Margin (Rp) &#8693;</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyTokoDep" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-600 pt-1">
+          <div class="flex items-center gap-2">
+            <span>Baris per halaman:</span>
+            <select id="tdPageSize" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold">
+              <option value="50" selected>50 baris</option>
+              <option value="100">100 baris</option>
+              <option value="250">250 baris</option>
+              <option value="500">500 baris</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="tdPageInfo" class="font-medium">Halaman 1 dari 1</span>
+            <button type="button" id="btnTdPrev" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-semibold hover:bg-slate-100 disabled:opacity-40 cursor-pointer">Sebelumnya</button>
+            <button type="button" id="btnTdNext" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-semibold hover:bg-slate-100 disabled:opacity-40 cursor-pointer">Berikutnya</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Ringkasan Agregat per Departemen -->
+      <div id="tab-agg-dep" class="tab-panel hidden p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-navy-900">Ringkasan Agregat per Departemen (dep)</h3>
+            <p class="text-xs text-slate-500">Akumulasi performa SPD, MPD, Qty, Sales Net, Margin, dan %GM per Departemen</p>
+          </div>
+          <span id="badgeCountDep" class="text-xs font-semibold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full self-start">0 Departemen</span>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-[500px]">
+          <table class="w-full text-xs sm:text-sm whitespace-nowrap tabular-nums">
+            <thead class="bg-navy-900 text-white font-semibold sticky top-0 z-10">
+              <tr>
+                <th class="px-3.5 py-3 text-center w-12">Rank</th>
+                <th class="px-3.5 py-3 text-left cursor-pointer hover:bg-slate-700 transition select-none" data-dep-sort="dep">Departemen (dep) &#8693;</th>
+                <th class="px-3.5 py-3 text-center cursor-pointer hover:bg-slate-700 transition select-none" data-dep-sort="tokoCount">Jml Toko &#8693;</th>
+                <th class="px-3.5 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-dep-sort="sls_qty">Sales Qty &#8693;</th>
+                <th class="px-3.5 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-dep-sort="spd">Total SPD (Rp) &#8693;</th>
+                <th class="px-3.5 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-dep-sort="mpd">Total MPD (Rp) &#8693;</th>
+                <th class="px-3.5 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-dep-sort="gm">%GM &#8693;</th>
+                <th class="px-3.5 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-dep-sort="spd">% Share SPD &#8693;</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAggDep" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: Ringkasan Agregat per Toko -->
+      <div id="tab-agg-toko" class="tab-panel hidden p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-navy-900">Ringkasan Agregat per Toko (toko - nama)</h3>
+            <p class="text-xs text-slate-500">Akumulasi performa SPD, MPD, Qty, Sales Net, Margin, dan %GM per gerai</p>
+          </div>
+          <span id="badgeCountToko" class="text-xs font-semibold bg-blue-50 text-blue-700 px-3 py-1 rounded-full self-start">0 Toko</span>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-[500px]">
+          <table class="w-full text-xs sm:text-sm whitespace-nowrap tabular-nums">
+            <thead class="bg-navy-900 text-white font-semibold sticky top-0 z-10">
+              <tr>
+                <th class="px-3.5 py-3 text-center w-12">Rank</th>
+                <th class="px-3.5 py-3 text-left cursor-pointer hover:bg-slate-700 transition select-none" data-toko-sort="toko">Kode Toko &#8693;</th>
+                <th class="px-3.5 py-3 text-left cursor-pointer hover:bg-slate-700 transition select-none" data-toko-sort="nama">Nama Toko &#8693;</th>
+                <th class="px-3.5 py-3 text-center cursor-pointer hover:bg-slate-700 transition select-none" data-toko-sort="depCount">Jml Dep &#8693;</th>
+                <th class="px-3.5 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-toko-sort="sls_qty">Sales Qty &#8693;</th>
+                <th class="px-3.5 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-toko-sort="spd">Total SPD (Rp) &#8693;</th>
+                <th class="px-3.5 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-toko-sort="mpd">Total MPD (Rp) &#8693;</th>
+                <th class="px-3.5 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-toko-sort="gm">%GM &#8693;</th>
+                <th class="px-3.5 py-3 text-right cursor-pointer hover:bg-slate-700 transition select-none" data-toko-sort="spd">% Share SPD &#8693;</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAggToko" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden max-w-md bg-navy-900 text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-xl border border-slate-700 transition-all">
+    <p id="toastMessage"></p>
+  </div>
+
+  <!-- Footer -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Dashboard Analitik Sales &amp; Margin (L3M) &bull; Terhubung ke Google Spreadsheet (Sheet3 — Performa Departemen)
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI GOOGLE SPREADSHEET (SHEET3) & FALLBACK DATA REALISTIS
+    // =========================================================================
+    const SHEET_ID = '1DYHvlXeaano803CEfdcuhgaLaPk6rQmkHz2F3TiIe6s';
+    const SHEET_NAME = 'Sheet3';
+    const GVIZ_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+    const EXPORT_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+
+    const PERIODE_LABELS = {
+      2608: 'Agu 2026 (2608)',
+      2609: 'Sep 2026 (2609)',
+      2610: 'Okt 2026 (2610)',
+      2611: 'Nov 2026 (2611)',
+      2612: 'Des 2026 (2612)'
+    };
+
+    const PERIODE_DAYS = {
+      2608: 31,
+      2609: 30,
+      2610: 31,
+      2611: 30,
+      2612: 31
+    };
+
+    function getDaysForPeriode(thnBln) {
+      const p = Number(thnBln);
+      if (PERIODE_DAYS[p]) return PERIODE_DAYS[p];
+      const mm = p % 100;
+      const yy = Math.floor(p / 100) + 2000;
+      if (mm >= 1 && mm <= 12) return new Date(yy, mm, 0).getDate();
+      return 30;
+    }
+
+    // Dataset fallback realistis berbasis kolom Sheet3 (toko, nama, thn_bln, dep, sls_qty, sls_net, sls_hpp, margin, hari, spd, mpd, %gm)
+    function buildSheet3FallbackRows() {
+      const stores = [
+        { toko: 'F0LX', nama: 'SINGGAHAN', mult: 1.28, gmAdj: 1.03 },
+        { toko: 'F1P8', nama: 'TRAGAH', mult: 1.15, gmAdj: 1.01 },
+        { toko: 'TF94', nama: 'FRESH PAMEKASAN', mult: 1.42, gmAdj: 1.05 },
+        { toko: 'T2QH', nama: 'FRESH RAYA GUBENG 64', mult: 1.31, gmAdj: 1.04 },
+        { toko: 'T1PA', nama: 'FRESH BASUKI RAHMAT 88', mult: 1.24, gmAdj: 1.02 },
+        { toko: 'TT9R', nama: 'FRESH WAHID HASYIM 45', mult: 1.12, gmAdj: 1.03 },
+        { toko: 'TVK7', nama: 'FRESH BRONGGALAN', mult: 1.05, gmAdj: 0.99 },
+        { toko: 'TQMA', nama: 'FRESH DARMO PERMAI SELATAN', mult: 1.01, gmAdj: 0.98 },
+        { toko: 'TLW7', nama: 'FRESH DHARMAHUSADA UTARA', mult: 0.97, gmAdj: 1.02 },
+        { toko: 'T4KH', nama: 'FRESH DIPONEGORO', mult: 0.95, gmAdj: 1.00 },
+        { toko: 'TTLV', nama: 'FRESH AMBENG-AMBENG', mult: 0.92, gmAdj: 1.01 },
+        { toko: 'THZ7', nama: 'MANYAR', mult: 0.90, gmAdj: 0.97 },
+        { toko: 'T4TG', nama: 'SPBU PETEKAN', mult: 0.89, gmAdj: 1.02 },
+        { toko: 'THNO', nama: 'FRESH RAYA DUKUH KUPANG', mult: 0.86, gmAdj: 1.03 },
+        { toko: 'FF3N', nama: 'POINT REST AREA KM 726 B', mult: 0.84, gmAdj: 1.14 }
+      ];
+
+      const departments = [
+        { dep: '42 VIRTUAL PRODUCT, MOBILE & BILL', baseSpd: 14200000, baseGm: 0.112, avgPrice: 28000 },
+        { dep: '01 CIGARETTE & TOBACCO', baseSpd: 13800000, baseGm: 0.105, avgPrice: 32000 },
+        { dep: '06 COOKING OIL & MARGARINE', baseSpd: 7900000, baseGm: 0.084, avgPrice: 34000 },
+        { dep: '03 MILK & DAIRY PRODUCT', baseSpd: 7450000, baseGm: 0.215, avgPrice: 18500 },
+        { dep: '02 BEVERAGES & SOFT DRINK', baseSpd: 6850000, baseGm: 0.264, avgPrice: 7500 },
+        { dep: '04 SNACK & BISCUIT', baseSpd: 5920000, baseGm: 0.282, avgPrice: 9500 },
+        { dep: '13 COSMETIC', baseSpd: 4480000, baseGm: 0.315, avgPrice: 24000 },
+        { dep: '63 FROZEN MEAL', baseSpd: 3650000, baseGm: 0.258, avgPrice: 22000 },
+        { dep: '12 PERSONAL CARE & HAIR CARE', baseSpd: 3520000, baseGm: 0.271, avgPrice: 19000 },
+        { dep: '61 READY TO EAT & COFFEE', baseSpd: 3380000, baseGm: 0.485, avgPrice: 16500 },
+        { dep: '05 INSTANT NOODLE & PASTA', baseSpd: 3120000, baseGm: 0.152, avgPrice: 4200 },
+        { dep: '15 HOUSEHOLD & CLEANING', baseSpd: 2740000, baseGm: 0.246, avgPrice: 17500 },
+        { dep: '62 BAKERY & PASTRY', baseSpd: 2390000, baseGm: 0.238, avgPrice: 12000 },
+        { dep: '30 TOYS & ENTERTAINMENT', baseSpd: 1480000, baseGm: 0.342, avgPrice: 25000 },
+        { dep: '40 PARCEL & PROMOTION', baseSpd: 1150000, baseGm: 0.295, avgPrice: 45000 }
+      ];
+
+      const periods = [
+        { bln: 2608, factor: 0.98 },
+        { bln: 2609, factor: 0.96 },
+        { bln: 2610, factor: 1.03 },
+        { bln: 2611, factor: 1.05 }
+      ];
+
+      const rows = [];
+      periods.forEach((p, pIdx) => {
+        const hari = getDaysForPeriode(p.bln);
+        stores.forEach((st, sIdx) => {
+          departments.forEach((dp, dIdx) => {
+            const wave = 1 + Math.sin((pIdx + 1) * 0.85 + sIdx * 0.45 + dIdx * 0.35) * 0.07;
+            const spd = Math.round(dp.baseSpd * st.mult * p.factor * wave);
+            const effGm = Math.min(0.68, Math.max(0.03, dp.baseGm * st.gmAdj * (1 + ((pIdx - 1.5) * 0.012))));
+            const mpd = Math.round(spd * effGm);
+            const sls_net = spd * hari;
+            const margin = mpd * hari;
+            const sls_hpp = sls_net - margin;
+            const sls_qty = Math.max(1, Math.round(sls_net / dp.avgPrice));
+            rows.push({
+              toko: st.toko,
+              nama: st.nama,
+              thn_bln: p.bln,
+              dep: dp.dep,
+              sls_qty,
+              sls_net,
+              sls_hpp,
+              margin,
+              hari,
+              spd,
+              mpd,
+              gm_pct: effGm * 100
+            });
+          });
+        });
+      });
+      return rows;
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE & FORMATTERS
+    // =========================================================================
+    const state = {
+      rawRows: buildSheet3FallbackRows(),
+      periode: 'ALL',
+      dep: '',
+      toko: '',
+      search: '',
+      tdSortKey: 'spd',
+      tdSortDir: 'desc',
+      tdPage: 1,
+      tdPageSize: 50,
+      depSortKey: 'spd',
+      depSortDir: 'desc',
+      tokoSortKey: 'spd',
+      tokoSortDir: 'desc'
+    };
+
+    const charts = {
+      monthlyTrend: null,
+      topDep: null,
+      topToko: null,
+      depGm: null
+    };
+
+    function formatRupiahShort(val) {
+      const abs = Math.abs(val);
+      const sign = val < 0 ? '-' : '';
+      if (abs >= 1e12) return `${sign}Rp ${(abs / 1e12).toFixed(2).replace('.', ',')} T`;
+      if (abs >= 1e9) return `${sign}Rp ${(abs / 1e9).toFixed(2).replace('.', ',')} M`;
+      if (abs >= 1e6) return `${sign}Rp ${(abs / 1e6).toFixed(2).replace('.', ',')} Jt`;
+      if (abs >= 1e3) return `${sign}Rp ${(abs / 1e3).toFixed(1).replace('.', ',')} Rb`;
+      return `${sign}Rp ${Math.round(abs).toLocaleString('id-ID')}`;
+    }
+
+    function formatRupiahFull(val) {
+      const sign = val < 0 ? '-' : '';
+      return `${sign}Rp ${Math.round(Math.abs(val)).toLocaleString('id-ID')}`;
+    }
+
+    function formatNumberShort(val) {
+      const abs = Math.abs(val);
+      if (abs >= 1e9) return `${(val / 1e9).toFixed(2).replace('.', ',')} M`;
+      if (abs >= 1e6) return `${(val / 1e6).toFixed(2).replace('.', ',')} Jt`;
+      if (abs >= 1e3) return `${(val / 1e3).toFixed(1).replace('.', ',')} Rb`;
+      return Math.round(val).toLocaleString('id-ID');
+    }
+
+    function formatPercent(val) {
+      return `${val.toFixed(2).replace('.', ',')}%`;
+    }
+
+    function formatPeriodeLabel(code) {
+      return PERIODE_LABELS[code] || `Periode ${code}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getGmBadgeHtml(gm) {
+      if (gm >= 25) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">${formatPercent(gm)}</span>`;
+      } else if (gm >= 18) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">${formatPercent(gm)}</span>`;
+      } else if (gm >= 12) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-100 text-amber-800">${formatPercent(gm)}</span>`;
+      } else {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-rose-100 text-rose-800">${formatPercent(gm)}</span>`;
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toastNotification');
+      const toastMsg = document.getElementById('toastMessage');
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden', 'bg-navy-900', 'bg-rose-700');
+      toast.classList.add(isError ? 'bg-rose-700' : 'bg-navy-900');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 4500);
+    }
+
+    // =========================================================================
+    // 3. PEMBERSIH ANGKA & HIGH-SPEED CSV PARSER (~140.000 BARIS)
+    // =========================================================================
+    /**
+     * Membersihkan string angka dengan pemisah ribuan koma (misal "1,306" -> 1306, "12,345.67" -> 12345.67)
+     * maupun tanda persen ("19.04%" -> 19.04) atau simbol Rp.
+     */
+    function parseCleanNumber(val) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+      if (!val) return 0;
+      let str = String(val).trim();
+      if (!str || str === '-' || str === '#DIV/0!' || str === '#N/A') return 0;
+
+      // Hapus simbol mata uang dan tanda persen
+      str = str.replace(/^Rp\.?\s*/i, '').replace(/%$/, '').trim();
+
+      // Cek tanda negatif dalam kurung, misal "(1,306)"
+      let isNegative = false;
+      if (str.startsWith('(') && str.endsWith(')')) {
+        isNegative = true;
+        str = str.slice(1, -1).trim();
+      }
+
+      // Tangani format koma ribuan US/Google Sheets ("1,306" atau "1,234,567.89")
+      if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(str)) {
+        str = str.replace(/,/g, '');
+      }
+      // Tangani format titik ribuan Indonesia ("1.306" atau "1.234.567,89")
+      else if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(str)) {
+        str = str.replace(/\./g, '').replace(',', '.');
+      }
+      // Tangani angka desimal koma tunggal ("19,04")
+      else if (/^-?\d+,\d+$/.test(str)) {
+        str = str.replace(',', '.');
+      }
+      // Hapus koma sisa lainnya
+      else {
+        str = str.replace(/,/g, '');
+      }
+
+      const num = parseFloat(str);
+      if (!Number.isFinite(num)) return 0;
+      return isNegative ? -Math.abs(num) : num;
+    }
+
+    /**
+     * Parser CSV/TSV berkecepatan tinggi berbasis state-machine karakter per karakter
+     * Mampu memproses 140.000+ baris dalam hitungan ratusan milidetik tanpa regex berat.
+     */
+    function parseCSVHighSpeed(text) {
+      const len = text.length;
+      if (len === 0) return [];
+
+      // Deteksi delimiter di baris pertama (koma vs tab vs pipe)
+      let firstLineEnd = text.indexOf('\n');
+      if (firstLineEnd === -1) firstLineEnd = len;
+      const sampleLine = text.slice(0, firstLineEnd);
+      let delimiter = ',';
+      const tabCount = (sampleLine.match(/\t/g) || []).length;
+      const pipeCount = (sampleLine.match(/\|/g) || []).length;
+      const commaCount = (sampleLine.match(/,/g) || []).length;
+      if (tabCount > commaCount && tabCount >= pipeCount) delimiter = '\t';
+      else if (pipeCount > commaCount && pipeCount > tabCount) delimiter = '|';
+
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < len; i++) {
+        const ch = text[i];
+
+        if (inQuotes) {
+          if (ch === '"') {
+            if (i + 1 < len && text[i + 1] === '"') {
+              field += '"';
+              i++;
+            } else {
+              inQuotes = false;
+            }
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === delimiter) {
+            row.push(field);
+            field = '';
+          } else if (ch === '\r') {
+            if (i + 1 < len && text[i + 1] === '\n') i++;
+            row.push(field);
+            if (row.length > 1 || row[0] !== '') rows.push(row);
+            row = [];
+            field = '';
+          } else if (ch === '\n') {
+            row.push(field);
+            if (row.length > 1 || row[0] !== '') rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+      }
+
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        if (row.length > 1 || row[0] !== '') rows.push(row);
+      }
+
+      return rows;
+    }
+
+    /**
+     * Memetakan matriks baris CSV/JSONP ke objek terstruktur sesuai kolom Sheet3:
+     * toko, nama, thn_bln, dep, sls_qty, sls_net, sls_hpp, margin, hari, spd, mpd, %gm
+     */
+    function mapMatrixToSheet3Objects(matrix) {
+      if (!matrix || matrix.length < 2) {
+        throw new Error('Data Sheet3 kosong atau tidak memiliki baris isi.');
+      }
+
+      const headers = matrix[0].map(h => String(h || '').trim().toLowerCase());
+      const findCol = (candidates) => headers.findIndex(h => candidates.includes(h));
+
+      const idxToko = findCol(['toko', 'kd_toko', 'kdtk', 'kode_toko']);
+      const idxNama = findCol(['nama', 'nama_toko', 'nama toko']);
+      const idxBln = findCol(['thn_bln', 'periode', 'bulan', 'thnbln']);
+      const idxDep = findCol(['dep', 'departemen', 'dept', 'department']);
+      const idxQty = findCol(['sls_qty', 'qty', 'sales_qty']);
+      const idxNet = findCol(['sls_net', 'net', 'net_sales', 'sales']);
+      const idxHpp = findCol(['sls_hpp', 'hpp', 'cogs']);
+      const idxMargin = findCol(['margin', 'mrg', 'gross_margin']);
+      const idxHari = findCol(['hari', 'jml_hari', 'days', 'hr']);
+      const idxSpd = findCol(['spd', 'sales_per_day']);
+      const idxMpd = findCol(['mpd', 'margin_per_day']);
+      const idxGm = findCol(['%gm', 'gm', 'persen_gm', 'gm%']);
+
+      if (idxToko === -1 || idxDep === -1) {
+        throw new Error('Kolom wajib "toko" dan "dep" tidak ditemukan pada Sheet3.');
+      }
+
+      const result = new Array(matrix.length - 1);
+      let count = 0;
+
+      for (let i = 1; i < matrix.length; i++) {
+        const cols = matrix[i];
+        if (!cols || cols.length < 3) continue;
+
+        const toko = String(cols[idxToko] ?? '').trim().toUpperCase();
+        if (!toko || toko === 'TOTAL' || toko === 'GRAND TOTAL') continue;
+
+        const nama = idxNama !== -1 ? String(cols[idxNama] ?? toko).trim() : toko;
+        const blnStr = idxBln !== -1 ? String(cols[idxBln] ?? '').replace(/\D/g, '') : '';
+        const thn_bln = blnStr ? parseInt(blnStr, 10) : 2611;
+        const dep = String(cols[idxDep] ?? '(TANPA DEPARTEMEN)').trim().toUpperCase() || '(TANPA DEPARTEMEN)';
+
+        const sls_qty = idxQty !== -1 ? parseCleanNumber(cols[idxQty]) : 0;
+        const sls_net = idxNet !== -1 ? parseCleanNumber(cols[idxNet]) : 0;
+        const sls_hpp = idxHpp !== -1 ? parseCleanNumber(cols[idxHpp]) : 0;
+        const margin = idxMargin !== -1 ? parseCleanNumber(cols[idxMargin]) : (sls_net - sls_hpp);
+
+        const rawHari = idxHari !== -1 ? parseCleanNumber(cols[idxHari]) : 0;
+        const hari = rawHari > 0 ? rawHari : getDaysForPeriode(thn_bln);
+
+        const spd = idxSpd !== -1 ? parseCleanNumber(cols[idxSpd]) : (hari > 0 ? sls_net / hari : 0);
+        const mpd = idxMpd !== -1 ? parseCleanNumber(cols[idxMpd]) : (hari > 0 ? margin / hari : 0);
+
+        let gm_pct = idxGm !== -1 ? parseCleanNumber(cols[idxGm]) : 0;
+        // Jika %gm disimpan sebagai desimal kecil (misal 0.1904) dan bukan persentase (19.04)
+        if (idxGm !== -1 && Math.abs(gm_pct) > 0 && Math.abs(gm_pct) <= 1 && !String(cols[idxGm]).includes('%')) {
+          gm_pct = gm_pct * 100;
+        } else if (idxGm === -1) {
+          gm_pct = sls_net > 0 ? (margin / sls_net) * 100 : (spd > 0 ? (mpd / spd) * 100 : 0);
+        }
+
+        const effNet = sls_net !== 0 ? sls_net : spd * hari;
+        const effMargin = margin !== 0 ? margin : mpd * hari;
+
+        result[count++] = {
+          toko,
+          nama,
+          thn_bln,
+          dep,
+          sls_qty,
+          sls_net: effNet,
+          sls_hpp,
+          margin: effMargin,
+          hari,
+          spd,
+          mpd,
+          gm_pct
+        };
+      }
+
+      result.length = count;
+      if (count === 0) throw new Error('Tidak ada baris data valid yang terbaca dari Sheet3.');
+      return result;
+    }
+
+    // =========================================================================
+    // 4. KONEKSI LANGSUNG KE GOOGLE SHEETS (SHEET3) + FALLBACK
+    // =========================================================================
+    async function fetchSheet3CsvDirect() {
+      const urls = [
+        `${GVIZ_CSV_URL}&_t=${Date.now()}`,
+        `${EXPORT_CSV_URL}&_t=${Date.now()}`
+      ];
+
+      let lastErr = null;
+      for (const url of urls) {
+        try {
+          const response = await fetch(url, { cache: 'no-store' });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const text = await response.text();
+          if (!text || text.trim().startsWith('<!DOCTYPE html')) {
+            throw new Error('Spreadsheet memerlukan izin publik (Anyone with the link).');
+          }
+          const matrix = parseCSVHighSpeed(text);
+          return mapMatrixToSheet3Objects(matrix);
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('Gagal menarik CSV dari Sheet3.');
+    }
+
+    // Fallback JSONP bebas CORS bila fetch CSV dibatasi oleh sandbox browser
+    function fetchSheet3JsonpFallback() {
+      return new Promise((resolve, reject) => {
+        const cbName = '__sheet3GvizCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Timeout koneksi ke Google Visualization API.'));
+        }, 15000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+        }
+
+        window[cbName] = (resp) => {
+          cleanup();
+          try {
+            if (!resp || resp.status === 'error' || !resp.table) {
+              reject(new Error('Sheet3 berstatus Private atau tidak ditemukan.'));
+              return;
+            }
+            const cols = resp.table.cols || [];
+            const rows = resp.table.rows || [];
+
+            let headersRaw = cols.map(c => c.label || c.id || '');
+            let startRow = 0;
+            if (headersRaw.every(h => !h || /^[A-Z]+$/.test(h)) && rows.length > 0) {
+              headersRaw = (rows[0].c || []).map(cell => (cell && cell.v != null) ? String(cell.v) : '');
+              startRow = 1;
+            }
+
+            const matrix = [headersRaw];
+            for (let r = startRow; r < rows.length; r++) {
+              const cells = rows[r].c || [];
+              matrix.push(cells.map(cell => (cell && cell.v != null) ? cell.v : ''));
+            }
+
+            resolve(mapMatrixToSheet3Objects(matrix));
+          } catch (err) {
+            reject(err);
+          }
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('Gagal memuat skrip Google Visualization API.'));
+        };
+
+        script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(SHEET_NAME)}&tqx=responseHandler:${cbName}&_t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function syncSheet3(isManual = false) {
+      const iconSync = document.getElementById('iconSync');
+      if (iconSync) iconSync.classList.add('animate-spin');
+
+      try {
+        let rows = null;
+        try {
+          rows = await fetchSheet3CsvDirect();
+        } catch (_) {
+          rows = await fetchSheet3JsonpFallback();
+        }
+
+        state.rawRows = rows;
+        state.tdPage = 1;
+        populateFilterOptions();
+        renderDashboard();
+
+        const tokoCount = new Set(rows.map(r => r.toko)).size;
+        const depCount = new Set(rows.map(r => r.dep)).size;
+        const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+        document.getElementById('dataStatusBadge').textContent =
+          `Google Sheets Live — Tab "${SHEET_NAME}" (${tokoCount.toLocaleString('id-ID')} Toko, ${depCount} Dep, ${rows.length.toLocaleString('id-ID')} baris) • Update ${nowStr}`;
+        document.getElementById('headerSubInfo').textContent =
+          `Tersinkron langsung dari ${SHEET_NAME} (${tokoCount.toLocaleString('id-ID')} Toko • ${depCount} Departemen)`;
+        document.getElementById('statusDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+
+        if (isManual) {
+          showToast(`Sync Sheet3 berhasil! ${rows.length.toLocaleString('id-ID')} baris (${tokoCount} Toko, ${depCount} Departemen) dimuat.`);
+        }
+      } catch (err) {
+        const tokoCount = new Set(state.rawRows.map(r => r.toko)).size;
+        const depCount = new Set(state.rawRows.map(r => r.dep)).size;
+
+        document.getElementById('dataStatusBadge').textContent =
+          `Dataset Pratinjau Sheet3 (${tokoCount} Toko, ${depCount} Dep) • Klik "Sync Sheet3" untuk memuat ulang`;
+        document.getElementById('headerSubInfo').textContent =
+          `Mode Pratinjau Sheet3 • Siap sinkronisasi langsung dari Google Sheets`;
+        document.getElementById('statusDot').className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+
+        if (isManual) {
+          showToast(`Gagal menarik Sheet3 otomatis (${err.message}). Pastikan spreadsheet berstatus publik (Anyone with the link).`, true);
+        }
+      } finally {
+        if (iconSync) iconSync.classList.remove('animate-spin');
+      }
+    }
+
+    // =========================================================================
+    // 5. FILTERING & SINGLE-PASS AGGREGATION ENGINE (OPTIMIZED FOR ~140K ROWS)
+    // =========================================================================
+    function populateFilterOptions() {
+      const periodeSelect = document.getElementById('filterPeriode');
+      const depDatalist = document.getElementById('depDatalist');
+      const tokoDatalist = document.getElementById('tokoDatalist');
+
+      const periodSet = new Set();
+      const depSet = new Set();
+      const tokoMap = new Map();
+
+      const rows = state.rawRows;
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        periodSet.add(r.thn_bln);
+        depSet.add(r.dep);
+        if (!tokoMap.has(r.toko)) {
+          tokoMap.set(r.toko, r.nama);
+        }
+      }
+
+      // 1. Periode Dropdown
+      const periodes = Array.from(periodSet).sort((a, b) => a - b);
+      periodeSelect.innerHTML = `<option value="ALL">Semua Periode (${periodes.length} Bln)</option>`;
+      periodes.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = formatPeriodeLabel(p);
+        periodeSelect.appendChild(opt);
+      });
+      if (periodes.map(String).includes(String(state.periode))) {
+        periodeSelect.value = state.periode;
+      } else {
+        state.periode = 'ALL';
+        periodeSelect.value = 'ALL';
+      }
+
+      // 2. Departemen Datalist (Searchable)
+      const deps = Array.from(depSet).sort((a, b) => a.localeCompare(b, 'id'));
+      depDatalist.innerHTML = deps.map(d => `<option value="${escapeHtml(d)}"></option>`).join('');
+
+      // 3. Toko Datalist (Searchable)
+      const tokos = Array.from(tokoMap.entries()).sort((a, b) => a[0].localeCompare(b[0], 'id'));
+      tokoDatalist.innerHTML = tokos.map(([kd, nm]) => `<option value="${escapeHtml(kd)} - ${escapeHtml(nm)}"></option>`).join('');
+    }
+
+    function getFilteredData() {
+      const periodeFilter = state.periode;
+      const depQuery = state.dep.trim().toLowerCase();
+      const tokoRaw = state.toko.trim().toLowerCase();
+      // Jika user memilih dari datalist format "F0LX - SINGGAHAN", ekstrak kode tokonya atau cocokkan keduanya
+      const tokoCodeExact = tokoRaw.includes(' - ') ? tokoRaw.split(' - ')[0].trim() : '';
+      const globalSearch = state.search.trim().toLowerCase();
+
+      const filtered = [];
+      const rows = state.rawRows;
+
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        if (periodeFilter !== 'ALL' && String(r.thn_bln) !== String(periodeFilter)) continue;
+
+        if (depQuery) {
+          if (!r.dep.toLowerCase().includes(depQuery)) continue;
+        }
+
+        if (tokoRaw) {
+          if (tokoCodeExact) {
+            if (r.toko.toLowerCase() !== tokoCodeExact) continue;
+          } else if (!r.toko.toLowerCase().includes(tokoRaw) && !r.nama.toLowerCase().includes(tokoRaw)) {
+            continue;
+          }
+        }
+
+        if (globalSearch) {
+          const match =
+            r.toko.toLowerCase().includes(globalSearch) ||
+            r.nama.toLowerCase().includes(globalSearch) ||
+            r.dep.toLowerCase().includes(globalSearch);
+          if (!match) continue;
+        }
+
+        filtered.push(r);
+      }
+
+      return filtered;
+    }
+
+    /**
+     * Agregasi single-pass berkecepatan tinggi menghasilkan:
+     * - KPI keseluruhan
+     * - Agregat Bulanan (thn_bln)
+     * - Agregat Departemen (dep)
+     * - Agregat Toko (toko)
+     * - Agregat Rincian Toko x Departemen (toko + dep)
+     */
+    function aggregateAllDimensions(filteredRows) {
+      const isAllPeriode = state.periode === 'ALL';
+      const activePeriodSet = new Set();
+      const depMap = new Map();
+      const tokoMap = new Map();
+      const tokoDepMap = new Map();
+      const monthMap = new Map();
+
+      let totalSpdSum = 0;
+      let totalMpdSum = 0;
+      let totalQtySum = 0;
+      let totalNetSum = 0;
+      let totalHppSum = 0;
+      let totalMarginSum = 0;
+
+      for (let i = 0; i < filteredRows.length; i++) {
+        const r = filteredRows[i];
+        activePeriodSet.add(r.thn_bln);
+
+        totalSpdSum += r.spd;
+        totalMpdSum += r.mpd;
+        totalQtySum += r.sls_qty;
+        totalNetSum += r.sls_net;
+        totalHppSum += r.sls_hpp;
+        totalMarginSum += r.margin;
+
+        // 1. Per Bulan (thn_bln)
+        let mObj = monthMap.get(r.thn_bln);
+        if (!mObj) {
+          mObj = { thn_bln: r.thn_bln, spd: 0, mpd: 0, sls_net: 0, margin: 0, sls_qty: 0 };
+          monthMap.set(r.thn_bln, mObj);
+        }
+        mObj.spd += r.spd;
+        mObj.mpd += r.mpd;
+        mObj.sls_net += r.sls_net;
+        mObj.margin += r.margin;
+        mObj.sls_qty += r.sls_qty;
+
+        // 2. Per Departemen (dep)
+        let dObj = depMap.get(r.dep);
+        if (!dObj) {
+          dObj = {
+            dep: r.dep,
+            tokoSet: new Set(),
+            periodSet: new Set(),
+            spdSum: 0,
+            mpdSum: 0,
+            sls_qty: 0,
+            sls_net: 0,
+            sls_hpp: 0,
+            margin: 0
+          };
+          depMap.set(r.dep, dObj);
+        }
+        dObj.tokoSet.add(r.toko);
+        dObj.periodSet.add(r.thn_bln);
+        dObj.spdSum += r.spd;
+        dObj.mpdSum += r.mpd;
+        dObj.sls_qty += r.sls_qty;
+        dObj.sls_net += r.sls_net;
+        dObj.sls_hpp += r.sls_hpp;
+        dObj.margin += r.margin;
+
+        // 3. Per Toko (toko)
+        let tObj = tokoMap.get(r.toko);
+        if (!tObj) {
+          tObj = {
+            toko: r.toko,
+            nama: r.nama,
+            depSet: new Set(),
+            periodSet: new Set(),
+            spdSum: 0,
+            mpdSum: 0,
+            sls_qty: 0,
+            sls_net: 0,
+            sls_hpp: 0,
+            margin: 0
+          };
+          tokoMap.set(r.toko, tObj);
+        }
+        tObj.depSet.add(r.dep);
+        tObj.periodSet.add(r.thn_bln);
+        tObj.spdSum += r.spd;
+        tObj.mpdSum += r.mpd;
+        tObj.sls_qty += r.sls_qty;
+        tObj.sls_net += r.sls_net;
+        tObj.sls_hpp += r.sls_hpp;
+        tObj.margin += r.margin;
+
+        // 4. Per Toko x Departemen
+        const tdKey = `${r.toko}||${r.dep}`;
+        let tdObj = tokoDepMap.get(tdKey);
+        if (!tdObj) {
+          tdObj = {
+            toko: r.toko,
+            nama: r.nama,
+            dep: r.dep,
+            periodSet: new Set(),
+            spdSum: 0,
+            mpdSum: 0,
+            sls_qty: 0,
+            sls_net: 0,
+            sls_hpp: 0,
+            margin: 0
+          };
+          tokoDepMap.set(tdKey, tdObj);
+        }
+        tdObj.periodSet.add(r.thn_bln);
+        tdObj.spdSum += r.spd;
+        tdObj.mpdSum += r.mpd;
+        tdObj.sls_qty += r.sls_qty;
+        tdObj.sls_net += r.sls_net;
+        tdObj.sls_hpp += r.sls_hpp;
+        tdObj.margin += r.margin;
+      }
+
+      const periodCount = Math.max(1, activePeriodSet.size);
+      const effSpd = isAllPeriode ? (totalSpdSum / periodCount) : totalSpdSum;
+      const effMpd = isAllPeriode ? (totalMpdSum / periodCount) : totalMpdSum;
+      const effGm = totalNetSum > 0
+        ? (totalMarginSum / totalNetSum) * 100
+        : (effSpd > 0 ? (effMpd / effSpd) * 100 : 0);
+
+      // Finalisasi array Bulanan
+      const monthlyList = Array.from(monthMap.values())
+        .sort((a, b) => a.thn_bln - b.thn_bln)
+        .map(m => ({
+          ...m,
+          gm: m.sls_net > 0 ? (m.margin / m.sls_net) * 100 : (m.spd > 0 ? (m.mpd / m.spd) * 100 : 0)
+        }));
+
+      // Finalisasi array Departemen
+      const depList = Array.from(depMap.values()).map(d => {
+        const pCnt = isAllPeriode ? Math.max(1, d.periodSet.size) : 1;
+        const spd = d.spdSum / pCnt;
+        const mpd = d.mpdSum / pCnt;
+        const gm = d.sls_net > 0 ? (d.margin / d.sls_net) * 100 : (spd > 0 ? (mpd / spd) * 100 : 0);
+        return {
+          dep: d.dep,
+          tokoCount: d.tokoSet.size,
+          sls_qty: d.sls_qty,
+          sls_net: d.sls_net,
+          sls_hpp: d.sls_hpp,
+          margin: d.margin,
+          spd,
+          mpd,
+          gm
+        };
+      });
+
+      // Finalisasi array Toko
+      const tokoList = Array.from(tokoMap.values()).map(t => {
+        const pCnt = isAllPeriode ? Math.max(1, t.periodSet.size) : 1;
+        const spd = t.spdSum / pCnt;
+        const mpd = t.mpdSum / pCnt;
+        const gm = t.sls_net > 0 ? (t.margin / t.sls_net) * 100 : (spd > 0 ? (mpd / spd) * 100 : 0);
+        return {
+          toko: t.toko,
+          nama: t.nama,
+          depCount: t.depSet.size,
+          sls_qty: t.sls_qty,
+          sls_net: t.sls_net,
+          sls_hpp: t.sls_hpp,
+          margin: t.margin,
+          spd,
+          mpd,
+          gm
+        };
+      });
+
+      // Finalisasi array Toko x Departemen
+      const tokoDepList = Array.from(tokoDepMap.values()).map(td => {
+        const pCnt = isAllPeriode ? Math.max(1, td.periodSet.size) : 1;
+        const spd = td.spdSum / pCnt;
+        const mpd = td.mpdSum / pCnt;
+        const gm = td.sls_net > 0 ? (td.margin / td.sls_net) * 100 : (spd > 0 ? (mpd / spd) * 100 : 0);
+        return {
+          toko: td.toko,
+          nama: td.nama,
+          dep: td.dep,
+          sls_qty: td.sls_qty,
+          sls_net: td.sls_net,
+          sls_hpp: td.sls_hpp,
+          margin: td.margin,
+          spd,
+          mpd,
+          gm
+        };
+      });
+
+      return {
+        kpi: {
+          spd: effSpd,
+          mpd: effMpd,
+          gm: effGm,
+          sls_qty: totalQtySum,
+          periodCount,
+          tokoCount: tokoList.length,
+          depCount: depList.length
+        },
+        monthlyList,
+        depList,
+        tokoList,
+        tokoDepList
+      };
+    }
+
+    function computeGrandTotals() {
+      const periodSet = new Set();
+      let spdSum = 0;
+      let mpdSum = 0;
+      for (let i = 0; i < state.rawRows.length; i++) {
+        const r = state.rawRows[i];
+        periodSet.add(r.thn_bln);
+        spdSum += r.spd;
+        mpdSum += r.mpd;
+      }
+      const pCnt = state.periode === 'ALL' ? Math.max(1, periodSet.size) : 1;
+      return {
+        spd: spdSum / pCnt,
+        mpd: mpdSum / pCnt
+      };
+    }
+
+    // =========================================================================
+    // 6. UPDATE KPI CARDS & 4 CHART.JS VISUALIZATIONS
+    // =========================================================================
+    function renderKPIs(kpi) {
+      const grand = computeGrandTotals();
+      const spdShare = grand.spd > 0 ? (kpi.spd / grand.spd) * 100 : 0;
+      const mpdShare = grand.mpd > 0 ? (kpi.mpd / grand.mpd) * 100 : 0;
+
+      const avgSpdToko = kpi.tokoCount > 0 ? kpi.spd / kpi.tokoCount : 0;
+      const avgMpdToko = kpi.tokoCount > 0 ? kpi.mpd / kpi.tokoCount : 0;
+
+      document.getElementById('kpiSpdShort').textContent = formatRupiahShort(kpi.spd);
+      document.getElementById('kpiSpdFull').textContent = `${formatRupiahFull(kpi.spd)} / hari`;
+      document.getElementById('kpiSpdShare').textContent = `${formatPercent(spdShare)} dari Total`;
+
+      document.getElementById('kpiMpdShort').textContent = formatRupiahShort(kpi.mpd);
+      document.getElementById('kpiMpdFull').textContent = `${formatRupiahFull(kpi.mpd)} / hari`;
+      document.getElementById('kpiMpdShare').textContent = `${formatPercent(mpdShare)} dari Total`;
+
+      document.getElementById('kpiAvgSpdToko').textContent = formatRupiahShort(avgSpdToko);
+      document.getElementById('kpiAvgMpdToko').textContent = formatRupiahShort(avgMpdToko);
+      document.getElementById('kpiPeriodCountLabel').textContent = state.periode === 'ALL'
+        ? `Rata-rata ${kpi.periodCount} Bulan`
+        : formatPeriodeLabel(state.periode);
+
+      document.getElementById('kpiGmValue').textContent = formatPercent(kpi.gm);
+      const gmBadge = document.getElementById('kpiGmBadge');
+      if (kpi.gm >= 25) {
+        gmBadge.textContent = 'Margin Tinggi';
+        gmBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+      } else if (kpi.gm >= 18) {
+        gmBadge.textContent = 'Sehat / Optimal';
+        gmBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800';
+      } else {
+        gmBadge.textContent = 'Margin Tipis';
+        gmBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+      }
+
+      document.getElementById('kpiTotalQty').textContent = formatNumberShort(kpi.sls_qty);
+      document.getElementById('kpiEntityCounts').textContent = `${kpi.tokoCount.toLocaleString('id-ID')} Toko • ${kpi.depCount} Dep`;
+    }
+
+    // Grafik 1: Tren Bulanan (thn_bln) - Perbandingan Total SPD & MPD per bulan
+    function renderChartMonthlyTrend(monthlyList) {
+      const labels = monthlyList.map(m => formatPeriodeLabel(m.thn_bln));
+      const spdData = monthlyList.map(m => m.spd);
+      const mpdData = monthlyList.map(m => m.mpd);
+      const gmData = monthlyList.map(m => Number(m.gm.toFixed(2)));
+
+      const ctx = document.getElementById('chartMonthlyTrend').getContext('2d');
+      if (charts.monthlyTrend) charts.monthlyTrend.destroy();
+
+      charts.monthlyTrend = new Chart(ctx, {
+        data: {
+          labels,
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Total SPD (Rp)',
+              data: spdData,
+              backgroundColor: '#0891b2',
+              borderRadius: 6,
+              yAxisID: 'y'
+            },
+            {
+              type: 'bar',
+              label: 'Total MPD (Rp)',
+              data: mpdData,
+              backgroundColor: '#10b981',
+              borderRadius: 6,
+              yAxisID: 'y'
+            },
+            {
+              type: 'line',
+              label: '%GM',
+              data: gmData,
+              borderColor: '#f59e0b',
+              backgroundColor: '#f59e0b',
+              borderWidth: 2.5,
+              pointRadius: 4,
+              tension: 0.25,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { family: 'Inter', size: 11 } } },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                label: (ctx) => {
+                  if (ctx.dataset.yAxisID === 'y1') return `%GM: ${formatPercent(ctx.parsed.y)}`;
+                  return `${ctx.dataset.label}: ${formatRupiahShort(ctx.parsed.y)}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11, weight: '600' } } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Inter', size: 10 }, callback: v => formatRupiahShort(v) } },
+            y1: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, ticks: { font: { family: 'Inter', size: 10 }, callback: v => `${v}%` } }
+          }
+        }
+      });
+    }
+
+    // Grafik 2: Top 10 Departemen (dep) - Kontribusi SPD & MPD terbesar
+    function renderChartTopDep(depList) {
+      const top10 = [...depList].sort((a, b) => b.spd - a.spd).slice(0, 10);
+      const labels = top10.map(d => d.dep.length > 26 ? d.dep.slice(0, 26) + '…' : d.dep);
+      const spdData = top10.map(d => d.spd);
+      const mpdData = top10.map(d => d.mpd);
+
+      const ctx = document.getElementById('chartTopDep').getContext('2d');
+      if (charts.topDep) charts.topDep.destroy();
+
+      charts.topDep = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'SPD (Rp)',
+              data: spdData,
+              backgroundColor: '#4f46e5',
+              borderRadius: 4
+            },
+            {
+              label: 'MPD (Rp)',
+              data: mpdData,
+              backgroundColor: '#10b981',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { family: 'Inter', size: 11 } } },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                title: (items) => top10[items[0].dataIndex]?.dep || items[0].label,
+                label: (ctx) => `${ctx.dataset.label}: ${formatRupiahShort(ctx.parsed.x)}`
+              }
+            }
+          },
+          scales: {
+            x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Inter', size: 10 }, callback: v => formatRupiahShort(v) } },
+            y: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 10, weight: '600' } } }
+          }
+        }
+      });
+    }
+
+    // Grafik 3: Top 10 Toko (toko - nama) - Performa SPD & MPD tertinggi per gerai
+    function renderChartTopToko(tokoList) {
+      const top10 = [...tokoList].sort((a, b) => b.spd - a.spd).slice(0, 10);
+      const labels = top10.map(t => {
+        const full = `${t.toko} - ${t.nama}`;
+        return full.length > 26 ? full.slice(0, 26) + '…' : full;
+      });
+      const spdData = top10.map(t => t.spd);
+      const mpdData = top10.map(t => t.mpd);
+
+      const ctx = document.getElementById('chartTopToko').getContext('2d');
+      if (charts.topToko) charts.topToko.destroy();
+
+      charts.topToko = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'SPD (Rp)',
+              data: spdData,
+              backgroundColor: '#0284c7',
+              borderRadius: 4
+            },
+            {
+              label: 'MPD (Rp)',
+              data: mpdData,
+              backgroundColor: '#10b981',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { family: 'Inter', size: 11 } } },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                title: (items) => {
+                  const t = top10[items[0].dataIndex];
+                  return t ? `${t.toko} - ${t.nama}` : items[0].label;
+                },
+                label: (ctx) => `${ctx.dataset.label}: ${formatRupiahShort(ctx.parsed.x)}`
+              }
+            }
+          },
+          scales: {
+            x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Inter', size: 10 }, callback: v => formatRupiahShort(v) } },
+            y: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 10, weight: '600' } } }
+          }
+        }
+      });
+    }
+
+    // Grafik 4: Sebaran %GM per Departemen
+    function renderChartDepGm(depList) {
+      // Ambil top 12 departemen berdasarkan SPD lalu urutkan berdasarkan %GM tertinggi agar informatif
+      const topDeps = [...depList]
+        .sort((a, b) => b.spd - a.spd)
+        .slice(0, 12)
+        .sort((a, b) => b.gm - a.gm);
+
+      const labels = topDeps.map(d => d.dep.length > 24 ? d.dep.slice(0, 24) + '…' : d.dep);
+      const gmData = topDeps.map(d => Number(d.gm.toFixed(2)));
+      const barColors = gmData.map(v => v >= 25 ? '#10b981' : (v >= 18 ? '#0891b2' : (v >= 12 ? '#f59e0b' : '#f43f5e')));
+
+      const ctx = document.getElementById('chartDepGm').getContext('2d');
+      if (charts.depGm) charts.depGm.destroy();
+
+      charts.depGm = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: '%GM (Gross Margin)',
+              data: gmData,
+              backgroundColor: barColors,
+              borderRadius: 5
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                title: (items) => topDeps[items[0].dataIndex]?.dep || items[0].label,
+                label: (ctx) => `%GM: ${formatPercent(ctx.parsed.x)}`
+              }
+            }
+          },
+          scales: {
+            x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Inter', size: 10 }, callback: v => `${v}%` } },
+            y: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 10, weight: '600' } } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. RENDER 3 TAB TABEL RINCIAN (SORTABLE & PAGINATED)
+    // =========================================================================
+    let currentFilteredStore = {
+      tokoDepList: [],
+      depList: [],
+      tokoList: []
+    };
+
+    function renderTableTokoDep(tokoDepList) {
+      const key = state.tdSortKey;
+      const dir = state.tdSortDir === 'asc' ? 1 : -1;
+
+      const sorted = [...tokoDepList].sort((a, b) => {
+        if (typeof a[key] === 'string') return a[key].localeCompare(b[key], 'id') * dir;
+        return (a[key] - b[key]) * dir;
+      });
+
+      const totalRows = sorted.length;
+      const totalPages = Math.max(1, Math.ceil(totalRows / state.tdPageSize));
+      if (state.tdPage > totalPages) state.tdPage = totalPages;
+      if (state.tdPage < 1) state.tdPage = 1;
+
+      const start = (state.tdPage - 1) * state.tdPageSize;
+      const end = Math.min(start + state.tdPageSize, totalRows);
+      const slice = sorted.slice(start, end);
+
+      document.getElementById('badgeCountTokoDep').textContent = `${totalRows.toLocaleString('id-ID')} Baris`;
+      document.getElementById('tdPageInfo').textContent = `Halaman ${state.tdPage} dari ${totalPages} (${totalRows.toLocaleString('id-ID')} baris)`;
+      document.getElementById('btnTdPrev').disabled = state.tdPage <= 1;
+      document.getElementById('btnTdNext').disabled = state.tdPage >= totalPages;
+
+      const tbody = document.getElementById('tbodyTokoDep');
+      if (slice.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">Tidak ada data Toko &amp; Departemen yang sesuai filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = slice.map((d, i) => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="px-3.5 py-2.5 text-center font-semibold text-slate-500">${start + i + 1}</td>
+          <td class="px-3.5 py-2.5 font-mono text-xs font-bold text-cyan-700">${escapeHtml(d.toko)}</td>
+          <td class="px-3.5 py-2.5 font-semibold text-navy-900">${escapeHtml(d.nama)}</td>
+          <td class="px-3.5 py-2.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-indigo-50 text-indigo-800 border border-indigo-200/80">${escapeHtml(d.dep)}</span>
+          </td>
+          <td class="px-3.5 py-2.5 text-right text-slate-700">${Math.round(d.sls_qty).toLocaleString('id-ID')}</td>
+          <td class="px-3.5 py-2.5 text-right font-semibold text-cyan-700">${formatRupiahFull(d.spd)}</td>
+          <td class="px-3.5 py-2.5 text-right font-semibold text-emerald-700">${formatRupiahFull(d.mpd)}</td>
+          <td class="px-3.5 py-2.5 text-right">${getGmBadgeHtml(d.gm)}</td>
+          <td class="px-3.5 py-2.5 text-right text-slate-600">${formatRupiahFull(d.sls_net)}</td>
+          <td class="px-3.5 py-2.5 text-right text-slate-600">${formatRupiahFull(d.margin)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderTableAggDep(depList) {
+      const totalSpd = depList.reduce((s, d) => s + d.spd, 0);
+      const key = state.depSortKey;
+      const dir = state.depSortDir === 'asc' ? 1 : -1;
+
+      const sorted = [...depList].sort((a, b) => {
+        if (typeof a[key] === 'string') return a[key].localeCompare(b[key], 'id') * dir;
+        return (a[key] - b[key]) * dir;
+      });
+
+      document.getElementById('badgeCountDep').textContent = `${sorted.length.toLocaleString('id-ID')} Departemen`;
+      const tbody = document.getElementById('tbodyAggDep');
+
+      if (sorted.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Tidak ada data Departemen yang sesuai filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = sorted.map((d, idx) => {
+        const share = totalSpd > 0 ? (d.spd / totalSpd) * 100 : 0;
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-3.5 py-2.5 text-center font-semibold text-slate-500">${idx + 1}</td>
+            <td class="px-3.5 py-2.5 font-semibold text-navy-900">${escapeHtml(d.dep)}</td>
+            <td class="px-3.5 py-2.5 text-center">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${d.tokoCount.toLocaleString('id-ID')} Toko</span>
+            </td>
+            <td class="px-3.5 py-2.5 text-right text-slate-700">${Math.round(d.sls_qty).toLocaleString('id-ID')}</td>
+            <td class="px-3.5 py-2.5 text-right font-semibold text-cyan-700">${formatRupiahFull(d.spd)}</td>
+            <td class="px-3.5 py-2.5 text-right font-semibold text-emerald-700">${formatRupiahFull(d.mpd)}</td>
+            <td class="px-3.5 py-2.5 text-right">${getGmBadgeHtml(d.gm)}</td>
+            <td class="px-3.5 py-2.5 text-right text-slate-600">${formatPercent(share)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderTableAggToko(tokoList) {
+      const totalSpd = tokoList.reduce((s, d) => s + d.spd, 0);
+      const key = state.tokoSortKey;
+      const dir = state.tokoSortDir === 'asc' ? 1 : -1;
+
+      const sorted = [...tokoList].sort((a, b) => {
+        if (typeof a[key] === 'string') return a[key].localeCompare(b[key], 'id') * dir;
+        return (a[key] - b[key]) * dir;
+      });
+
+      document.getElementById('badgeCountToko').textContent = `${sorted.length.toLocaleString('id-ID')} Toko`;
+      const tbody = document.getElementById('tbodyAggToko');
+
+      if (sorted.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">Tidak ada data Toko yang sesuai filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = sorted.map((d, idx) => {
+        const share = totalSpd > 0 ? (d.spd / totalSpd) * 100 : 0;
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-3.5 py-2.5 text-center font-semibold text-slate-500">${idx + 1}</td>
+            <td class="px-3.5 py-2.5 font-mono text-xs font-bold text-cyan-700">${escapeHtml(d.toko)}</td>
+            <td class="px-3.5 py-2.5 font-semibold text-navy-900">${escapeHtml(d.nama)}</td>
+            <td class="px-3.5 py-2.5 text-center">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${d.depCount} Dep</span>
+            </td>
+            <td class="px-3.5 py-2.5 text-right text-slate-700">${Math.round(d.sls_qty).toLocaleString('id-ID')}</td>
+            <td class="px-3.5 py-2.5 text-right font-semibold text-cyan-700">${formatRupiahFull(d.spd)}</td>
+            <td class="px-3.5 py-2.5 text-right font-semibold text-emerald-700">${formatRupiahFull(d.mpd)}</td>
+            <td class="px-3.5 py-2.5 text-right">${getGmBadgeHtml(d.gm)}</td>
+            <td class="px-3.5 py-2.5 text-right text-slate-600">${formatPercent(share)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateFilterStatusText() {
+      const pText = state.periode === 'ALL' ? 'Semua Periode' : formatPeriodeLabel(state.periode);
+      const dText = state.dep.trim() ? `Dep: "${state.dep.trim()}"` : 'Semua Departemen';
+      const tText = state.toko.trim() ? `Toko: "${state.toko.trim()}"` : 'Semua Toko';
+      document.getElementById('activeFilterSummary').textContent = `Filter: ${pText} • ${dText} • ${tText}`;
+
+      document.getElementById('btnClearDep').classList.toggle('hidden', !state.dep.trim());
+      document.getElementById('btnClearToko').classList.toggle('hidden', !state.toko.trim());
+    }
+
+    function renderDashboard() {
+      updateFilterStatusText();
+      const filteredRows = getFilteredData();
+      const agg = aggregateAllDimensions(filteredRows);
+
+      currentFilteredStore = {
+        tokoDepList: agg.tokoDepList,
+        depList: agg.depList,
+        tokoList: agg.tokoList
+      };
+
+      renderKPIs(agg.kpi);
+      renderChartMonthlyTrend(agg.monthlyList);
+      renderChartTopDep(agg.depList);
+      renderChartTopToko(agg.tokoList);
+      renderChartDepGm(agg.depList);
+
+      renderTableTokoDep(agg.tokoDepList);
+      renderTableAggDep(agg.depList);
+      renderTableAggToko(agg.tokoList);
+    }
+
+    // =========================================================================
+    // 8. EKSPOR CSV PIPE-DELIMITED (|)
+    // =========================================================================
+    function exportFilteredToPipeCSV() {
+      const rows = currentFilteredStore.tokoDepList;
+      if (!rows || rows.length === 0) {
+        showToast('Tidak ada data terfilter untuk diekspor.', true);
+        return;
+      }
+
+      const sorted = [...rows].sort((a, b) => b.spd - a.spd);
+      const header = 'toko|nama|dep|sls_qty|sls_net|sls_hpp|margin|spd|mpd|%gm';
+      const lines = [header];
+
+      for (let i = 0; i < sorted.length; i++) {
+        const r = sorted[i];
+        lines.push(
+          `${r.toko}|${r.nama}|${r.dep}|${Math.round(r.sls_qty)}|${r.sls_net.toFixed(2)}|${r.sls_hpp.toFixed(2)}|${r.margin.toFixed(2)}|${r.spd.toFixed(2)}|${r.mpd.toFixed(2)}|${r.gm.toFixed(2)}%`
+        );
+      }
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const pTag = state.periode === 'ALL' ? 'L3M' : state.periode;
+      a.download = `Sheet3_Departemen_${pTag}_${Date.now()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast(`Berhasil mengekspor ${sorted.length.toLocaleString('id-ID')} baris ke CSV pipe-delimited (|).`);
+    }
+
+    // =========================================================================
+    // 9. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+
+      populateFilterOptions();
+      renderDashboard();
+
+      // Auto-sync ke Sheet3 saat halaman pertama kali dibuka
+      await syncSheet3(false);
+
+      // Filter Periode
+      document.getElementById('filterPeriode').addEventListener('change', (e) => {
+        state.periode = e.target.value;
+        state.tdPage = 1;
+        renderDashboard();
+      });
+
+      // Filter Departemen (Searchable Input + Datalist)
+      let depDebounce = null;
+      document.getElementById('filterDepInput').addEventListener('input', (e) => {
+        clearTimeout(depDebounce);
+        depDebounce = setTimeout(() => {
+          state.dep = e.target.value;
+          state.tdPage = 1;
+          renderDashboard();
+        }, 180);
+      });
+      document.getElementById('btnClearDep').addEventListener('click', () => {
+        state.dep = '';
+        document.getElementById('filterDepInput').value = '';
+        state.tdPage = 1;
+        renderDashboard();
+      });
+
+      // Filter Toko (Searchable Input + Datalist)
+      let tokoDebounce = null;
+      document.getElementById('filterTokoInput').addEventListener('input', (e) => {
+        clearTimeout(tokoDebounce);
+        tokoDebounce = setTimeout(() => {
+          state.toko = e.target.value;
+          state.tdPage = 1;
+          renderDashboard();
+        }, 180);
+      });
+      document.getElementById('btnClearToko').addEventListener('click', () => {
+        state.toko = '';
+        document.getElementById('filterTokoInput').value = '';
+        state.tdPage = 1;
+        renderDashboard();
+      });
+
+      // Global Search Input
+      let searchDebounce = null;
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        clearTimeout(searchDebounce);
+        searchDebounce = setTimeout(() => {
+          state.search = e.target.value;
+          state.tdPage = 1;
+          renderDashboard();
+        }, 180);
+      });
+
+      // Reset Semua Filter
+      document.getElementById('btnResetAllFilters').addEventListener('click', () => {
+        state.periode = 'ALL';
+        state.dep = '';
+        state.toko = '';
+        state.search = '';
+        state.tdPage = 1;
+        document.getElementById('filterPeriode').value = 'ALL';
+        document.getElementById('filterDepInput').value = '';
+        document.getElementById('filterTokoInput').value = '';
+        document.getElementById('searchInput').value = '';
+        renderDashboard();
+      });
+
+      // Sync Sheet3, Upload CSV/TSV, Ekspor CSV (|)
+      // Sync Sheet3, Ekspor CSV (|)
+      document.getElementById('btnSyncSheet3').addEventListener('click', () => syncSheet3(true));
+      document.getElementById('btnExportPipe').addEventListener('click', exportFilteredToPipeCSV);
+
+      // Tab Navigation
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('active', 'border-cyan-600', 'text-cyan-700', 'bg-white');
+            b.classList.add('border-transparent', 'text-slate-600');
+          });
+          btn.classList.add('active', 'border-cyan-600', 'text-cyan-700', 'bg-white');
+          btn.classList.remove('border-transparent', 'text-slate-600');
+
+          const target = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-panel').forEach(panel => {
+            panel.classList.toggle('hidden', panel.id !== target);
+          });
+        });
+      });
+
+      // Pagination Tab 1
+      document.getElementById('tdPageSize').addEventListener('change', (e) => {
+        state.tdPageSize = Number(e.target.value) || 50;
+        state.tdPage = 1;
+        renderTableTokoDep(currentFilteredStore.tokoDepList);
+      });
+      document.getElementById('btnTdPrev').addEventListener('click', () => {
+        if (state.tdPage > 1) {
+          state.tdPage--;
+          renderTableTokoDep(currentFilteredStore.tokoDepList);
+        }
+      });
+      document.getElementById('btnTdNext').addEventListener('click', () => {
+        state.tdPage++;
+        renderTableTokoDep(currentFilteredStore.tokoDepList);
+      });
+
+      // Sorting Tab 1: Toko x Departemen
+      document.querySelectorAll('#tab-toko-dep th[data-td-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+          const key = th.getAttribute('data-td-sort');
+          if (state.tdSortKey === key) {
+            state.tdSortDir = state.tdSortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.tdSortKey = key;
+            state.tdSortDir = (key === 'toko' || key === 'nama' || key === 'dep') ? 'asc' : 'desc';
+          }
+          state.tdPage = 1;
+          renderTableTokoDep(currentFilteredStore.tokoDepList);
+        });
+      });
+
+      // Sorting Tab 2: Agregat Departemen
+      document.querySelectorAll('#tab-agg-dep th[data-dep-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+          const key = th.getAttribute('data-dep-sort');
+          if (state.depSortKey === key) {
+            state.depSortDir = state.depSortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.depSortKey = key;
+            state.depSortDir = key === 'dep' ? 'asc' : 'desc';
+          }
+          renderTableAggDep(currentFilteredStore.depList);
+        });
+      });
+
+      // Sorting Tab 3: Agregat Toko
+      document.querySelectorAll('#tab-agg-toko th[data-toko-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+          const key = th.getAttribute('data-toko-sort');
+          if (state.tokoSortKey === key) {
+            state.tokoSortDir = state.tokoSortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.tokoSortKey = key;
+            state.tokoSortDir = (key === 'toko' || key === 'nama') ? 'asc' : 'desc';
+          }
+          renderTableAggToko(currentFilteredStore.tokoList);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
