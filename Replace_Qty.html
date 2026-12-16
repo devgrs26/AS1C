@@ -61,7 +61,7 @@
                         </span>
                     </div>
                     <p class="text-xs text-slate-300 mt-0.5">
-                        Replace Langsung Kolom <span class="font-semibold text-white">Qty (Kolom J)</span> Berdasarkan <span class="font-semibold text-white">KODE TOKO (Kolom B)</span>
+                        Replace Langsung Kolom <span class="font-semibold text-white">Qty (Kolom J)</span> &amp; <span class="font-semibold text-white">Keterangan AS (Kolom K)</span> Berdasarkan <span class="font-semibold text-white">KODE TOKO (Kolom B)</span>
                     </p>
                 </div>
             </div>
@@ -181,7 +181,7 @@
                 <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="flex items-center gap-2 text-xs text-slate-500 flex-wrap">
                         <span class="inline-flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg font-medium text-slate-700">
-                            Range: <b>Sheet1!A2:J39</b>
+                            Range: <b>Sheet1!A2:K39</b>
                         </span>
                         <span>Cadangan Lokal Browser Aktif (Auto-Save)</span>
                     </div>
@@ -212,7 +212,7 @@
                 <div>
                     <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Toko</span>
                     <p id="statTotalToko" class="text-2xl font-bold text-slate-800 mt-1">38</p>
-                    <p class="text-[11px] text-slate-400 mt-0.5">Sheet1!A2:J39</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Sheet1!A2:K39</p>
                 </div>
                 <div class="p-2.5 rounded-xl bg-blue-50 text-blue-600 border border-blue-100">
                     <i data-lucide="store" class="w-5 h-5"></i>
@@ -264,8 +264,8 @@
                     <div class="flex items-center gap-2.5">
                         <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">2</span>
                         <div>
-                            <h2 class="font-bold text-slate-800 text-sm sm:text-base">Editor Kolom Qty &amp; Sinkronisasi Langsung</h2>
-                            <p class="text-xs text-slate-500">Tekan <kbd class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 border border-slate-300 rounded">Enter</kbd> atau <kbd class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 border border-slate-300 rounded">&uarr;</kbd> <kbd class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 border border-slate-300 rounded">&darr;</kbd> untuk berpindah baris otomatis.</p>
+                            <h2 class="font-bold text-slate-800 text-sm sm:text-base">Editor Kolom Qty (J) &amp; Keterangan AS (K)</h2>
+                            <p class="text-xs text-slate-500">Tekan <kbd class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 border border-slate-300 rounded">Enter</kbd> atau <kbd class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 border border-slate-300 rounded">&uarr;</kbd> <kbd class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 border border-slate-300 rounded">&darr;</kbd> untuk berpindah baris otomatis pada masing-masing kolom.</p>
                         </div>
                     </div>
 
@@ -283,7 +283,7 @@
 
                         <button type="button" id="replaceToSheetsBtn" onclick="replaceQtyToGoogleSheets()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-700 hover:to-emerald-700 text-white shadow-md shadow-emerald-600/20 transition cursor-pointer">
                             <i data-lucide="upload-cloud" class="w-4 h-4"></i>
-                            <span>Simpan / Replace Qty ke Google Sheets</span>
+                            <span>Simpan / Replace ke Google Sheets</span>
                         </button>
                     </div>
                 </div>
@@ -358,8 +358,11 @@
                             <th class="py-3 px-3 text-center">KETERANGAN</th>
                             <th class="py-3 px-3">KOTA/KABUPATEN</th>
                             <th class="py-3 px-3">DC</th>
-                            <th class="py-3 px-4 text-right bg-emerald-50 text-emerald-900 border-l border-emerald-200 sticky right-0 z-20">
+                            <th class="py-3 px-3 text-right bg-emerald-50 text-emerald-900 border-l border-emerald-200 sticky right-44 z-20">
                                 Qty (Kolom J)
+                            </th>
+                            <th class="py-3 px-3.5 text-left bg-blue-50 text-blue-900 border-l border-blue-200 sticky right-0 z-20 min-w-[176px]">
+                                Keterangan AS (Kolom K)
                             </th>
                         </tr>
                     </thead>
@@ -448,17 +451,24 @@
 
                 <div>
                     <label for="bulkQtyInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                        Nilai Qty Seragam (Angka):
+                        Nilai Qty Seragam - Kolom J (Opsional):
                     </label>
-                    <input type="number" id="bulkQtyInput" placeholder="Misal: 100" class="w-full px-3.5 py-2.5 text-sm font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none">
+                    <input type="number" id="bulkQtyInput" placeholder="Kosongkan jika tidak mengubah Qty" class="w-full px-3.5 py-2.5 text-sm font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none">
+                </div>
+
+                <div>
+                    <label for="bulkKetAsInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                        Keterangan AS Seragam - Kolom K (Opsional):
+                    </label>
+                    <input type="text" id="bulkKetAsInput" placeholder="Misal: OK / SIAP TERIMA / PENDING" class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none">
                 </div>
 
                 <div class="pt-2 border-t border-slate-100 flex flex-col gap-2">
                     <button type="button" onclick="applyBulkQtyToFiltered()" class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
-                        Terapkan Nilai Qty ke Baris Terfilter
+                        Terapkan ke Baris Terfilter
                     </button>
                     <button type="button" onclick="clearBulkQtyFiltered()" class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer">
-                        Reset / Kosongkan Qty pada Baris Terfilter
+                        Reset / Kosongkan Qty &amp; Keterangan AS pada Baris Terfilter
                     </button>
                 </div>
             </div>
@@ -513,7 +523,7 @@
                     <pre id="appsScriptCodeBlock" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed select-all">const DEFAULT_SPREADSHEET_ID = "1fbwIrh4cp6tu36Lvyla3qq1YtWX5N13qfvEWScBqZx4";
 const DEFAULT_SHEET_NAME = "Sheet1";
 
-// GET: Membaca data terbaru dari Sheet1 (Kolom A sampai J mulai baris 2)
+// GET: Membaca data terbaru dari Sheet1 (Kolom A sampai K mulai baris 2)
 function doGet(e) {
   try {
     var spreadsheetId = (e && e.parameter && e.parameter.spreadsheetId) ? e.parameter.spreadsheetId : DEFAULT_SPREADSHEET_ID;
@@ -530,7 +540,7 @@ function doGet(e) {
       return createJsonResponse({ status: "success", data: [], rows: [] });
     }
 
-    var values = sheet.getRange(2, 1, lastRow - 1, 10).getValues();
+    var values = sheet.getRange(2, 1, lastRow - 1, 11).getValues();
     var rows = [];
     for (var i = 0; i < values.length; i++) {
       var kodeToko = String(values[i][1]).trim();
@@ -546,7 +556,8 @@ function doGet(e) {
           keterangan: values[i][6],
           kota: values[i][7],
           dc: values[i][8],
-          qty: values[i][9]
+          qty: values[i][9],
+          keteranganAs: values[i][10]
         });
       }
     }
@@ -562,7 +573,7 @@ function doGet(e) {
   }
 }
 
-// POST: Menimpa Kolom J (Qty) berdasarkan pencocokan Kolom B (KODE TOKO)
+// POST: Menimpa Kolom J (Qty) dan Kolom K (Keterangan AS) berdasarkan pencocokan Kolom B (KODE TOKO)
 // Menerima payload text/plain;charset=utf-8 agar bebas CORS preflight dari GitHub Pages
 function doPost(e) {
   try {
@@ -578,10 +589,13 @@ function doPost(e) {
       return createJsonResponse({ status: "error", message: "Sheet '" + sheetName + "' tidak ditemukan." });
     }
 
-    var qtyMap = {};
+    var updateMap = {};
     for (var i = 0; i < updates.length; i++) {
       var code = String(updates[i].kodeToko).trim().toUpperCase();
-      qtyMap[code] = updates[i].qty;
+      updateMap[code] = {
+        qty: updates[i].qty,
+        keteranganAs: updates[i].keteranganAs !== undefined ? updates[i].keteranganAs : ""
+      };
     }
 
     var lastRow = sheet.getLastRow();
@@ -589,25 +603,31 @@ function doPost(e) {
       return createJsonResponse({ status: "error", message: "Data sheet kosong." });
     }
 
+    // Pastikan header kolom K terisi jika belum ada
+    if (String(sheet.getRange(1, 11).getValue()).trim() === "") {
+      sheet.getRange(1, 11).setValue("KETERANGAN AS");
+    }
+
     var kodeRange = sheet.getRange(2, 2, lastRow - 1, 1).getValues();
-    var qtyRange = sheet.getRange(2, 10, lastRow - 1, 1).getValues();
+    var jkRange = sheet.getRange(2, 10, lastRow - 1, 2).getValues();
 
     var updatedCount = 0;
     for (var r = 0; r < kodeRange.length; r++) {
       var currentKode = String(kodeRange[r][0]).trim().toUpperCase();
-      if (qtyMap.hasOwnProperty(currentKode)) {
-        qtyRange[r][0] = qtyMap[currentKode];
+      if (updateMap.hasOwnProperty(currentKode)) {
+        jkRange[r][0] = updateMap[currentKode].qty;
+        jkRange[r][1] = updateMap[currentKode].keteranganAs;
         updatedCount++;
       }
     }
 
-    // Tulis ulang seluruh kolom J (Qty) secara batch
-    sheet.getRange(2, 10, lastRow - 1, 1).setValues(qtyRange);
+    // Tulis ulang kolom J (Qty) dan kolom K (Keterangan AS) secara batch
+    sheet.getRange(2, 10, lastRow - 1, 2).setValues(jkRange);
 
     return createJsonResponse({
       status: "success",
       updatedCount: updatedCount,
-      message: "Berhasil replace kolom Qty untuk " + updatedCount + " toko di " + sheetName + "."
+      message: "Berhasil replace kolom Qty (J) & Keterangan AS (K) untuk " + updatedCount + " toko di " + sheetName + "."
     });
   } catch (err) {
     return createJsonResponse({ status: "error", message: err.toString() });
@@ -643,44 +663,44 @@ function createJsonResponse(obj) {
         const STORAGE_KEY_MODIFIED_CACHE = "gh_lemin_sby_modified_v3";
 
         const INITIAL_38_STORES = [
-            { row: 2,  no: 138, kodeToko: "T67H", namaToko: "IDM KRANGGAN", as: "APN", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (BARSEL)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 3,  no: 131, kodeToko: "TOQ9", namaToko: "IDM SEMARANG", as: "APN", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 4,  no: 113, kodeToko: "TGMA", namaToko: "IDM RAYA DARMO 83", as: "RGS", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 5,  no: 122, kodeToko: "T4BC", namaToko: "IDM EMBONG MALANG 83", as: "RGS", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 6,  no: 166, kodeToko: "TW9C", namaToko: "IDM MAJAPAHIT", as: "RGS", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 7,  no: 167, kodeToko: "TG7Q", namaToko: "IDM DINOYO", as: "RGS", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 8,  no: 125, kodeToko: "TT01", namaToko: "IDM EMBONG MALANG", as: "RGS", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 9,  no: 133, kodeToko: "TXLG", namaToko: "IDM WIJAYA KUSUMA", as: "RGS", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 10, no: 137, kodeToko: "T2QH", namaToko: "IDM RAYA GUBENG 64", as: "YOA", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 11, no: 155, kodeToko: "TY4R", namaToko: "IDM DHARMAWANGSA 41", as: "YOA", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 12, no: 143, kodeToko: "TNHZ", namaToko: "IDM KEDUNGSARI 2", as: "YOA", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 13, no: 119, kodeToko: "T1PA", namaToko: "IDM BASUKI RAHMAT 88", as: "YOA", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 14, no: 130, kodeToko: "T2DS", namaToko: "IDM VETERAN 17", as: "DSB", am: "FIK", areaCns: "CIPTA NIAGA SEMESTA PT. (BARSEL)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 15, no: 159, kodeToko: "T7T5", namaToko: "IDM NGAGEL JAYA 150", as: "DSB", am: "FIK", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 16, no: 164, kodeToko: "TNUA", namaToko: "IDM NGAGEL JAYA SELATAN 21", as: "DSB", am: "FIK", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 17, no: 126, kodeToko: "T32H", namaToko: "IDM PAHLAWAN", as: "MNY", am: "FIK", areaCns: "CIPTA NIAGA SEMESTA PT. (BARSEL)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 18, no: 128, kodeToko: "T7Y7", namaToko: "IDM BUBUTAN 121", as: "MNY", am: "FIK", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 19, no: 151, kodeToko: "TBHW", namaToko: "IDM WASPADA", as: "HRI", am: "PWO", areaCns: "CIPTA NIAGA SEMESTA PT. (BARSEL)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 20, no: 116, kodeToko: "TCSQ", namaToko: "IDM PANDEGILING", as: "AMN", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 21, no: 149, kodeToko: "TPJP", namaToko: "IDM UNDAAN WETAN", as: "AMN", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 22, no: 147, kodeToko: "T0KH", namaToko: "IDM UNDAAN KULON", as: "AMN", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 23, no: 176, kodeToko: "TKPM", namaToko: "IDM DHARMAHUSADA INDAH AA8", as: "KZR", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 24, no: 134, kodeToko: "TACK", namaToko: "IDM KUSUMA BANGSA", as: "KZR", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 25, no: 173, kodeToko: "T1MW", namaToko: "IDM SPBU IR SOEKARNO", as: "MSF", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 26, no: 177, kodeToko: "TJ4W", namaToko: "IDM IR SOEKARNO 2", as: "SPU", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 27, no: 152, kodeToko: "TWJT", namaToko: "IDM RAYA KERTAJAYA", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 28, no: 157, kodeToko: "T491", namaToko: "IDM GUBENG AIRLANGGA", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 29, no: 158, kodeToko: "TLJX", namaToko: "IDM KERTAJAYA 7H", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 30, no: 160, kodeToko: "T1XK", namaToko: "IDM RAYA PUCANG ANOM TIMUR", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 31, no: 175, kodeToko: "FDRA", namaToko: "IDM MANYAR KERTOARJO", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 32, no: 156, kodeToko: "T8P0", namaToko: "IDM KERTAJAYA 127", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 33, no: 132, kodeToko: "TVNY", namaToko: "IDM WALIKOTA MUSTAJAP", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 34, no: 140, kodeToko: "T39T", namaToko: "IDM ARJUNO", as: "EAS", am: "YHS", areaCns: "CIPTA NIAGA SEMESTA PT. (BARSEL)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 35, no: 141, kodeToko: "TWFP", namaToko: "IDM ARJUNA 138", as: "EAS", am: "YHS", areaCns: "CIPTA NIAGA SEMESTA PT. (BARSEL)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 36, no: 127, kodeToko: "TDTJ", namaToko: "IDM BUBUTAN 1", as: "EAS", am: "YHS", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 37, no: 145, kodeToko: "TU6Q", namaToko: "IDM KALIBUTUH 107", as: "ERH", am: "YHS", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 38, no: 161, kodeToko: "TIUB", namaToko: "IDM PUCANG ANOM 2", as: "SYM", am: "YHS", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
-            { row: 39, no: 142, kodeToko: "TYW5", namaToko: "IDM KEDUNGDORO", as: "SYM", am: "YHS", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" }
+            { row: 2,  no: 138, kodeToko: "T67H", namaToko: "IDM KRANGGAN", as: "APN", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (BARSEL)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 3,  no: 131, kodeToko: "TOQ9", namaToko: "IDM SEMARANG", as: "APN", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 4,  no: 113, kodeToko: "TGMA", namaToko: "IDM RAYA DARMO 83", as: "RGS", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 5,  no: 122, kodeToko: "T4BC", namaToko: "IDM EMBONG MALANG 83", as: "RGS", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 6,  no: 166, kodeToko: "TW9C", namaToko: "IDM MAJAPAHIT", as: "RGS", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 7,  no: 167, kodeToko: "TG7Q", namaToko: "IDM DINOYO", as: "RGS", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 8,  no: 125, kodeToko: "TT01", namaToko: "IDM EMBONG MALANG", as: "RGS", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 9,  no: 133, kodeToko: "TXLG", namaToko: "IDM WIJAYA KUSUMA", as: "RGS", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 10, no: 137, kodeToko: "T2QH", namaToko: "IDM RAYA GUBENG 64", as: "YOA", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 11, no: 155, kodeToko: "TY4R", namaToko: "IDM DHARMAWANGSA 41", as: "YOA", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 12, no: 143, kodeToko: "TNHZ", namaToko: "IDM KEDUNGSARI 2", as: "YOA", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 13, no: 119, kodeToko: "T1PA", namaToko: "IDM BASUKI RAHMAT 88", as: "YOA", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 14, no: 130, kodeToko: "T2DS", namaToko: "IDM VETERAN 17", as: "DSB", am: "FIK", areaCns: "CIPTA NIAGA SEMESTA PT. (BARSEL)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 15, no: 159, kodeToko: "T7T5", namaToko: "IDM NGAGEL JAYA 150", as: "DSB", am: "FIK", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 16, no: 164, kodeToko: "TNUA", namaToko: "IDM NGAGEL JAYA SELATAN 21", as: "DSB", am: "FIK", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 17, no: 126, kodeToko: "T32H", namaToko: "IDM PAHLAWAN", as: "MNY", am: "FIK", areaCns: "CIPTA NIAGA SEMESTA PT. (BARSEL)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 18, no: 128, kodeToko: "T7Y7", namaToko: "IDM BUBUTAN 121", as: "MNY", am: "FIK", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 19, no: 151, kodeToko: "TBHW", namaToko: "IDM WASPADA", as: "HRI", am: "PWO", areaCns: "CIPTA NIAGA SEMESTA PT. (BARSEL)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 20, no: 116, kodeToko: "TCSQ", namaToko: "IDM PANDEGILING", as: "AMN", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 21, no: 149, kodeToko: "TPJP", namaToko: "IDM UNDAAN WETAN", as: "AMN", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 22, no: 147, kodeToko: "T0KH", namaToko: "IDM UNDAAN KULON", as: "AMN", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 23, no: 176, kodeToko: "TKPM", namaToko: "IDM DHARMAHUSADA INDAH AA8", as: "KZR", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 24, no: 134, kodeToko: "TACK", namaToko: "IDM KUSUMA BANGSA", as: "KZR", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 25, no: 173, kodeToko: "T1MW", namaToko: "IDM SPBU IR SOEKARNO", as: "MSF", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 26, no: 177, kodeToko: "TJ4W", namaToko: "IDM IR SOEKARNO 2", as: "SPU", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 27, no: 152, kodeToko: "TWJT", namaToko: "IDM RAYA KERTAJAYA", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 28, no: 157, kodeToko: "T491", namaToko: "IDM GUBENG AIRLANGGA", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 29, no: 158, kodeToko: "TLJX", namaToko: "IDM KERTAJAYA 7H", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 30, no: 160, kodeToko: "T1XK", namaToko: "IDM RAYA PUCANG ANOM TIMUR", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 31, no: 175, kodeToko: "FDRA", namaToko: "IDM MANYAR KERTOARJO", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 32, no: 156, kodeToko: "T8P0", namaToko: "IDM KERTAJAYA 127", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 33, no: 132, kodeToko: "TVNY", namaToko: "IDM WALIKOTA MUSTAJAP", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 34, no: 140, kodeToko: "T39T", namaToko: "IDM ARJUNO", as: "EAS", am: "YHS", areaCns: "CIPTA NIAGA SEMESTA PT. (BARSEL)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 35, no: 141, kodeToko: "TWFP", namaToko: "IDM ARJUNA 138", as: "EAS", am: "YHS", areaCns: "CIPTA NIAGA SEMESTA PT. (BARSEL)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 36, no: 127, kodeToko: "TDTJ", namaToko: "IDM BUBUTAN 1", as: "EAS", am: "YHS", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 37, no: 145, kodeToko: "TU6Q", namaToko: "IDM KALIBUTUH 107", as: "ERH", am: "YHS", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 38, no: 161, kodeToko: "TIUB", namaToko: "IDM PUCANG ANOM 2", as: "SYM", am: "YHS", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" },
+            { row: 39, no: 142, kodeToko: "TYW5", namaToko: "IDM KEDUNGDORO", as: "SYM", am: "YHS", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "", keteranganAs: "" }
         ];
 
         let storesData = INITIAL_38_STORES.map(item => ({
@@ -728,17 +748,22 @@ function createJsonResponse(obj) {
 
         function saveQtyToLocalCache() {
             try {
-                const qtyMap = {};
+                const dataMap = {};
                 const modifiedCodes = [];
                 storesData.forEach(s => {
-                    if (s.qty !== "" && s.qty !== null && s.qty !== undefined) {
-                        qtyMap[s.kodeToko.toUpperCase()] = s.qty;
+                    const hasQty = s.qty !== "" && s.qty !== null && s.qty !== undefined;
+                    const hasKetAs = s.keteranganAs !== "" && s.keteranganAs !== null && s.keteranganAs !== undefined;
+                    if (hasQty || hasKetAs) {
+                        dataMap[s.kodeToko.toUpperCase()] = {
+                            qty: hasQty ? s.qty : "",
+                            keteranganAs: hasKetAs ? s.keteranganAs : ""
+                        };
                     }
                     if (s.isModified) {
                         modifiedCodes.push(s.kodeToko.toUpperCase());
                     }
                 });
-                localStorage.setItem(STORAGE_KEY_QTY_CACHE, JSON.stringify(qtyMap));
+                localStorage.setItem(STORAGE_KEY_QTY_CACHE, JSON.stringify(dataMap));
                 localStorage.setItem(STORAGE_KEY_MODIFIED_CACHE, JSON.stringify(modifiedCodes));
             } catch (e) {
                 console.warn("Gagal menyimpan cache lokal:", e);
@@ -749,15 +774,20 @@ function createJsonResponse(obj) {
             try {
                 const rawQty = localStorage.getItem(STORAGE_KEY_QTY_CACHE);
                 const rawMod = localStorage.getItem(STORAGE_KEY_MODIFIED_CACHE);
-                const qtyMap = rawQty ? JSON.parse(rawQty) : {};
+                const dataMap = rawQty ? JSON.parse(rawQty) : {};
                 const modifiedSet = new Set(rawMod ? JSON.parse(rawMod) : []);
 
                 storesData = storesData.map(store => {
                     const code = store.kodeToko.toUpperCase();
-                    const hasCachedVal = Object.prototype.hasOwnProperty.call(qtyMap, code);
+                    const hasCachedVal = Object.prototype.hasOwnProperty.call(dataMap, code);
+                    const cachedEntry = hasCachedVal ? dataMap[code] : null;
+                    // Mendukung format lama (angka/string langsung) maupun format objek { qty, keteranganAs }
+                    const cachedQty = cachedEntry && typeof cachedEntry === "object" ? (cachedEntry.qty ?? "") : (cachedEntry ?? "");
+                    const cachedKetAs = cachedEntry && typeof cachedEntry === "object" ? (cachedEntry.keteranganAs ?? "") : "";
                     return {
                         ...store,
-                        qty: hasCachedVal ? qtyMap[code] : "",
+                        qty: cachedQty,
+                        keteranganAs: cachedKetAs,
                         isModified: modifiedSet.has(code)
                     };
                 });
@@ -772,6 +802,7 @@ function createJsonResponse(obj) {
             storesData = INITIAL_38_STORES.map(item => ({
                 ...item,
                 qty: "",
+                keteranganAs: "",
                 isModified: false
             }));
             updateStats();
@@ -898,7 +929,7 @@ function createJsonResponse(obj) {
             if (filtered.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="11" class="py-12 text-center text-slate-500 text-sm">
+                        <td colspan="12" class="py-12 text-center text-slate-500 text-sm">
                             Tidak ada toko yang cocok dengan kriteria filter pencarian Anda.
                         </td>
                     </tr>
@@ -910,10 +941,11 @@ function createJsonResponse(obj) {
             filtered.forEach((store, visibleIdx) => {
                 const tr = document.createElement("tr");
                 const hasQty = store.qty !== "" && store.qty !== null && store.qty !== undefined;
+                const hasKetAs = store.keteranganAs !== "" && store.keteranganAs !== null && store.keteranganAs !== undefined;
 
                 if (store.isModified) {
                     tr.className = "bg-amber-50/60 hover:bg-amber-50 transition-colors";
-                } else if (hasQty) {
+                } else if (hasQty || hasKetAs) {
                     tr.className = "bg-emerald-50/35 hover:bg-emerald-50/70 transition-colors";
                 } else {
                     tr.className = "hover:bg-slate-50 transition-colors";
@@ -928,6 +960,12 @@ function createJsonResponse(obj) {
                 const inputBorderClass = store.isModified
                     ? "border-amber-500 ring-2 ring-amber-200"
                     : (hasQty ? "border-emerald-400" : "border-slate-300");
+
+                const ketInputBorderClass = store.isModified
+                    ? "border-amber-500 ring-2 ring-amber-200"
+                    : (hasKetAs ? "border-blue-400" : "border-slate-300");
+
+                const escapedKetAs = String(hasKetAs ? store.keteranganAs : "").replace(/"/g, "&quot;");
 
                 tr.innerHTML = `
                     <td class="py-2 px-3 text-center font-mono text-xs text-slate-400">${store.row}</td>
@@ -946,18 +984,32 @@ function createJsonResponse(obj) {
                     <td class="py-2 px-3 text-center text-xs text-slate-400">${store.keterangan}</td>
                     <td class="py-2 px-3 text-xs text-slate-600">${store.kota}</td>
                     <td class="py-2 px-3 text-xs text-slate-600">${store.dc}</td>
-                    <td class="py-1.5 px-4 text-right bg-emerald-50/40 border-l border-emerald-100 sticky right-0 z-10">
+                    <td class="py-1.5 px-3 text-right bg-emerald-50/60 border-l border-emerald-100 sticky right-44 z-10">
                         <input
                             type="number"
                             inputmode="numeric"
+                            data-col="qty"
                             data-visible-idx="${visibleIdx}"
                             data-kode="${store.kodeToko}"
                             value="${hasQty ? store.qty : ""}"
                             placeholder="0"
                             oninput="onQtyInputChange('${store.kodeToko}', this.value, this)"
-                            onkeydown="handleQtyKeyNavigation(event, ${visibleIdx})"
+                            onkeydown="handleCellKeyNavigation(event, ${visibleIdx}, 'qty')"
                             onfocus="this.select()"
                             class="qty-cell-input w-24 text-right font-mono font-bold text-sm text-slate-900 bg-white border ${inputBorderClass} focus:border-blue-600 focus:ring-2 focus:ring-blue-200 rounded-lg px-2.5 py-1.5 outline-none transition"
+                        />
+                    </td>
+                    <td class="py-1.5 px-3.5 text-left bg-blue-50/60 border-l border-blue-100 sticky right-0 z-10">
+                        <input
+                            type="text"
+                            data-col="ketAs"
+                            data-visible-idx="${visibleIdx}"
+                            data-kode="${store.kodeToko}"
+                            value="${escapedKetAs}"
+                            placeholder="Keterangan AS..."
+                            oninput="onKetAsInputChange('${store.kodeToko}', this.value, this)"
+                            onkeydown="handleCellKeyNavigation(event, ${visibleIdx}, 'ketAs')"
+                            class="ket-as-cell-input w-40 text-left text-xs sm:text-sm font-medium text-slate-900 bg-white border ${ketInputBorderClass} focus:border-blue-600 focus:ring-2 focus:ring-blue-200 rounded-lg px-2.5 py-1.5 outline-none transition"
                         />
                     </td>
                 `;
@@ -993,17 +1045,37 @@ function createJsonResponse(obj) {
             updateStats();
         }
 
-        function handleQtyKeyNavigation(event, currentVisibleIdx) {
+        function onKetAsInputChange(kodeToko, rawVal, inputEl) {
+            const store = storesData.find(s => s.kodeToko === kodeToko);
+            if (!store) return;
+
+            store.keteranganAs = rawVal;
+            store.isModified = true;
+            saveQtyToLocalCache();
+
+            inputEl.classList.remove("border-slate-300", "border-blue-400");
+            inputEl.classList.add("border-amber-500", "ring-2", "ring-amber-200");
+            const tr = inputEl.closest("tr");
+            if (tr) {
+                tr.classList.remove("bg-emerald-50/35");
+                tr.classList.add("bg-amber-50/60");
+            }
+
+            updateStats();
+        }
+
+        function handleCellKeyNavigation(event, currentVisibleIdx, colType) {
+            const selectorClass = colType === "ketAs" ? ".ket-as-cell-input" : ".qty-cell-input";
             if (event.key === "Enter" || event.key === "ArrowDown") {
                 event.preventDefault();
-                const nextInput = document.querySelector(`.qty-cell-input[data-visible-idx="${currentVisibleIdx + 1}"]`);
+                const nextInput = document.querySelector(`${selectorClass}[data-visible-idx="${currentVisibleIdx + 1}"]`);
                 if (nextInput) {
                     nextInput.focus();
                     nextInput.select();
                 }
             } else if (event.key === "ArrowUp") {
                 event.preventDefault();
-                const prevInput = document.querySelector(`.qty-cell-input[data-visible-idx="${currentVisibleIdx - 1}"]`);
+                const prevInput = document.querySelector(`${selectorClass}[data-visible-idx="${currentVisibleIdx - 1}"]`);
                 if (prevInput) {
                     prevInput.focus();
                     prevInput.select();
@@ -1117,8 +1189,57 @@ function createJsonResponse(obj) {
             const filtered = getFilteredStores();
             document.getElementById("bulkFilteredCountLabel").textContent = filtered.length;
             document.getElementById("bulkQtyInput").value = "";
+            document.getElementById("bulkKetAsInput").value = "";
             document.getElementById("bulkSetModal").classList.remove("hidden");
             setTimeout(() => document.getElementById("bulkQtyInput").focus(), 100);
+        }
+
+        function closeBulkSetModal() {
+            document.getElementById("bulkSetModal").classList.add("hidden");
+        }
+
+        function applyBulkQtyToFiltered() {
+            const rawQty = document.getElementById("bulkQtyInput").value.trim();
+            const rawKetAs = document.getElementById("bulkKetAsInput").value.trim();
+            if (rawQty === "" && rawKetAs === "") {
+                showToast("error", "Input Kosong", "Isi minimal salah satu: Nilai Qty atau Keterangan AS terlebih dahulu.");
+                return;
+            }
+
+            const parsed = Number(rawQty);
+            const finalQty = isNaN(parsed) ? rawQty : parsed;
+
+            const targets = getFilteredStores();
+            targets.forEach(store => {
+                if (rawQty !== "") {
+                    store.qty = finalQty;
+                }
+                if (rawKetAs !== "") {
+                    store.keteranganAs = rawKetAs;
+                }
+                store.isModified = true;
+            });
+
+            saveQtyToLocalCache();
+            closeBulkSetModal();
+            updateStats();
+            renderTable();
+            showToast("success", "Isi Cepat Diterapkan", `Perubahan diterapkan pada ${targets.length} baris toko terfilter.`);
+        }
+
+        function clearBulkQtyFiltered() {
+            const targets = getFilteredStores();
+            targets.forEach(store => {
+                store.qty = "";
+                store.keteranganAs = "";
+                store.isModified = true;
+            });
+
+            saveQtyToLocalCache();
+            closeBulkSetModal();
+            updateStats();
+            renderTable();
+            showToast("info", "Data Baris Dikosongkan", `Kolom Qty & Keterangan AS dikosongkan pada ${targets.length} baris terfilter.`);
         }
 
         function closeBulkSetModal() {
@@ -1220,6 +1341,7 @@ function createJsonResponse(obj) {
                             return {
                                 ...localStore,
                                 qty: (remote.qty === null || remote.qty === undefined) ? "" : remote.qty,
+                                keteranganAs: (remote.keteranganAs === null || remote.keteranganAs === undefined) ? "" : remote.keteranganAs,
                                 isModified: false
                             };
                         }
@@ -1279,7 +1401,8 @@ function createJsonResponse(obj) {
                 sheetName: sheetName,
                 updates: storesData.map(store => ({
                     kodeToko: store.kodeToko,
-                    qty: store.qty === "" ? "" : store.qty
+                    qty: store.qty === "" ? "" : store.qty,
+                    keteranganAs: store.keteranganAs === "" ? "" : store.keteranganAs
                 }))
             };
 
@@ -1312,8 +1435,8 @@ function createJsonResponse(obj) {
                 updateLastSyncTimestamp("Tersimpan");
                 showToast(
                     "success",
-                    "Simpan / Replace Qty ke Google Sheets Berhasil!",
-                    result.message || `Berhasil menimpa kolom Qty (Kolom J) untuk ${result.updatedCount || result.updated || storesData.length} toko.`
+                    "Simpan / Replace ke Google Sheets Berhasil!",
+                    result.message || `Berhasil menimpa kolom Qty (J) & Keterangan AS (K) untuk ${result.updatedCount || result.updated || storesData.length} toko.`
                 );
             } catch (err) {
                 showToast(
