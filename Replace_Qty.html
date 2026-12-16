@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Qty - KOMIT TERIMA GALON LE MIN SBY (GitHub Pages)</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Hilangkan panah spinner input number */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- Top Header -->
+    <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-emerald-950 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-500/20 border border-emerald-400/30 p-2.5 rounded-xl text-emerald-300 shadow-inner shrink-0">
+                    <i data-lucide="github" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight">KOMIT TERIMA GALON LE MIN SBY</h1>
+                        <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                            GITHUB PAGES READY
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-300 mt-0.5">
+                        Replace Langsung Kolom <span class="font-semibold text-white">Qty (Kolom J)</span> Berdasarkan <span class="font-semibold text-white">KODE TOKO (Kolom B)</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons Header (GitHub Export & Panduan) -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="downloadIndexHtml()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition cursor-pointer" title="Download file ini sebagai index.html untuk diunggah ke GitHub">
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-sky-300"></i>
+                    <span>Download index.html</span>
+                </button>
+                <button onclick="copyIndexHtmlSource()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition cursor-pointer" title="Salin seluruh kode HTML untuk ditempel ke file index.html di GitHub">
+                    <i data-lucide="file-code" class="w-3.5 h-3.5 text-amber-300"></i>
+                    <span>Salin Kode HTML</span>
+                </button>
+                <button onclick="openGuideModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600/80 hover:bg-indigo-500 text-white border border-indigo-400/30 transition cursor-pointer">
+                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                    <span>Panduan Deploy & Script</span>
+                </button>
+                <a id="headerOpenSheetBtn" href="https://docs.google.com/spreadsheets/d/1fbwIrh4cp6tu36Lvyla3qq1YtWX5N13qfvEWScBqZx4/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    <span>Buka Sheet</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
+
+        <!-- Toast Notification Banner -->
+        <div id="toastBanner" class="hidden rounded-2xl p-4 border shadow-md transition-all duration-300 flex items-start justify-between gap-4">
+            <div class="flex items-start gap-3">
+                <div id="toastIcon" class="mt-0.5 shrink-0"></div>
+                <div>
+                    <h4 id="toastTitle" class="text-sm font-bold"></h4>
+                    <p id="toastMessage" class="text-xs sm:text-sm mt-0.5 opacity-95"></p>
+                </div>
+            </div>
+            <button onclick="hideToast()" class="p-1 rounded-lg hover:bg-black/5 transition cursor-pointer shrink-0">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Panel 1: Konfigurasi Koneksi (Collapsible) -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <!-- Header Panel Konfigurasi -->
+            <div onclick="toggleConfigPanel()" class="px-5 py-3.5 bg-slate-50/80 hover:bg-slate-100/80 border-b border-slate-200/70 flex flex-wrap items-center justify-between gap-3 cursor-pointer select-none transition">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">1</span>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 class="font-bold text-slate-800 text-sm sm:text-base">Konfigurasi Koneksi Google Apps Script (GitHub Pages HTTPS)</h2>
+                            <span id="connectionStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                                URL Web App Belum Diisi
+                            </span>
+                        </div>
+                        <p id="configSummarySubtitle" class="text-xs text-slate-500 mt-0.5">Klik untuk membuka/menutup pengaturan koneksi &bull; Tersimpan otomatis di browser</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <span id="configToggleLabel" class="text-xs font-semibold text-slate-600 hidden sm:inline">Sembunyikan</span>
+                    <div class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600">
+                        <i id="configChevronIcon" data-lucide="chevron-up" class="w-4 h-4 transition-transform duration-200"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Body Panel Konfigurasi -->
+            <div id="configPanelBody" class="p-5 sm:p-6 space-y-4">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+                    <!-- Input URL Web App Google Apps Script -->
+                    <div class="lg:col-span-6">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="appsScriptUrl" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                URL Web App Google Apps Script <span class="text-rose-500">*</span>
+                            </label>
+                            <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                Wajib Deploy Akses: Anyone
+                            </span>
+                        </div>
+                        <div class="relative flex items-center">
+                            <input type="url" id="appsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full pl-3.5 pr-9 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:bg-white transition outline-none font-mono text-slate-700">
+                            <button type="button" onclick="clearSavedUrl()" title="Hapus URL tersimpan" class="absolute right-2.5 p-1 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition cursor-pointer">
+                                <i data-lucide="x-circle" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Input ID Spreadsheet Target -->
+                    <div class="lg:col-span-4">
+                        <label for="spreadsheetInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                            Spreadsheet ID Target
+                        </label>
+                        <div class="relative flex items-center">
+                            <input type="text" id="spreadsheetInput" value="1fbwIrh4cp6tu36Lvyla3qq1YtWX5N13qfvEWScBqZx4" class="w-full pl-3.5 pr-9 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition outline-none font-mono text-slate-700">
+                            <button type="button" onclick="resetDefaultId()" title="Kembalikan ID Default" class="absolute right-2.5 p-1 text-slate-400 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition cursor-pointer">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Input Nama Sheet -->
+                    <div class="lg:col-span-2">
+                        <label for="targetSheetName" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                            Nama Sheet
+                        </label>
+                        <input type="text" id="targetSheetName" value="Sheet1" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition outline-none font-medium text-slate-700">
+                    </div>
+                </div>
+
+                <!-- Bar Tombol Aksi Koneksi -->
+                <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 text-xs text-slate-500 flex-wrap">
+                        <span class="inline-flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg font-medium text-slate-700">
+                            Range: <b>Sheet1!A2:J39</b>
+                        </span>
+                        <span>POST CORS-Safe (<code class="text-slate-700">text/plain;charset=utf-8</code>) untuk domain <code class="text-slate-700">*.github.io</code></span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="copyAppsScriptCode()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300/80 transition cursor-pointer">
+                            <i data-lucide="copy" class="w-3.5 h-3.5 text-emerald-600"></i>
+                            <span>Salin Kode Apps Script</span>
+                        </button>
+
+                        <button type="button" id="loadFromSheetBtn" onclick="testAndLoadFromSheet()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition cursor-pointer">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            <span>Tes &amp; Muat Data dari Sheet</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ringkasan 4 Kartu Statistik -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex items-center justify-between">
+                <div>
+                    <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Toko</span>
+                    <p id="statTotalToko" class="text-2xl font-bold text-slate-800 mt-1">38</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Sheet1!A2:J39</p>
+                </div>
+                <div class="p-2.5 rounded-xl bg-blue-50 text-blue-600 border border-blue-100">
+                    <i data-lucide="store" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex items-center justify-between">
+                <div>
+                    <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Toko Terisi Qty</span>
+                    <div class="flex items-baseline gap-1.5 mt-1">
+                        <p id="statFilledCount" class="text-2xl font-bold text-emerald-600">0</p>
+                        <span class="text-xs font-medium text-slate-400">/ <span id="statTotalSub">38</span></span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Baris memiliki angka Qty</p>
+                </div>
+                <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex items-center justify-between">
+                <div>
+                    <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Galon (Qty)</span>
+                    <p id="statTotalQty" class="text-2xl font-bold text-indigo-600 mt-1">0</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Akumulasi seluruh Qty</p>
+                </div>
+                <div class="p-2.5 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
+                    <i data-lucide="droplets" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex items-center justify-between">
+                <div>
+                    <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Perubahan Belum Disimpan</span>
+                    <p id="statModifiedCount" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+                    <p id="statModifiedHint" class="text-[11px] text-slate-400 mt-0.5">Siap untuk di-sync</p>
+                </div>
+                <div class="p-2.5 rounded-xl bg-amber-50 text-amber-600 border border-amber-100">
+                    <i data-lucide="edit-3" class="w-5 h-5"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel 2: Tabel Edit Qty Cepat & Kontrol -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <!-- Toolbar Atas Tabel -->
+            <div class="p-4 sm:p-5 border-b border-slate-200/80 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">2</span>
+                        <div>
+                            <h2 class="font-bold text-slate-800 text-sm sm:text-base">Editor Kolom Qty &amp; Sinkronisasi Langsung</h2>
+                            <p class="text-xs text-slate-500">Tekan <kbd class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 border border-slate-300 rounded">Enter</kbd> atau <kbd class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 border border-slate-300 rounded">&uarr;</kbd> <kbd class="px-1.5 py-0.5 text-[10px] font-semibold bg-slate-100 border border-slate-300 rounded">&darr;</kbd> untuk berpindah baris otomatis.</p>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Fitur Input Cepat & Simpan -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="openPasteModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition cursor-pointer">
+                            <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
+                            <span>Tempel Massal (Paste)</span>
+                        </button>
+
+                        <button type="button" onclick="openBulkSetModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300/80 transition cursor-pointer">
+                            <i data-lucide="layers" class="w-4 h-4 text-amber-600"></i>
+                            <span>Set Semua Terfilter</span>
+                        </button>
+
+                        <button type="button" id="replaceToSheetsBtn" onclick="replaceQtyToGoogleSheets()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-700 hover:to-emerald-700 text-white shadow-md shadow-emerald-600/20 transition cursor-pointer">
+                            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                            <span>Replace Qty ke Google Sheets</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bar Filter & Pencarian -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 pt-1">
+                    <div class="lg:col-span-4 relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="searchInput" oninput="renderTable()" placeholder="Cari KODE TOKO atau NAMA TOKO..." class="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition">
+                    </div>
+
+                    <div class="lg:col-span-3">
+                        <select id="areaFilter" onchange="renderTable()" class="w-full px-3 py-2 text-xs sm:text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer">
+                            <option value="ALL">Semua AREA CNS</option>
+                            <option value="CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)">SBY PUSTIM</option>
+                            <option value="CIPTA NIAGA SEMESTA PT. (BARSEL)">BARSEL</option>
+                        </select>
+                    </div>
+
+                    <div class="lg:col-span-2">
+                        <select id="amFilter" onchange="renderTable()" class="w-full px-3 py-2 text-xs sm:text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer">
+                            <option value="ALL">Semua AM</option>
+                            <option value="ADN">AM: ADN</option>
+                            <option value="FIK">AM: FIK</option>
+                            <option value="PWO">AM: PWO</option>
+                            <option value="SCH">AM: SCH</option>
+                            <option value="YHS">AM: YHS</option>
+                        </select>
+                    </div>
+
+                    <div class="lg:col-span-2">
+                        <select id="asFilter" onchange="renderTable()" class="w-full px-3 py-2 text-xs sm:text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer">
+                            <option value="ALL">Semua AS</option>
+                            <option value="AMN">AS: AMN</option>
+                            <option value="APN">AS: APN</option>
+                            <option value="DSB">AS: DSB</option>
+                            <option value="EAS">AS: EAS</option>
+                            <option value="ERH">AS: ERH</option>
+                            <option value="HRI">AS: HRI</option>
+                            <option value="KZR">AS: KZR</option>
+                            <option value="MNY">AS: MNY</option>
+                            <option value="MSF">AS: MSF</option>
+                            <option value="RGS">AS: RGS</option>
+                            <option value="SPU">AS: SPU</option>
+                            <option value="SYM">AS: SYM</option>
+                            <option value="YOA">AS: YOA</option>
+                            <option value="YUS">AS: YUS</option>
+                        </select>
+                    </div>
+
+                    <div class="lg:col-span-1">
+                        <button type="button" onclick="resetFilters()" title="Reset Filter" class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-300/80 transition cursor-pointer flex items-center justify-center gap-1">
+                            <i data-lucide="filter-x" class="w-4 h-4"></i>
+                            <span class="lg:hidden">Reset</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel Data 38 Toko -->
+            <div class="overflow-x-auto max-h-[580px]">
+                <table class="w-full text-left border-collapse whitespace-nowrap">
+                    <thead class="bg-slate-100 sticky top-0 z-10 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                        <tr>
+                            <th class="py-3 px-3 text-center w-12">Baris</th>
+                            <th class="py-3 px-3 text-center w-14">NO.</th>
+                            <th class="py-3 px-3.5">KODE TOKO</th>
+                            <th class="py-3 px-3.5">NAMA TOKO</th>
+                            <th class="py-3 px-3 text-center">AS</th>
+                            <th class="py-3 px-3 text-center">AM</th>
+                            <th class="py-3 px-3.5">AREA CNS</th>
+                            <th class="py-3 px-3 text-center">KETERANGAN</th>
+                            <th class="py-3 px-3">KOTA/KABUPATEN</th>
+                            <th class="py-3 px-3">DC</th>
+                            <th class="py-3 px-4 text-right bg-emerald-50 text-emerald-900 border-l border-emerald-200 sticky right-0 z-20">
+                                Qty (Kolom J)
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="storeTableBody" class="divide-y divide-slate-200/80 text-xs sm:text-sm">
+                        <!-- Diisi secara dinamis oleh JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Footer Tabel -->
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
+                <span id="tableFooterCount">Menampilkan 38 dari 38 toko</span>
+                <div class="flex items-center gap-4 flex-wrap">
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Diubah (Belum Disimpan)</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Tersimpan / Terisi</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span> Kosong</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: TEMPEL MASSAL (PASTE) DARI CLIPBOARD / WA / EXCEL            -->
+    <!-- ===================================================================== -->
+    <div id="pasteModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 bg-indigo-950 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="clipboard-paste" class="w-5 h-5 text-indigo-300"></i>
+                    <h3 class="font-bold text-base">Tempel Massal (Paste) Daftar Qty</h3>
+                </div>
+                <button type="button" onclick="closePasteModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-4 text-sm">
+                <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 text-xs text-indigo-900 space-y-1.5">
+                    <p class="font-semibold">Mendukung 2 Format Tempel Langsung:</p>
+                    <ul class="list-disc list-inside space-y-1 text-indigo-800">
+                        <li><b>Format 1 (KODE_TOKO + Qty):</b> Salin 2 kolom dari Excel/Spreadsheet atau WA (misal: <code class="bg-white px-1.5 py-0.5 rounded border border-indigo-200">T67H&nbsp;&nbsp;&nbsp;120</code> atau <code class="bg-white px-1.5 py-0.5 rounded border border-indigo-200">T67H, 120</code>). Sistem otomatis mencocokkan ke KODE TOKO yang tepat.</li>
+                        <li><b>Format 2 (Daftar Angka Qty Berurutan):</b> Salin 1 kolom angka Qty saja per baris. Sistem mengisikannya secara berurutan ke baris yang tampil di tabel saat ini.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <label for="pasteTextarea" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                        Tempel Data di Sini (Ctrl+V):
+                    </label>
+                    <textarea id="pasteTextarea" rows="9" placeholder="Contoh Format 1 (Kode Toko + Qty):&#10;T67H	100&#10;TOQ9	85&#10;TGMA	120&#10;&#10;Atau Contoh Format 2 (Hanya Angka Qty urut):&#10;100&#10;85&#10;120" class="w-full p-3.5 text-xs sm:text-sm font-mono bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none"></textarea>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2.5">
+                <button type="button" onclick="closePasteModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 transition cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" onclick="applyPastedData()" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span>Terapkan ke Tabel</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: SET SEMUA TERFILTER                                          -->
+    <!-- ===================================================================== -->
+    <div id="bulkSetModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="layers" class="w-5 h-5 text-amber-400"></i>
+                    <h3 class="font-bold text-base">Set Semua Baris Terfilter</h3>
+                </div>
+                <button type="button" onclick="closeBulkSetModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4 text-sm">
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+                    Aksi ini akan diterapkan pada <b id="bulkFilteredCountLabel">38</b> baris toko yang sedang ditampilkan di tabel saat ini.
+                </div>
+
+                <div>
+                    <label for="bulkQtyInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                        Nilai Qty Seragam (Angka):
+                    </label>
+                    <input type="number" id="bulkQtyInput" placeholder="Misal: 100" class="w-full px-3.5 py-2.5 text-sm font-mono font-bold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none">
+                </div>
+
+                <div class="pt-2 border-t border-slate-100 flex flex-col gap-2">
+                    <button type="button" onclick="applyBulkQtyToFiltered()" class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
+                        Terapkan Nilai Qty ke Baris Terfilter
+                    </button>
+                    <button type="button" onclick="clearBulkQtyFiltered()" class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer">
+                        Kosongkan Qty pada Baris Terfilter
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: PANDUAN 4 LANGKAH DEPLOY APPS SCRIPT & GITHUB PAGES          -->
+    <!-- ===================================================================== -->
+    <div id="guideModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="book-open" class="w-5 h-5 text-emerald-400"></i>
+                    <h3 class="font-bold text-base">Panduan Singkat 4 Langkah: Apps Script &amp; GitHub Pages</h3>
+                </div>
+                <button type="button" onclick="closeGuideModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-5 text-sm text-slate-700">
+                <!-- 4 Langkah Singkat -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1">
+                        <span class="font-bold text-blue-900 block">Langkah 1: Pasang Kode di Google Sheets</span>
+                        <p class="text-blue-800">Buka Spreadsheet Anda &rarr; <b>Ekstensi &rarr; Apps Script</b>, hapus kode lama, lalu tempel kode <code>Code.gs</code> di bawah ini.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1">
+                        <span class="font-bold text-emerald-900 block">Langkah 2: Deploy Web App (Akses: Anyone)</span>
+                        <p class="text-emerald-800">Klik <b>Deploy &rarr; New deployment &rarr; Web app</b>, pilih <i>Who has access:</i> <b>Anyone</b>, lalu salin URL <code>.../exec</code>.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-1">
+                        <span class="font-bold text-indigo-900 block">Langkah 3: Upload index.html ke GitHub</span>
+                        <p class="text-indigo-800">Klik tombol <b>Download index.html</b> di header atas, lalu unggah ke repository GitHub Anda.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1">
+                        <span class="font-bold text-amber-900 block">Langkah 4: Aktifkan GitHub Pages</span>
+                        <p class="text-amber-800">Di GitHub repo, buka <b>Settings &rarr; Pages</b>, pilih branch <b>main</b> (root) &rarr; Save. Buka link <code>*.github.io</code> Anda!</p>
+                    </div>
+                </div>
+
+                <!-- Blok Kode Google Apps Script -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Kode Google Apps Script (Code.gs - Bebas CORS)</span>
+                        <button type="button" onclick="copyAppsScriptCode()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>Salin Kode Apps Script</span>
+                        </button>
+                    </div>
+                    <pre id="appsScriptCodeBlock" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed select-all">const DEFAULT_SPREADSHEET_ID = "1fbwIrh4cp6tu36Lvyla3qq1YtWX5N13qfvEWScBqZx4";
+const DEFAULT_SHEET_NAME = "Sheet1";
+
+// GET: Membaca data terbaru dari Sheet1 (Kolom A sampai J mulai baris 2)
+function doGet(e) {
+  try {
+    var spreadsheetId = (e && e.parameter && e.parameter.spreadsheetId) ? e.parameter.spreadsheetId : DEFAULT_SPREADSHEET_ID;
+    var sheetName = (e && e.parameter && e.parameter.sheetName) ? e.parameter.sheetName : DEFAULT_SHEET_NAME;
+
+    var ss = SpreadsheetApp.openById(spreadsheetId);
+    var sheet = ss.getSheetByName(sheetName);
+    if (!sheet) {
+      return createJsonResponse({ status: "error", message: "Sheet '" + sheetName + "' tidak ditemukan." });
+    }
+
+    var lastRow = sheet.getLastRow();
+    if (lastRow < 2) {
+      return createJsonResponse({ status: "success", data: [] });
+    }
+
+    var values = sheet.getRange(2, 1, lastRow - 1, 10).getValues();
+    var rows = [];
+    for (var i = 0; i < values.length; i++) {
+      var kodeToko = String(values[i][1]).trim();
+      if (kodeToko !== "") {
+        rows.push({
+          rowNumber: i + 2,
+          no: values[i][0],
+          kodeToko: kodeToko,
+          namaToko: values[i][2],
+          as: values[i][3],
+          am: values[i][4],
+          areaCns: values[i][5],
+          keterangan: values[i][6],
+          kota: values[i][7],
+          dc: values[i][8],
+          qty: values[i][9]
+        });
+      }
+    }
+
+    return createJsonResponse({
+      status: "success",
+      data: rows,
+      message: "Berhasil memuat " + rows.length + " toko dari " + sheetName
+    });
+  } catch (err) {
+    return createJsonResponse({ status: "error", message: err.toString() });
+  }
+}
+
+// POST: Menimpa Kolom J (Qty) berdasarkan pencocokan Kolom B (KODE TOKO)
+// Menerima payload text/plain;charset=utf-8 agar bebas CORS preflight dari GitHub Pages
+function doPost(e) {
+  try {
+    var rawBody = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
+    var payload = JSON.parse(rawBody);
+    var spreadsheetId = payload.spreadsheetId || DEFAULT_SPREADSHEET_ID;
+    var sheetName = payload.sheetName || DEFAULT_SHEET_NAME;
+    var updates = payload.updates || [];
+
+    var ss = SpreadsheetApp.openById(spreadsheetId);
+    var sheet = ss.getSheetByName(sheetName);
+    if (!sheet) {
+      return createJsonResponse({ status: "error", message: "Sheet '" + sheetName + "' tidak ditemukan." });
+    }
+
+    var qtyMap = {};
+    for (var i = 0; i < updates.length; i++) {
+      var code = String(updates[i].kodeToko).trim().toUpperCase();
+      qtyMap[code] = updates[i].qty;
+    }
+
+    var lastRow = sheet.getLastRow();
+    if (lastRow < 2) {
+      return createJsonResponse({ status: "error", message: "Data sheet kosong." });
+    }
+
+    var kodeRange = sheet.getRange(2, 2, lastRow - 1, 1).getValues();
+    var qtyRange = sheet.getRange(2, 10, lastRow - 1, 1).getValues();
+
+    var updatedCount = 0;
+    for (var r = 0; r < kodeRange.length; r++) {
+      var currentKode = String(kodeRange[r][0]).trim().toUpperCase();
+      if (qtyMap.hasOwnProperty(currentKode)) {
+        qtyRange[r][0] = qtyMap[currentKode];
+        updatedCount++;
+      }
+    }
+
+    // Tulis ulang seluruh kolom J (Qty) secara batch
+    sheet.getRange(2, 10, lastRow - 1, 1).setValues(qtyRange);
+
+    return createJsonResponse({
+      status: "success",
+      updatedCount: updatedCount,
+      message: "Berhasil replace kolom Qty untuk " + updatedCount + " toko di " + sheetName + "."
+    });
+  } catch (err) {
+    return createJsonResponse({ status: "error", message: err.toString() });
+  }
+}
+
+function createJsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                </div>
+            </div>
+
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button type="button" onclick="closeGuideModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white transition cursor-pointer">
+                    Tutup Panduan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. KONFIGURASI DEFAULT & DATA LENGKAP 38 TOKO (Sheet1!A2:J39)
+        // =========================================================================
+        const DEFAULT_SPREADSHEET_ID = "1fbwIrh4cp6tu36Lvyla3qq1YtWX5N13qfvEWScBqZx4";
+        const STORAGE_KEY_URL = "gh_lemin_sby_webapp_url";
+        const STORAGE_KEY_SHEET_ID = "gh_lemin_sby_spreadsheet_id";
+        const STORAGE_KEY_SHEET_NAME = "gh_lemin_sby_sheet_name";
+        const STORAGE_KEY_COLLAPSED = "gh_lemin_sby_panel_collapsed";
+
+        const INITIAL_38_STORES = [
+            { row: 2,  no: 138, kodeToko: "T67H", namaToko: "IDM KRANGGAN", as: "APN", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (BARSEL)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 3,  no: 131, kodeToko: "TOQ9", namaToko: "IDM SEMARANG", as: "APN", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 4,  no: 113, kodeToko: "TGMA", namaToko: "IDM RAYA DARMO 83", as: "RGS", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 5,  no: 122, kodeToko: "T4BC", namaToko: "IDM EMBONG MALANG 83", as: "RGS", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 6,  no: 166, kodeToko: "TW9C", namaToko: "IDM MAJAPAHIT", as: "RGS", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 7,  no: 167, kodeToko: "TG7Q", namaToko: "IDM DINOYO", as: "RGS", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 8,  no: 125, kodeToko: "TT01", namaToko: "IDM EMBONG MALANG", as: "RGS", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 9,  no: 133, kodeToko: "TXLG", namaToko: "IDM WIJAYA KUSUMA", as: "RGS", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 10, no: 137, kodeToko: "T2QH", namaToko: "IDM RAYA GUBENG 64", as: "YOA", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 11, no: 155, kodeToko: "TY4R", namaToko: "IDM DHARMAWANGSA 41", as: "YOA", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 12, no: 143, kodeToko: "TNHZ", namaToko: "IDM KEDUNGSARI 2", as: "YOA", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 13, no: 119, kodeToko: "T1PA", namaToko: "IDM BASUKI RAHMAT 88", as: "YOA", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 14, no: 130, kodeToko: "T2DS", namaToko: "IDM VETERAN 17", as: "DSB", am: "FIK", areaCns: "CIPTA NIAGA SEMESTA PT. (BARSEL)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 15, no: 159, kodeToko: "T7T5", namaToko: "IDM NGAGEL JAYA 150", as: "DSB", am: "FIK", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 16, no: 164, kodeToko: "TNUA", namaToko: "IDM NGAGEL JAYA SELATAN 21", as: "DSB", am: "FIK", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 17, no: 126, kodeToko: "T32H", namaToko: "IDM PAHLAWAN", as: "MNY", am: "FIK", areaCns: "CIPTA NIAGA SEMESTA PT. (BARSEL)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 18, no: 128, kodeToko: "T7Y7", namaToko: "IDM BUBUTAN 121", as: "MNY", am: "FIK", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 19, no: 151, kodeToko: "TBHW", namaToko: "IDM WASPADA", as: "HRI", am: "PWO", areaCns: "CIPTA NIAGA SEMESTA PT. (BARSEL)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 20, no: 116, kodeToko: "TCSQ", namaToko: "IDM PANDEGILING", as: "AMN", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 21, no: 149, kodeToko: "TPJP", namaToko: "IDM UNDAAN WETAN", as: "AMN", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 22, no: 147, kodeToko: "T0KH", namaToko: "IDM UNDAAN KULON", as: "AMN", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 23, no: 176, kodeToko: "TKPM", namaToko: "IDM DHARMAHUSADA INDAH AA8", as: "KZR", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 24, no: 134, kodeToko: "TACK", namaToko: "IDM KUSUMA BANGSA", as: "KZR", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 25, no: 173, kodeToko: "T1MW", namaToko: "IDM SPBU IR SOEKARNO", as: "MSF", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 26, no: 177, kodeToko: "TJ4W", namaToko: "IDM IR SOEKARNO 2", as: "SPU", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 27, no: 152, kodeToko: "TWJT", namaToko: "IDM RAYA KERTAJAYA", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 28, no: 157, kodeToko: "T491", namaToko: "IDM GUBENG AIRLANGGA", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 29, no: 158, kodeToko: "TLJX", namaToko: "IDM KERTAJAYA 7H", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 30, no: 160, kodeToko: "T1XK", namaToko: "IDM RAYA PUCANG ANOM TIMUR", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 31, no: 175, kodeToko: "FDRA", namaToko: "IDM MANYAR KERTOARJO", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 32, no: 156, kodeToko: "T8P0", namaToko: "IDM KERTAJAYA 127", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 33, no: 132, kodeToko: "TVNY", namaToko: "IDM WALIKOTA MUSTAJAP", as: "YUS", am: "SCH", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 34, no: 140, kodeToko: "T39T", namaToko: "IDM ARJUNO", as: "EAS", am: "YHS", areaCns: "CIPTA NIAGA SEMESTA PT. (BARSEL)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 35, no: 141, kodeToko: "TWFP", namaToko: "IDM ARJUNA 138", as: "EAS", am: "YHS", areaCns: "CIPTA NIAGA SEMESTA PT. (BARSEL)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 36, no: 127, kodeToko: "TDTJ", namaToko: "IDM BUBUTAN 1", as: "EAS", am: "YHS", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 37, no: 145, kodeToko: "TU6Q", namaToko: "IDM KALIBUTUH 107", as: "ERH", am: "YHS", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 38, no: 161, kodeToko: "TIUB", namaToko: "IDM PUCANG ANOM 2", as: "SYM", am: "YHS", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
+            { row: 39, no: 142, kodeToko: "TYW5", namaToko: "IDM KEDUNGDORO", as: "SYM", am: "YHS", areaCns: "CIPTA NIAGA SEMESTA PT. (SBY PUSTIM)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" }
+        ];
+
+        let storesData = INITIAL_38_STORES.map(item => ({
+            ...item,
+            isModified: false
+        }));
+
+        let isConfigCollapsed = false;
+
+        // =========================================================================
+        // 2. INISIALISASI, LOCALSTORAGE & PANEL COLLAPSE
+        // =========================================================================
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            restoreSavedSettings();
+            updateStats();
+            renderTable();
+
+            document.getElementById("appsScriptUrl").addEventListener("input", () => {
+                const val = document.getElementById("appsScriptUrl").value.trim();
+                localStorage.setItem(STORAGE_KEY_URL, val);
+                updateConnectionBadge();
+            });
+
+            document.getElementById("spreadsheetInput").addEventListener("input", () => {
+                const id = extractSpreadsheetId(document.getElementById("spreadsheetInput").value);
+                localStorage.setItem(STORAGE_KEY_SHEET_ID, id);
+                updateOpenSheetLink();
+            });
+
+            document.getElementById("targetSheetName").addEventListener("input", () => {
+                const name = document.getElementById("targetSheetName").value.trim();
+                localStorage.setItem(STORAGE_KEY_SHEET_NAME, name);
+            });
+        });
+
+        function restoreSavedSettings() {
+            const savedUrl = localStorage.getItem(STORAGE_KEY_URL) || "";
+            const savedId = localStorage.getItem(STORAGE_KEY_SHEET_ID) || DEFAULT_SPREADSHEET_ID;
+            const savedSheet = localStorage.getItem(STORAGE_KEY_SHEET_NAME) || "Sheet1";
+            const savedCollapsed = localStorage.getItem(STORAGE_KEY_COLLAPSED) === "true";
+
+            document.getElementById("appsScriptUrl").value = savedUrl;
+            document.getElementById("spreadsheetInput").value = savedId;
+            document.getElementById("targetSheetName").value = savedSheet;
+
+            updateConnectionBadge();
+            updateOpenSheetLink();
+
+            // Jika URL sudah tersimpan dan user pernah menutup panel, terapkan state collapse
+            if (savedUrl && savedCollapsed) {
+                setConfigPanelState(true);
+            }
+        }
+
+        function toggleConfigPanel() {
+            setConfigPanelState(!isConfigCollapsed);
+        }
+
+        function setConfigPanelState(collapsed) {
+            isConfigCollapsed = collapsed;
+            localStorage.setItem(STORAGE_KEY_COLLAPSED, String(collapsed));
+
+            const body = document.getElementById("configPanelBody");
+            const chevron = document.getElementById("configChevronIcon");
+            const label = document.getElementById("configToggleLabel");
+
+            if (collapsed) {
+                body.classList.add("hidden");
+                chevron.style.transform = "rotate(180deg)";
+                label.textContent = "Tampilkan";
+            } else {
+                body.classList.remove("hidden");
+                chevron.style.transform = "rotate(0deg)";
+                label.textContent = "Sembunyikan";
+            }
+        }
+
+        function extractSpreadsheetId(input) {
+            const trimmed = input.trim();
+            if (!trimmed) return DEFAULT_SPREADSHEET_ID;
+            const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+            return match ? match[1] : trimmed;
+        }
+
+        function updateOpenSheetLink() {
+            const id = extractSpreadsheetId(document.getElementById("spreadsheetInput").value);
+            document.getElementById("headerOpenSheetBtn").href =
+                `https://docs.google.com/spreadsheets/d/${id}/edit?usp=sharing`;
+        }
+
+        function resetDefaultId() {
+            document.getElementById("spreadsheetInput").value = DEFAULT_SPREADSHEET_ID;
+            localStorage.setItem(STORAGE_KEY_SHEET_ID, DEFAULT_SPREADSHEET_ID);
+            updateOpenSheetLink();
+            showToast("info", "Spreadsheet ID Direset", "Menggunakan ID default KOMIT TERIMA GALON LE MIN SBY.");
+        }
+
+        function clearSavedUrl() {
+            document.getElementById("appsScriptUrl").value = "";
+            localStorage.removeItem(STORAGE_KEY_URL);
+            updateConnectionBadge();
+            showToast("info", "URL Web App Dihapus", "Silakan tempel URL Web App Google Apps Script yang baru.");
+        }
+
+        function updateConnectionBadge() {
+            const url = document.getElementById("appsScriptUrl").value.trim();
+            const badge = document.getElementById("connectionStatusBadge");
+            if (url && url.startsWith("https://script.google.com/")) {
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> URL Tersimpan`;
+            } else {
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> URL Web App Belum Diisi`;
+            }
+        }
+
+        // =========================================================================
+        // 3. RENDER TABEL & NAVIGASI KEYBOARD CEPAT (ENTER & PANAH ATAS/BAWAH)
+        // =========================================================================
+        function getFilteredStores() {
+            const search = document.getElementById("searchInput").value.trim().toLowerCase();
+            const area = document.getElementById("areaFilter").value;
+            const am = document.getElementById("amFilter").value;
+            const asVal = document.getElementById("asFilter").value;
+
+            return storesData.filter(store => {
+                const matchSearch =
+                    store.kodeToko.toLowerCase().includes(search) ||
+                    store.namaToko.toLowerCase().includes(search) ||
+                    String(store.no).includes(search);
+                const matchArea = area === "ALL" || store.areaCns === area;
+                const matchAm = am === "ALL" || store.am === am;
+                const matchAs = asVal === "ALL" || store.as === asVal;
+                return matchSearch && matchArea && matchAm && matchAs;
+            });
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById("storeTableBody");
+            const filtered = getFilteredStores();
+
+            tbody.innerHTML = "";
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="11" class="py-12 text-center text-slate-500 text-sm">
+                            Tidak ada toko yang cocok dengan kriteria filter pencarian Anda.
+                        </td>
+                    </tr>
+                `;
+                document.getElementById("tableFooterCount").textContent = `Menampilkan 0 dari ${storesData.length} toko`;
+                return;
+            }
+
+            filtered.forEach((store, visibleIdx) => {
+                const tr = document.createElement("tr");
+                const hasQty = store.qty !== "" && store.qty !== null && store.qty !== undefined;
+
+                if (store.isModified) {
+                    tr.className = "bg-amber-50/60 hover:bg-amber-50 transition-colors";
+                } else if (hasQty) {
+                    tr.className = "bg-emerald-50/35 hover:bg-emerald-50/70 transition-colors";
+                } else {
+                    tr.className = "hover:bg-slate-50 transition-colors";
+                }
+
+                const isBarsel = store.areaCns.includes("BARSEL");
+                const areaBadgeClass = isBarsel
+                    ? "bg-amber-50 text-amber-800 border-amber-200"
+                    : "bg-sky-50 text-sky-800 border-sky-200";
+                const areaShortLabel = isBarsel ? "BARSEL" : "SBY PUSTIM";
+
+                const inputBorderClass = store.isModified
+                    ? "border-amber-500 ring-2 ring-amber-200"
+                    : (hasQty ? "border-emerald-400" : "border-slate-300");
+
+                tr.innerHTML = `
+                    <td class="py-2 px-3 text-center font-mono text-xs text-slate-400">${store.row}</td>
+                    <td class="py-2 px-3 text-center font-semibold text-slate-600">${store.no}</td>
+                    <td class="py-2 px-3.5 font-mono font-bold text-slate-900">${store.kodeToko}</td>
+                    <td class="py-2 px-3.5 font-medium text-slate-800">${store.namaToko}</td>
+                    <td class="py-2 px-3 text-center font-mono text-xs text-slate-600">${store.as}</td>
+                    <td class="py-2 px-3 text-center">
+                        <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">${store.am}</span>
+                    </td>
+                    <td class="py-2 px-3.5 text-xs">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${areaBadgeClass}" title="${store.areaCns}">
+                            ${areaShortLabel}
+                        </span>
+                    </td>
+                    <td class="py-2 px-3 text-center text-xs text-slate-400">${store.keterangan}</td>
+                    <td class="py-2 px-3 text-xs text-slate-600">${store.kota}</td>
+                    <td class="py-2 px-3 text-xs text-slate-600">${store.dc}</td>
+                    <td class="py-1.5 px-4 text-right bg-emerald-50/40 border-l border-emerald-100 sticky right-0 z-10">
+                        <input
+                            type="number"
+                            inputmode="numeric"
+                            data-visible-idx="${visibleIdx}"
+                            data-kode="${store.kodeToko}"
+                            value="${hasQty ? store.qty : ""}"
+                            placeholder="0"
+                            oninput="onQtyInputChange('${store.kodeToko}', this.value, this)"
+                            onkeydown="handleQtyKeyNavigation(event, ${visibleIdx})"
+                            onfocus="this.select()"
+                            class="qty-cell-input w-24 text-right font-mono font-bold text-sm text-slate-900 bg-white border ${inputBorderClass} focus:border-blue-600 focus:ring-2 focus:ring-blue-200 rounded-lg px-2.5 py-1.5 outline-none transition"
+                        />
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById("tableFooterCount").textContent =
+                `Menampilkan ${filtered.length} dari ${storesData.length} toko`;
+        }
+
+        function onQtyInputChange(kodeToko, rawVal, inputEl) {
+            const store = storesData.find(s => s.kodeToko === kodeToko);
+            if (!store) return;
+
+            const trimmed = rawVal.trim();
+            if (trimmed === "") {
+                store.qty = "";
+            } else {
+                const parsed = Number(trimmed);
+                store.qty = isNaN(parsed) ? trimmed : parsed;
+            }
+            store.isModified = true;
+
+            inputEl.classList.remove("border-slate-300", "border-emerald-400");
+            inputEl.classList.add("border-amber-500", "ring-2", "ring-amber-200");
+            const tr = inputEl.closest("tr");
+            if (tr) {
+                tr.classList.remove("bg-emerald-50/35");
+                tr.classList.add("bg-amber-50/60");
+            }
+
+            updateStats();
+        }
+
+        function handleQtyKeyNavigation(event, currentVisibleIdx) {
+            if (event.key === "Enter" || event.key === "ArrowDown") {
+                event.preventDefault();
+                const nextInput = document.querySelector(`.qty-cell-input[data-visible-idx="${currentVisibleIdx + 1}"]`);
+                if (nextInput) {
+                    nextInput.focus();
+                    nextInput.select();
+                }
+            } else if (event.key === "ArrowUp") {
+                event.preventDefault();
+                const prevInput = document.querySelector(`.qty-cell-input[data-visible-idx="${currentVisibleIdx - 1}"]`);
+                if (prevInput) {
+                    prevInput.focus();
+                    prevInput.select();
+                }
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById("searchInput").value = "";
+            document.getElementById("areaFilter").value = "ALL";
+            document.getElementById("amFilter").value = "ALL";
+            document.getElementById("asFilter").value = "ALL";
+            renderTable();
+        }
+
+        function updateStats() {
+            const totalToko = storesData.length;
+            const filledCount = storesData.filter(s => s.qty !== "" && s.qty !== null && s.qty !== undefined).length;
+            const modifiedCount = storesData.filter(s => s.isModified).length;
+
+            let totalQty = 0;
+            storesData.forEach(s => {
+                const num = parseFloat(s.qty);
+                if (!isNaN(num)) {
+                    totalQty += num;
+                }
+            });
+
+            document.getElementById("statTotalToko").textContent = totalToko;
+            document.getElementById("statTotalSub").textContent = totalToko;
+            document.getElementById("statFilledCount").textContent = filledCount;
+            document.getElementById("statTotalQty").textContent = totalQty.toLocaleString("id-ID");
+            document.getElementById("statModifiedCount").textContent = modifiedCount;
+            document.getElementById("statModifiedHint").textContent =
+                modifiedCount > 0 ? `${modifiedCount} baris siap di-replace` : "Semua tersinkron / bersih";
+        }
+
+        // =========================================================================
+        // 4. TEMPEL MASSAL (PASTE) & SET SEMUA TERFILTER
+        // =========================================================================
+        function openPasteModal() {
+            document.getElementById("pasteTextarea").value = "";
+            document.getElementById("pasteModal").classList.remove("hidden");
+            setTimeout(() => document.getElementById("pasteTextarea").focus(), 100);
+        }
+
+        function closePasteModal() {
+            document.getElementById("pasteModal").classList.add("hidden");
+        }
+
+        function applyPastedData() {
+            const rawText = document.getElementById("pasteTextarea").value;
+            const lines = rawText.split(/\r?\n/).map(line => line.trim()).filter(line => line !== "");
+
+            if (lines.length === 0) {
+                showToast("error", "Data Tempel Kosong", "Silakan tempel daftar angka Qty atau pasangan KODE_TOKO + Qty terlebih dahulu.");
+                return;
+            }
+
+            // Deteksi apakah baris pertama berformat pasangan KODE_TOKO + Qty (memiliki pemisah tab, koma, titik koma, atau spasi)
+            const firstParts = lines[0].split(/[\t,;\s]+/).filter(Boolean);
+            const isKeyValueMode = firstParts.length >= 2 && isNaN(Number(firstParts[0]));
+
+            let updatedCount = 0;
+
+            if (isKeyValueMode) {
+                const storeMap = {};
+                storesData.forEach(s => {
+                    storeMap[s.kodeToko.toUpperCase()] = s;
+                });
+
+                lines.forEach(line => {
+                    const parts = line.split(/[\t,;\s]+/).filter(Boolean);
+                    if (parts.length >= 2) {
+                        const kode = parts[0].toUpperCase();
+                        const valStr = parts[parts.length - 1];
+                        if (storeMap[kode]) {
+                            const num = Number(valStr);
+                            storeMap[kode].qty = isNaN(num) ? valStr : num;
+                            storeMap[kode].isModified = true;
+                            updatedCount++;
+                        }
+                    }
+                });
+            } else {
+                // Mode daftar angka Qty berurutan sesuai baris terfilter yang tampil di tabel
+                const filtered = getFilteredStores();
+                lines.forEach((line, idx) => {
+                    if (idx < filtered.length) {
+                        const cleanNumStr = line.replace(/[^\d.-]/g, "");
+                        if (cleanNumStr !== "") {
+                            const num = Number(cleanNumStr);
+                            filtered[idx].qty = isNaN(num) ? cleanNumStr : num;
+                            filtered[idx].isModified = true;
+                            updatedCount++;
+                        }
+                    }
+                });
+            }
+
+            closePasteModal();
+            updateStats();
+            renderTable();
+            showToast(
+                "success",
+                "Tempel Massal Berhasil",
+                `Berhasil menerapkan nilai Qty pada ${updatedCount} baris toko. Klik "Replace Qty ke Google Sheets" untuk menyimpan.`
+            );
+        }
+
+        function openBulkSetModal() {
+            const filtered = getFilteredStores();
+            document.getElementById("bulkFilteredCountLabel").textContent = filtered.length;
+            document.getElementById("bulkQtyInput").value = "";
+            document.getElementById("bulkSetModal").classList.remove("hidden");
+            setTimeout(() => document.getElementById("bulkQtyInput").focus(), 100);
+        }
+
+        function closeBulkSetModal() {
+            document.getElementById("bulkSetModal").classList.add("hidden");
+        }
+
+        function applyBulkQtyToFiltered() {
+            const rawVal = document.getElementById("bulkQtyInput").value.trim();
+            if (rawVal === "") {
+                showToast("error", "Nilai Qty Kosong", "Masukkan angka Qty terlebih dahulu.");
+                return;
+            }
+            const parsed = Number(rawVal);
+            const finalVal = isNaN(parsed) ? rawVal : parsed;
+
+            const targets = getFilteredStores();
+            targets.forEach(store => {
+                store.qty = finalVal;
+                store.isModified = true;
+            });
+
+            closeBulkSetModal();
+            updateStats();
+            renderTable();
+            showToast("success", "Set Massal Diterapkan", `Berhasil mengatur Qty = ${finalVal} pada ${targets.length} baris terfilter.`);
+        }
+
+        function clearBulkQtyFiltered() {
+            const targets = getFilteredStores();
+            targets.forEach(store => {
+                store.qty = "";
+                store.isModified = true;
+            });
+
+            closeBulkSetModal();
+            updateStats();
+            renderTable();
+            showToast("info", "Qty Dikosongkan", `Kolom Qty dikosongkan pada ${targets.length} baris terfilter.`);
+        }
+
+        // =========================================================================
+        // 5. KOMUNIKASI LANGSUNG KE GOOGLE APPS SCRIPT (doGet & CORS-SAFE doPost)
+        // =========================================================================
+        async function testAndLoadFromSheet() {
+            const webAppUrl = document.getElementById("appsScriptUrl").value.trim();
+            const spreadsheetId = extractSpreadsheetId(document.getElementById("spreadsheetInput").value);
+            const sheetName = document.getElementById("targetSheetName").value.trim() || "Sheet1";
+
+            if (!webAppUrl) {
+                showToast("error", "URL Web App Belum Diisi", "Tempel URL Web App Google Apps Script (https://script.google.com/macros/s/.../exec) terlebih dahulu.");
+                document.getElementById("appsScriptUrl").focus();
+                return;
+            }
+
+            const btn = document.getElementById("loadFromSheetBtn");
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Memuat...</span>`;
+            lucide.createIcons();
+
+            try {
+                const queryUrl = `${webAppUrl}?spreadsheetId=${encodeURIComponent(spreadsheetId)}&sheetName=${encodeURIComponent(sheetName)}`;
+                const response = await fetch(queryUrl, {
+                    method: "GET",
+                    redirect: "follow"
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status} - Pastikan Web App di-deploy dengan akses 'Anyone'.`);
+                }
+
+                const result = await response.json();
+                if (result.status !== "success") {
+                    throw new Error(result.message || "Gagal membaca data dari Google Sheets.");
+                }
+
+                if (Array.isArray(result.data) && result.data.length > 0) {
+                    storesData = result.data.map((row, idx) => ({
+                        row: row.rowNumber || (idx + 2),
+                        no: row.no ?? "",
+                        kodeToko: String(row.kodeToko || "").trim(),
+                        namaToko: row.namaToko ?? "",
+                        as: row.as ?? "",
+                        am: row.am ?? "",
+                        areaCns: row.areaCns ?? "",
+                        keterangan: row.keterangan ?? "",
+                        kota: row.kota ?? "",
+                        dc: row.dc ?? "",
+                        qty: (row.qty === null || row.qty === undefined) ? "" : row.qty,
+                        isModified: false
+                    }));
+                }
+
+                updateStats();
+                renderTable();
+                // Otomatis lipat panel konfigurasi setelah koneksi sukses agar tabel lebih lega
+                setConfigPanelState(true);
+                showToast("success", "Koneksi Berhasil & Data Dimuat", result.message || `Berhasil memuat ${storesData.length} baris terbaru dari Google Sheets.`);
+            } catch (err) {
+                showToast("error", "Gagal Memuat dari Google Sheets", err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                lucide.createIcons();
+            }
+        }
+
+        async function replaceQtyToGoogleSheets() {
+            const webAppUrl = document.getElementById("appsScriptUrl").value.trim();
+            const spreadsheetId = extractSpreadsheetId(document.getElementById("spreadsheetInput").value);
+            const sheetName = document.getElementById("targetSheetName").value.trim() || "Sheet1";
+
+            if (!webAppUrl) {
+                setConfigPanelState(false);
+                showToast("error", "URL Web App Belum Diisi", "Silakan isi URL Web App Google Apps Script pada Panel 1 terlebih dahulu.");
+                document.getElementById("appsScriptUrl").focus();
+                return;
+            }
+
+            const btn = document.getElementById("replaceToSheetsBtn");
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menimpa Qty...</span>`;
+            lucide.createIcons();
+
+            const payload = {
+                spreadsheetId: spreadsheetId,
+                sheetName: sheetName,
+                updates: storesData.map(store => ({
+                    kodeToko: store.kodeToko,
+                    qty: store.qty === "" ? "" : store.qty
+                }))
+            };
+
+            try {
+                // Menggunakan text/plain;charset=utf-8 agar tidak memicu preflight OPTIONS CORS di GitHub Pages
+                const response = await fetch(webAppUrl, {
+                    method: "POST",
+                    redirect: "follow",
+                    headers: {
+                        "Content-Type": "text/plain;charset=utf-8"
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status} - Periksa kembali deployment Web App Apps Script Anda.`);
+                }
+
+                const result = await response.json();
+                if (result.status !== "success") {
+                    throw new Error(result.message || "Gagal memperbarui kolom Qty di Google Sheets.");
+                }
+
+                storesData.forEach(s => {
+                    s.isModified = false;
+                });
+
+                updateStats();
+                renderTable();
+                showToast(
+                    "success",
+                    "Replace Qty ke Google Sheets Berhasil!",
+                    result.message || `Berhasil menimpa kolom Qty (Kolom J) untuk ${result.updatedCount || storesData.length} toko.`
+                );
+            } catch (err) {
+                showToast(
+                    "error",
+                    "Gagal Mengirim ke Google Sheets",
+                    `${err.message} (Pastikan Web App Apps Script di-deploy dengan akses 'Anyone').`
+                );
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                lucide.createIcons();
+            }
+        }
+
+        // =========================================================================
+        // 6. EKSPOR / SALIN FILE INDEX.HTML UNTUK GITHUB PAGES & MODAL PANDUAN
+        // =========================================================================
+        function getCleanIndexHtmlContent() {
+            // Mengambil seluruh dokumen HTML saat ini untuk diunduh/disalin ke GitHub
+            return "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        }
+
+        function downloadIndexHtml() {
+            const htmlContent = getCleanIndexHtmlContent();
+            const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "index.html";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast("success", "File index.html Diunduh", "Silakan unggah file index.html tersebut ke repository GitHub Anda dan aktifkan GitHub Pages.");
+        }
+
+        function copyIndexHtmlSource() {
+            const htmlContent = getCleanIndexHtmlContent();
+            copyTextToClipboard(htmlContent, "Kode index.html Disalin", "Seluruh kode HTML siap tempel ke file index.html baru di repository GitHub Anda.");
+        }
+
+        function copyAppsScriptCode() {
+            const code = document.getElementById("appsScriptCodeBlock").textContent;
+            copyTextToClipboard(code, "Kode Apps Script Disalin", "Tempelkan kode ini ke Ekstensi -> Apps Script di Google Spreadsheet Anda, lalu Deploy sebagai Web App (Anyone).");
+        }
+
+        function copyTextToClipboard(text, successTitle, successMessage) {
+            const tempTextarea = document.createElement("textarea");
+            tempTextarea.value = text;
+            tempTextarea.style.position = "fixed";
+            tempTextarea.style.opacity = "0";
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand("copy");
+                showToast("success", successTitle, successMessage);
+            } catch (e) {
+                showToast("error", "Gagal Menyalin", "Browser memblokir akses salin otomatis. Silakan gunakan tombol Download index.html.");
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        function openGuideModal() {
+            document.getElementById("guideModal").classList.remove("hidden");
+        }
+
+        function closeGuideModal() {
+            document.getElementById("guideModal").classList.add("hidden");
+        }
+
+        // =========================================================================
+        // 7. NOTIFIKASI TOAST
+        // =========================================================================
+        let toastTimeout = null;
+
+        function showToast(type, title, message) {
+            const banner = document.getElementById("toastBanner");
+            const iconEl = document.getElementById("toastIcon");
+            const titleEl = document.getElementById("toastTitle");
+            const msgEl = document.getElementById("toastMessage");
+
+            banner.classList.remove(
+                "hidden",
+                "bg-emerald-50", "border-emerald-200", "text-emerald-900",
+                "bg-rose-50", "border-rose-200", "text-rose-900",
+                "bg-blue-50", "border-blue-200", "text-blue-900"
+            );
+
+            if (type === "success") {
+                banner.classList.add("bg-emerald-50", "border-emerald-200", "text-emerald-900");
+                iconEl.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>`;
+            } else if (type === "error") {
+                banner.classList.add("bg-rose-50", "border-rose-200", "text-rose-900");
+                iconEl.innerHTML = `<i data-lucide="alert-circle" class="w-5 h-5 text-rose-600"></i>`;
+            } else {
+                banner.classList.add("bg-blue-50", "border-blue-200", "text-blue-900");
+                iconEl.innerHTML = `<i data-lucide="info" class="w-5 h-5 text-blue-600"></i>`;
+            }
+
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+            lucide.createIcons();
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                hideToast();
+            }, 6500);
+        }
+
+        function hideToast() {
+            document.getElementById("toastBanner").classList.add("hidden");
+        }
+    </script>
+</body>
+</html>
