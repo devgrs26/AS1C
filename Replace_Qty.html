@@ -114,12 +114,15 @@
                     <div>
                         <div class="flex items-center gap-2 flex-wrap">
                             <h2 class="font-bold text-slate-800 text-sm sm:text-base">Konfigurasi Koneksi Google Apps Script (GitHub Pages HTTPS)</h2>
-                            <span id="connectionStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-                                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                                URL Web App Belum Diisi
+                            <span id="connectionStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                URL Web App Terpasang
+                            </span>
+                            <span id="lastSyncBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                                Belum sinkronisasi
                             </span>
                         </div>
-                        <p id="configSummarySubtitle" class="text-xs text-slate-500 mt-0.5">Klik untuk membuka/menutup pengaturan koneksi &bull; Tersimpan otomatis di browser</p>
+                        <p id="configSummarySubtitle" class="text-xs text-slate-500 mt-0.5">Klik untuk membuka/menutup pengaturan koneksi &bull; URL Apps Script terisi otomatis</p>
                     </div>
                 </div>
 
@@ -141,25 +144,12 @@
                                 URL Web App Google Apps Script <span class="text-rose-500">*</span>
                             </label>
                             <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                                Wajib Deploy Akses: Anyone
+                                Default Terpasang
                             </span>
                         </div>
                         <div class="relative flex items-center">
-                            <input type="url" id="appsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full pl-3.5 pr-9 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:bg-white transition outline-none font-mono text-slate-700">
-                            <button type="button" onclick="clearSavedUrl()" title="Hapus URL tersimpan" class="absolute right-2.5 p-1 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition cursor-pointer">
-                                <i data-lucide="x-circle" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Input ID Spreadsheet Target -->
-                    <div class="lg:col-span-4">
-                        <label for="spreadsheetInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                            Spreadsheet ID Target
-                        </label>
-                        <div class="relative flex items-center">
-                            <input type="text" id="spreadsheetInput" value="1fbwIrh4cp6tu36Lvyla3qq1YtWX5N13qfvEWScBqZx4" class="w-full pl-3.5 pr-9 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition outline-none font-mono text-slate-700">
-                            <button type="button" onclick="resetDefaultId()" title="Kembalikan ID Default" class="absolute right-2.5 p-1 text-slate-400 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition cursor-pointer">
+                            <input type="url" id="appsScriptUrl" value="https://script.google.com/macros/s/AKfycbzoumA-blkJ0Xm1sN3m2igxlKEwNxC3_nyrld4zQBvXq7GH_Qkr5k_9oEQyW5RW7vgI3w/exec" placeholder="https://script.google.com/macros/s/.../exec" class="w-full pl-3.5 pr-9 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:bg-white transition outline-none font-mono text-slate-700">
+                            <button type="button" onclick="resetDefaultWebAppUrl()" title="Kembalikan URL Apps Script Default" class="absolute right-2.5 p-1 text-slate-400 hover:text-emerald-600 rounded-lg hover:bg-emerald-50 transition cursor-pointer">
                                 <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -189,9 +179,9 @@
                             <span>Salin Kode Apps Script</span>
                         </button>
 
-                        <button type="button" id="loadFromSheetBtn" onclick="testAndLoadFromSheet()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition cursor-pointer">
+                        <button type="button" id="loadFromSheetBtn" onclick="testAndLoadFromSheet(false)" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition cursor-pointer">
                             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                            <span>Tes &amp; Muat Data dari Sheet</span>
+                            <span>Muat Ulang Data dari Sheet</span>
                         </button>
                     </div>
                 </div>
@@ -270,12 +260,12 @@
 
                         <button type="button" onclick="openBulkSetModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300/80 transition cursor-pointer">
                             <i data-lucide="layers" class="w-4 h-4 text-amber-600"></i>
-                            <span>Set Semua Terfilter</span>
+                            <span>Isi Cepat / Reset</span>
                         </button>
 
                         <button type="button" id="replaceToSheetsBtn" onclick="replaceQtyToGoogleSheets()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-700 hover:to-emerald-700 text-white shadow-md shadow-emerald-600/20 transition cursor-pointer">
                             <i data-lucide="upload-cloud" class="w-4 h-4"></i>
-                            <span>Replace Qty ke Google Sheets</span>
+                            <span>Simpan / Replace Qty ke Google Sheets</span>
                         </button>
                     </div>
                 </div>
@@ -426,7 +416,7 @@
             <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                     <i data-lucide="layers" class="w-5 h-5 text-amber-400"></i>
-                    <h3 class="font-bold text-base">Set Semua Baris Terfilter</h3>
+                    <h3 class="font-bold text-base">Isi Cepat / Reset Baris Terfilter</h3>
                 </div>
                 <button type="button" onclick="closeBulkSetModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white transition cursor-pointer">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -450,7 +440,7 @@
                         Terapkan Nilai Qty ke Baris Terfilter
                     </button>
                     <button type="button" onclick="clearBulkQtyFiltered()" class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer">
-                        Kosongkan Qty pada Baris Terfilter
+                        Reset / Kosongkan Qty pada Baris Terfilter
                     </button>
                 </div>
             </div>
@@ -624,11 +614,12 @@ function createJsonResponse(obj) {
         // =========================================================================
         // 1. KONFIGURASI DEFAULT & DATA LENGKAP 38 TOKO (Sheet1!A2:J39)
         // =========================================================================
+        const DEFAULT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzoumA-blkJ0Xm1sN3m2igxlKEwNxC3_nyrld4zQBvXq7GH_Qkr5k_9oEQyW5RW7vgI3w/exec";
         const DEFAULT_SPREADSHEET_ID = "1fbwIrh4cp6tu36Lvyla3qq1YtWX5N13qfvEWScBqZx4";
-        const STORAGE_KEY_URL = "gh_lemin_sby_webapp_url";
-        const STORAGE_KEY_SHEET_ID = "gh_lemin_sby_spreadsheet_id";
-        const STORAGE_KEY_SHEET_NAME = "gh_lemin_sby_sheet_name";
-        const STORAGE_KEY_COLLAPSED = "gh_lemin_sby_panel_collapsed";
+        const STORAGE_KEY_URL = "gh_lemin_sby_webapp_url_v2";
+        const STORAGE_KEY_SHEET_ID = "gh_lemin_sby_spreadsheet_id_v2";
+        const STORAGE_KEY_SHEET_NAME = "gh_lemin_sby_sheet_name_v2";
+        const STORAGE_KEY_COLLAPSED = "gh_lemin_sby_panel_collapsed_v2";
 
         const INITIAL_38_STORES = [
             { row: 2,  no: 138, kodeToko: "T67H", namaToko: "IDM KRANGGAN", as: "APN", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (BARSEL)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
@@ -679,7 +670,7 @@ function createJsonResponse(obj) {
         let isConfigCollapsed = false;
 
         // =========================================================================
-        // 2. INISIALISASI, LOCALSTORAGE & PANEL COLLAPSE
+        // 2. INISIALISASI, LOCALSTORAGE, AUTO-SYNC & PANEL COLLAPSE
         // =========================================================================
         document.addEventListener("DOMContentLoaded", () => {
             lucide.createIcons();
@@ -687,9 +678,14 @@ function createJsonResponse(obj) {
             updateStats();
             renderTable();
 
+            // Simpan otomatis perubahan URL ke localStorage (jika dikosongkan, kembali ke default)
             document.getElementById("appsScriptUrl").addEventListener("input", () => {
                 const val = document.getElementById("appsScriptUrl").value.trim();
-                localStorage.setItem(STORAGE_KEY_URL, val);
+                if (val) {
+                    localStorage.setItem(STORAGE_KEY_URL, val);
+                } else {
+                    localStorage.removeItem(STORAGE_KEY_URL);
+                }
                 updateConnectionBadge();
             });
 
@@ -703,25 +699,99 @@ function createJsonResponse(obj) {
                 const name = document.getElementById("targetSheetName").value.trim();
                 localStorage.setItem(STORAGE_KEY_SHEET_NAME, name);
             });
+
+            // Auto-Sync: otomatis muat data Qty terbaru dari Google Sheets saat halaman dibuka
+            testAndLoadFromSheet(true);
         });
 
         function restoreSavedSettings() {
-            const savedUrl = localStorage.getItem(STORAGE_KEY_URL) || "";
+            const savedUrl = localStorage.getItem(STORAGE_KEY_URL);
+            const activeUrl = (savedUrl && savedUrl.trim() !== "") ? savedUrl.trim() : DEFAULT_WEBAPP_URL;
             const savedId = localStorage.getItem(STORAGE_KEY_SHEET_ID) || DEFAULT_SPREADSHEET_ID;
             const savedSheet = localStorage.getItem(STORAGE_KEY_SHEET_NAME) || "Sheet1";
-            const savedCollapsed = localStorage.getItem(STORAGE_KEY_COLLAPSED) === "true";
 
-            document.getElementById("appsScriptUrl").value = savedUrl;
+            // Default panel konfigurasi terlipat agar langsung fokus ke tabel input Qty, kecuali user membukanya
+            const savedCollapsedRaw = localStorage.getItem(STORAGE_KEY_COLLAPSED);
+            const shouldCollapse = savedCollapsedRaw === null ? true : (savedCollapsedRaw === "true");
+
+            document.getElementById("appsScriptUrl").value = activeUrl;
             document.getElementById("spreadsheetInput").value = savedId;
             document.getElementById("targetSheetName").value = savedSheet;
 
             updateConnectionBadge();
             updateOpenSheetLink();
+            setConfigPanelState(shouldCollapse);
+        }
 
-            // Jika URL sudah tersimpan dan user pernah menutup panel, terapkan state collapse
-            if (savedUrl && savedCollapsed) {
-                setConfigPanelState(true);
+        function toggleConfigPanel() {
+            setConfigPanelState(!isConfigCollapsed);
+        }
+
+        function setConfigPanelState(collapsed) {
+            isConfigCollapsed = collapsed;
+            localStorage.setItem(STORAGE_KEY_COLLAPSED, String(collapsed));
+
+            const body = document.getElementById("configPanelBody");
+            const chevron = document.getElementById("configChevronIcon");
+            const label = document.getElementById("configToggleLabel");
+
+            if (collapsed) {
+                body.classList.add("hidden");
+                chevron.style.transform = "rotate(180deg)";
+                label.textContent = "Tampilkan";
+            } else {
+                body.classList.remove("hidden");
+                chevron.style.transform = "rotate(0deg)";
+                label.textContent = "Sembunyikan";
             }
+        }
+
+        function extractSpreadsheetId(input) {
+            const trimmed = input.trim();
+            if (!trimmed) return DEFAULT_SPREADSHEET_ID;
+            const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+            return match ? match[1] : trimmed;
+        }
+
+        function updateOpenSheetLink() {
+            const id = extractSpreadsheetId(document.getElementById("spreadsheetInput").value);
+            document.getElementById("headerOpenSheetBtn").href =
+                `https://docs.google.com/spreadsheets/d/${id}/edit?usp=sharing`;
+        }
+
+        function resetDefaultId() {
+            document.getElementById("spreadsheetInput").value = DEFAULT_SPREADSHEET_ID;
+            localStorage.setItem(STORAGE_KEY_SHEET_ID, DEFAULT_SPREADSHEET_ID);
+            updateOpenSheetLink();
+            showToast("info", "Spreadsheet ID Direset", "Menggunakan ID default KOMIT TERIMA GALON LE MIN SBY.");
+        }
+
+        function resetDefaultWebAppUrl() {
+            document.getElementById("appsScriptUrl").value = DEFAULT_WEBAPP_URL;
+            localStorage.setItem(STORAGE_KEY_URL, DEFAULT_WEBAPP_URL);
+            updateConnectionBadge();
+            showToast("info", "URL Apps Script Default Dipulihkan", "URL Web App default Anda telah dipasang kembali.");
+        }
+
+        function updateConnectionBadge() {
+            const url = document.getElementById("appsScriptUrl").value.trim();
+            const badge = document.getElementById("connectionStatusBadge");
+            if (url && url.startsWith("https://script.google.com/")) {
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> URL Web App Terpasang`;
+            } else {
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> URL Web App Kosong`;
+            }
+        }
+
+        function updateLastSyncTimestamp(labelPrefix) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const badge = document.getElementById("lastSyncBadge");
+            badge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200";
+            badge.textContent = `${labelPrefix}: ${timeStr} WIB`;
+        }
         }
 
         function toggleConfigPanel() {
@@ -1080,25 +1150,25 @@ function createJsonResponse(obj) {
         // =========================================================================
         // 5. KOMUNIKASI LANGSUNG KE GOOGLE APPS SCRIPT (doGet & CORS-SAFE doPost)
         // =========================================================================
-        async function testAndLoadFromSheet() {
-            const webAppUrl = document.getElementById("appsScriptUrl").value.trim();
+        async function testAndLoadFromSheet(isAutoSync = false) {
+            const inputUrl = document.getElementById("appsScriptUrl").value.trim();
+            const webAppUrl = inputUrl || DEFAULT_WEBAPP_URL;
+            if (!inputUrl) {
+                document.getElementById("appsScriptUrl").value = DEFAULT_WEBAPP_URL;
+                updateConnectionBadge();
+            }
+
             const spreadsheetId = extractSpreadsheetId(document.getElementById("spreadsheetInput").value);
             const sheetName = document.getElementById("targetSheetName").value.trim() || "Sheet1";
-
-            if (!webAppUrl) {
-                showToast("error", "URL Web App Belum Diisi", "Tempel URL Web App Google Apps Script (https://script.google.com/macros/s/.../exec) terlebih dahulu.");
-                document.getElementById("appsScriptUrl").focus();
-                return;
-            }
 
             const btn = document.getElementById("loadFromSheetBtn");
             const originalHtml = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Memuat...</span>`;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Menyinkronkan...</span>`;
             lucide.createIcons();
 
             try {
-                const queryUrl = `${webAppUrl}?spreadsheetId=${encodeURIComponent(spreadsheetId)}&sheetName=${encodeURIComponent(sheetName)}`;
+                const queryUrl = `${webAppUrl}?action=getData&spreadsheetId=${encodeURIComponent(spreadsheetId)}&sheetName=${encodeURIComponent(sheetName)}`;
                 const response = await fetch(queryUrl, {
                     method: "GET",
                     redirect: "follow"
@@ -1114,29 +1184,43 @@ function createJsonResponse(obj) {
                 }
 
                 if (Array.isArray(result.data) && result.data.length > 0) {
-                    storesData = result.data.map((row, idx) => ({
-                        row: row.rowNumber || (idx + 2),
-                        no: row.no ?? "",
-                        kodeToko: String(row.kodeToko || "").trim(),
-                        namaToko: row.namaToko ?? "",
-                        as: row.as ?? "",
-                        am: row.am ?? "",
-                        areaCns: row.areaCns ?? "",
-                        keterangan: row.keterangan ?? "",
-                        kota: row.kota ?? "",
-                        dc: row.dc ?? "",
-                        qty: (row.qty === null || row.qty === undefined) ? "" : row.qty,
-                        isModified: false
-                    }));
+                    // Petakan hasil berdasarkan KODE TOKO agar urutan & struktur 38 toko tetap terjaga mulus
+                    const remoteMap = {};
+                    result.data.forEach(item => {
+                        if (item.kodeToko) {
+                            remoteMap[String(item.kodeToko).trim().toUpperCase()] = item;
+                        }
+                    });
+
+                    storesData = storesData.map(localStore => {
+                        const remote = remoteMap[localStore.kodeToko.toUpperCase()];
+                        if (remote) {
+                            return {
+                                ...localStore,
+                                qty: (remote.qty === null || remote.qty === undefined) ? "" : remote.qty,
+                                isModified: false
+                            };
+                        }
+                        return { ...localStore, isModified: false };
+                    });
                 }
 
                 updateStats();
                 renderTable();
-                // Otomatis lipat panel konfigurasi setelah koneksi sukses agar tabel lebih lega
-                setConfigPanelState(true);
-                showToast("success", "Koneksi Berhasil & Data Dimuat", result.message || `Berhasil memuat ${storesData.length} baris terbaru dari Google Sheets.`);
+                updateLastSyncTimestamp("Sinkronisasi");
+
+                if (!isAutoSync) {
+                    showToast("success", "Data Terbaru Berhasil Dimuat", result.message || `Berhasil menyinkronkan ${storesData.length} toko dari Google Sheets.`);
+                }
             } catch (err) {
-                showToast("error", "Gagal Memuat dari Google Sheets", err.message);
+                if (isAutoSync) {
+                    // Fallback mulus ke 38 data toko bawaan tanpa mengganggu pengguna dengan banner error mencolok
+                    const badge = document.getElementById("lastSyncBadge");
+                    badge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200";
+                    badge.textContent = "Mode Offline / Data Master 38 Toko";
+                } else {
+                    showToast("error", "Gagal Memuat dari Google Sheets", err.message);
+                }
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = originalHtml;
@@ -1145,24 +1229,24 @@ function createJsonResponse(obj) {
         }
 
         async function replaceQtyToGoogleSheets() {
-            const webAppUrl = document.getElementById("appsScriptUrl").value.trim();
+            const inputUrl = document.getElementById("appsScriptUrl").value.trim();
+            const webAppUrl = inputUrl || DEFAULT_WEBAPP_URL;
+            if (!inputUrl) {
+                document.getElementById("appsScriptUrl").value = DEFAULT_WEBAPP_URL;
+                updateConnectionBadge();
+            }
+
             const spreadsheetId = extractSpreadsheetId(document.getElementById("spreadsheetInput").value);
             const sheetName = document.getElementById("targetSheetName").value.trim() || "Sheet1";
-
-            if (!webAppUrl) {
-                setConfigPanelState(false);
-                showToast("error", "URL Web App Belum Diisi", "Silakan isi URL Web App Google Apps Script pada Panel 1 terlebih dahulu.");
-                document.getElementById("appsScriptUrl").focus();
-                return;
-            }
 
             const btn = document.getElementById("replaceToSheetsBtn");
             const originalHtml = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menimpa Qty...</span>`;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menimpa Qty ke Sheets...</span>`;
             lucide.createIcons();
 
             const payload = {
+                action: "replaceQty",
                 spreadsheetId: spreadsheetId,
                 sheetName: sheetName,
                 updates: storesData.map(store => ({
@@ -1197,9 +1281,10 @@ function createJsonResponse(obj) {
 
                 updateStats();
                 renderTable();
+                updateLastSyncTimestamp("Tersimpan");
                 showToast(
                     "success",
-                    "Replace Qty ke Google Sheets Berhasil!",
+                    "Simpan / Replace Qty ke Google Sheets Berhasil!",
                     result.message || `Berhasil menimpa kolom Qty (Kolom J) untuk ${result.updatedCount || storesData.length} toko.`
                 );
             } catch (err) {
