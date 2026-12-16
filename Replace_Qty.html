@@ -155,6 +155,19 @@
                         </div>
                     </div>
 
+                    <!-- Input ID Spreadsheet Target -->
+                    <div class="lg:col-span-4">
+                        <label for="spreadsheetInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                            ID Spreadsheet Target
+                        </label>
+                        <div class="relative flex items-center">
+                            <input type="text" id="spreadsheetInput" value="1fbwIrh4cp6tu36Lvyla3qq1YtWX5N13qfvEWScBqZx4" placeholder="ID Spreadsheet Google Sheets" class="w-full pl-3.5 pr-9 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition outline-none font-mono text-slate-700">
+                            <button type="button" onclick="resetDefaultId()" title="Kembalikan ID Spreadsheet Default" class="absolute right-2.5 p-1 text-slate-400 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition cursor-pointer">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- Input Nama Sheet -->
                     <div class="lg:col-span-2">
                         <label for="targetSheetName" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
@@ -170,10 +183,15 @@
                         <span class="inline-flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg font-medium text-slate-700">
                             Range: <b>Sheet1!A2:J39</b>
                         </span>
-                        <span>POST CORS-Safe (<code class="text-slate-700">text/plain;charset=utf-8</code>) untuk domain <code class="text-slate-700">*.github.io</code></span>
+                        <span>Cadangan Lokal Browser Aktif (Auto-Save)</span>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="clearLocalQtyCache()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer" title="Hapus penyimpanan cadangan Qty di browser ini">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <span>Hapus Cache Lokal</span>
+                        </button>
+
                         <button type="button" onclick="copyAppsScriptCode()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300/80 transition cursor-pointer">
                             <i data-lucide="copy" class="w-3.5 h-3.5 text-emerald-600"></i>
                             <span>Salin Kode Apps Script</span>
@@ -502,14 +520,14 @@ function doGet(e) {
     var sheetName = (e && e.parameter && e.parameter.sheetName) ? e.parameter.sheetName : DEFAULT_SHEET_NAME;
 
     var ss = SpreadsheetApp.openById(spreadsheetId);
-    var sheet = ss.getSheetByName(sheetName);
+    var sheet = ss.getSheetByName(sheetName) || ss.getSheets()[0];
     if (!sheet) {
       return createJsonResponse({ status: "error", message: "Sheet '" + sheetName + "' tidak ditemukan." });
     }
 
     var lastRow = sheet.getLastRow();
     if (lastRow < 2) {
-      return createJsonResponse({ status: "success", data: [] });
+      return createJsonResponse({ status: "success", data: [], rows: [] });
     }
 
     var values = sheet.getRange(2, 1, lastRow - 1, 10).getValues();
@@ -536,6 +554,7 @@ function doGet(e) {
     return createJsonResponse({
       status: "success",
       data: rows,
+      rows: rows,
       message: "Berhasil memuat " + rows.length + " toko dari " + sheetName
     });
   } catch (err) {
@@ -554,7 +573,7 @@ function doPost(e) {
     var updates = payload.updates || [];
 
     var ss = SpreadsheetApp.openById(spreadsheetId);
-    var sheet = ss.getSheetByName(sheetName);
+    var sheet = ss.getSheetByName(sheetName) || ss.getSheets()[0];
     if (!sheet) {
       return createJsonResponse({ status: "error", message: "Sheet '" + sheetName + "' tidak ditemukan." });
     }
@@ -616,10 +635,12 @@ function createJsonResponse(obj) {
         // =========================================================================
         const DEFAULT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzoumA-blkJ0Xm1sN3m2igxlKEwNxC3_nyrld4zQBvXq7GH_Qkr5k_9oEQyW5RW7vgI3w/exec";
         const DEFAULT_SPREADSHEET_ID = "1fbwIrh4cp6tu36Lvyla3qq1YtWX5N13qfvEWScBqZx4";
-        const STORAGE_KEY_URL = "gh_lemin_sby_webapp_url_v2";
-        const STORAGE_KEY_SHEET_ID = "gh_lemin_sby_spreadsheet_id_v2";
-        const STORAGE_KEY_SHEET_NAME = "gh_lemin_sby_sheet_name_v2";
-        const STORAGE_KEY_COLLAPSED = "gh_lemin_sby_panel_collapsed_v2";
+        const STORAGE_KEY_URL = "gh_lemin_sby_webapp_url_v3";
+        const STORAGE_KEY_SHEET_ID = "gh_lemin_sby_spreadsheet_id_v3";
+        const STORAGE_KEY_SHEET_NAME = "gh_lemin_sby_sheet_name_v3";
+        const STORAGE_KEY_COLLAPSED = "gh_lemin_sby_panel_collapsed_v3";
+        const STORAGE_KEY_QTY_CACHE = "gh_lemin_sby_qty_cache_v3";
+        const STORAGE_KEY_MODIFIED_CACHE = "gh_lemin_sby_modified_v3";
 
         const INITIAL_38_STORES = [
             { row: 2,  no: 138, kodeToko: "T67H", namaToko: "IDM KRANGGAN", as: "APN", am: "ADN", areaCns: "CIPTA NIAGA SEMESTA PT. (BARSEL)", keterangan: "KOSONG", kota: "SURABAYA", dc: "DC GRESIK", qty: "" },
@@ -670,11 +691,12 @@ function createJsonResponse(obj) {
         let isConfigCollapsed = false;
 
         // =========================================================================
-        // 2. INISIALISASI, LOCALSTORAGE, AUTO-SYNC & PANEL COLLAPSE
+        // 2. INISIALISASI, LOCALSTORAGE PERSISTENCE, AUTO-SYNC & PANEL COLLAPSE
         // =========================================================================
         document.addEventListener("DOMContentLoaded", () => {
             lucide.createIcons();
             restoreSavedSettings();
+            loadQtyFromLocalCache();
             updateStats();
             renderTable();
 
@@ -700,9 +722,62 @@ function createJsonResponse(obj) {
                 localStorage.setItem(STORAGE_KEY_SHEET_NAME, name);
             });
 
-            // Auto-Sync: otomatis muat data Qty terbaru dari Google Sheets saat halaman dibuka
+            // Auto-Sync: coba muat data Qty terbaru dari Google Sheets saat halaman dibuka
             testAndLoadFromSheet(true);
         });
+
+        function saveQtyToLocalCache() {
+            try {
+                const qtyMap = {};
+                const modifiedCodes = [];
+                storesData.forEach(s => {
+                    if (s.qty !== "" && s.qty !== null && s.qty !== undefined) {
+                        qtyMap[s.kodeToko.toUpperCase()] = s.qty;
+                    }
+                    if (s.isModified) {
+                        modifiedCodes.push(s.kodeToko.toUpperCase());
+                    }
+                });
+                localStorage.setItem(STORAGE_KEY_QTY_CACHE, JSON.stringify(qtyMap));
+                localStorage.setItem(STORAGE_KEY_MODIFIED_CACHE, JSON.stringify(modifiedCodes));
+            } catch (e) {
+                console.warn("Gagal menyimpan cache lokal:", e);
+            }
+        }
+
+        function loadQtyFromLocalCache() {
+            try {
+                const rawQty = localStorage.getItem(STORAGE_KEY_QTY_CACHE);
+                const rawMod = localStorage.getItem(STORAGE_KEY_MODIFIED_CACHE);
+                const qtyMap = rawQty ? JSON.parse(rawQty) : {};
+                const modifiedSet = new Set(rawMod ? JSON.parse(rawMod) : []);
+
+                storesData = storesData.map(store => {
+                    const code = store.kodeToko.toUpperCase();
+                    const hasCachedVal = Object.prototype.hasOwnProperty.call(qtyMap, code);
+                    return {
+                        ...store,
+                        qty: hasCachedVal ? qtyMap[code] : "",
+                        isModified: modifiedSet.has(code)
+                    };
+                });
+            } catch (e) {
+                console.warn("Gagal membaca cache lokal:", e);
+            }
+        }
+
+        function clearLocalQtyCache() {
+            localStorage.removeItem(STORAGE_KEY_QTY_CACHE);
+            localStorage.removeItem(STORAGE_KEY_MODIFIED_CACHE);
+            storesData = INITIAL_38_STORES.map(item => ({
+                ...item,
+                qty: "",
+                isModified: false
+            }));
+            updateStats();
+            renderTable();
+            showToast("info", "Cache Lokal Dihapus", "Penyimpanan cadangan browser dibersihkan. Klik 'Muat Ulang Data dari Sheet' untuk mengambil data dari server.");
+        }
 
         function restoreSavedSettings() {
             const savedUrl = localStorage.getItem(STORAGE_KEY_URL);
@@ -747,7 +822,7 @@ function createJsonResponse(obj) {
         }
 
         function extractSpreadsheetId(input) {
-            const trimmed = input.trim();
+            const trimmed = (input || "").trim();
             if (!trimmed) return DEFAULT_SPREADSHEET_ID;
             const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
             return match ? match[1] : trimmed;
@@ -791,69 +866,6 @@ function createJsonResponse(obj) {
             const badge = document.getElementById("lastSyncBadge");
             badge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200";
             badge.textContent = `${labelPrefix}: ${timeStr} WIB`;
-        }
-        }
-
-        function toggleConfigPanel() {
-            setConfigPanelState(!isConfigCollapsed);
-        }
-
-        function setConfigPanelState(collapsed) {
-            isConfigCollapsed = collapsed;
-            localStorage.setItem(STORAGE_KEY_COLLAPSED, String(collapsed));
-
-            const body = document.getElementById("configPanelBody");
-            const chevron = document.getElementById("configChevronIcon");
-            const label = document.getElementById("configToggleLabel");
-
-            if (collapsed) {
-                body.classList.add("hidden");
-                chevron.style.transform = "rotate(180deg)";
-                label.textContent = "Tampilkan";
-            } else {
-                body.classList.remove("hidden");
-                chevron.style.transform = "rotate(0deg)";
-                label.textContent = "Sembunyikan";
-            }
-        }
-
-        function extractSpreadsheetId(input) {
-            const trimmed = input.trim();
-            if (!trimmed) return DEFAULT_SPREADSHEET_ID;
-            const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-            return match ? match[1] : trimmed;
-        }
-
-        function updateOpenSheetLink() {
-            const id = extractSpreadsheetId(document.getElementById("spreadsheetInput").value);
-            document.getElementById("headerOpenSheetBtn").href =
-                `https://docs.google.com/spreadsheets/d/${id}/edit?usp=sharing`;
-        }
-
-        function resetDefaultId() {
-            document.getElementById("spreadsheetInput").value = DEFAULT_SPREADSHEET_ID;
-            localStorage.setItem(STORAGE_KEY_SHEET_ID, DEFAULT_SPREADSHEET_ID);
-            updateOpenSheetLink();
-            showToast("info", "Spreadsheet ID Direset", "Menggunakan ID default KOMIT TERIMA GALON LE MIN SBY.");
-        }
-
-        function clearSavedUrl() {
-            document.getElementById("appsScriptUrl").value = "";
-            localStorage.removeItem(STORAGE_KEY_URL);
-            updateConnectionBadge();
-            showToast("info", "URL Web App Dihapus", "Silakan tempel URL Web App Google Apps Script yang baru.");
-        }
-
-        function updateConnectionBadge() {
-            const url = document.getElementById("appsScriptUrl").value.trim();
-            const badge = document.getElementById("connectionStatusBadge");
-            if (url && url.startsWith("https://script.google.com/")) {
-                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> URL Tersimpan`;
-            } else {
-                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200";
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> URL Web App Belum Diisi`;
-            }
         }
 
         // =========================================================================
@@ -968,6 +980,7 @@ function createJsonResponse(obj) {
                 store.qty = isNaN(parsed) ? trimmed : parsed;
             }
             store.isModified = true;
+            saveQtyToLocalCache();
 
             inputEl.classList.remove("border-slate-300", "border-emerald-400");
             inputEl.classList.add("border-amber-500", "ring-2", "ring-amber-200");
@@ -1050,7 +1063,6 @@ function createJsonResponse(obj) {
                 return;
             }
 
-            // Deteksi apakah baris pertama berformat pasangan KODE_TOKO + Qty (memiliki pemisah tab, koma, titik koma, atau spasi)
             const firstParts = lines[0].split(/[\t,;\s]+/).filter(Boolean);
             const isKeyValueMode = firstParts.length >= 2 && isNaN(Number(firstParts[0]));
 
@@ -1076,7 +1088,6 @@ function createJsonResponse(obj) {
                     }
                 });
             } else {
-                // Mode daftar angka Qty berurutan sesuai baris terfilter yang tampil di tabel
                 const filtered = getFilteredStores();
                 lines.forEach((line, idx) => {
                     if (idx < filtered.length) {
@@ -1091,13 +1102,14 @@ function createJsonResponse(obj) {
                 });
             }
 
+            saveQtyToLocalCache();
             closePasteModal();
             updateStats();
             renderTable();
             showToast(
                 "success",
                 "Tempel Massal Berhasil",
-                `Berhasil menerapkan nilai Qty pada ${updatedCount} baris toko. Klik "Replace Qty ke Google Sheets" untuk menyimpan.`
+                `Berhasil menerapkan nilai Qty pada ${updatedCount} baris toko (tersimpan di cache browser). Klik "Simpan / Replace Qty ke Google Sheets" untuk mengirim ke server.`
             );
         }
 
@@ -1128,6 +1140,7 @@ function createJsonResponse(obj) {
                 store.isModified = true;
             });
 
+            saveQtyToLocalCache();
             closeBulkSetModal();
             updateStats();
             renderTable();
@@ -1141,6 +1154,7 @@ function createJsonResponse(obj) {
                 store.isModified = true;
             });
 
+            saveQtyToLocalCache();
             closeBulkSetModal();
             updateStats();
             renderTable();
@@ -1179,20 +1193,28 @@ function createJsonResponse(obj) {
                 }
 
                 const result = await response.json();
-                if (result.status !== "success") {
-                    throw new Error(result.message || "Gagal membaca data dari Google Sheets.");
+                const remoteRows = Array.isArray(result.data)
+                    ? result.data
+                    : (Array.isArray(result.rows) ? result.rows : null);
+
+                if ((result.status !== "success" && result.status !== "ok") || !remoteRows) {
+                    throw new Error(result.message || "Respon server tidak sesuai format. Pastikan kode Apps Script terbaru sudah di-deploy.");
                 }
 
-                if (Array.isArray(result.data) && result.data.length > 0) {
-                    // Petakan hasil berdasarkan KODE TOKO agar urutan & struktur 38 toko tetap terjaga mulus
+                if (remoteRows.length > 0) {
                     const remoteMap = {};
-                    result.data.forEach(item => {
+                    remoteRows.forEach(item => {
                         if (item.kodeToko) {
                             remoteMap[String(item.kodeToko).trim().toUpperCase()] = item;
                         }
                     });
 
                     storesData = storesData.map(localStore => {
+                        // Jika auto-sync dan baris lokal memiliki perubahan yang belum dikirim ke server, pertahankan nilai lokal
+                        if (isAutoSync && localStore.isModified) {
+                            return localStore;
+                        }
+
                         const remote = remoteMap[localStore.kodeToko.toUpperCase()];
                         if (remote) {
                             return {
@@ -1203,6 +1225,9 @@ function createJsonResponse(obj) {
                         }
                         return { ...localStore, isModified: false };
                     });
+
+                    // Simpan hasil sinkronisasi terbaru ke cache lokal browser
+                    saveQtyToLocalCache();
                 }
 
                 updateStats();
@@ -1213,13 +1238,13 @@ function createJsonResponse(obj) {
                     showToast("success", "Data Terbaru Berhasil Dimuat", result.message || `Berhasil menyinkronkan ${storesData.length} toko dari Google Sheets.`);
                 }
             } catch (err) {
-                if (isAutoSync) {
-                    // Fallback mulus ke 38 data toko bawaan tanpa mengganggu pengguna dengan banner error mencolok
-                    const badge = document.getElementById("lastSyncBadge");
-                    badge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200";
-                    badge.textContent = "Mode Offline / Data Master 38 Toko";
-                } else {
-                    showToast("error", "Gagal Memuat dari Google Sheets", err.message);
+                // PENTING: Jangan pernah mereset storesData atau cache lokal saat gagal konek!
+                const badge = document.getElementById("lastSyncBadge");
+                badge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200";
+                badge.textContent = "Mode Lokal (Tersimpan di Browser)";
+
+                if (!isAutoSync) {
+                    showToast("error", "Gagal Memuat dari Google Sheets (Data Lokal Aman)", err.message);
                 }
             } finally {
                 btn.disabled = false;
@@ -1235,6 +1260,9 @@ function createJsonResponse(obj) {
                 document.getElementById("appsScriptUrl").value = DEFAULT_WEBAPP_URL;
                 updateConnectionBadge();
             }
+
+            // Pastikan cadangan lokal selalu tersimpan sebelum mengirim ke server
+            saveQtyToLocalCache();
 
             const spreadsheetId = extractSpreadsheetId(document.getElementById("spreadsheetInput").value);
             const sheetName = document.getElementById("targetSheetName").value.trim() || "Sheet1";
@@ -1256,7 +1284,6 @@ function createJsonResponse(obj) {
             };
 
             try {
-                // Menggunakan text/plain;charset=utf-8 agar tidak memicu preflight OPTIONS CORS di GitHub Pages
                 const response = await fetch(webAppUrl, {
                     method: "POST",
                     redirect: "follow",
@@ -1271,13 +1298,14 @@ function createJsonResponse(obj) {
                 }
 
                 const result = await response.json();
-                if (result.status !== "success") {
+                if (result.status !== "success" && result.status !== "ok") {
                     throw new Error(result.message || "Gagal memperbarui kolom Qty di Google Sheets.");
                 }
 
                 storesData.forEach(s => {
                     s.isModified = false;
                 });
+                saveQtyToLocalCache();
 
                 updateStats();
                 renderTable();
@@ -1285,13 +1313,13 @@ function createJsonResponse(obj) {
                 showToast(
                     "success",
                     "Simpan / Replace Qty ke Google Sheets Berhasil!",
-                    result.message || `Berhasil menimpa kolom Qty (Kolom J) untuk ${result.updatedCount || storesData.length} toko.`
+                    result.message || `Berhasil menimpa kolom Qty (Kolom J) untuk ${result.updatedCount || result.updated || storesData.length} toko.`
                 );
             } catch (err) {
                 showToast(
                     "error",
-                    "Gagal Mengirim ke Google Sheets",
-                    `${err.message} (Pastikan Web App Apps Script di-deploy dengan akses 'Anyone').`
+                    "Gagal Mengirim ke Google Sheets (Data Tetap Aman di Browser)",
+                    `${err.message} (Pastikan Web App Apps Script di-deploy ulang sebagai New Version dengan akses 'Anyone').`
                 );
             } finally {
                 btn.disabled = false;
@@ -1301,11 +1329,28 @@ function createJsonResponse(obj) {
         }
 
         // =========================================================================
-        // 6. EKSPOR / SALIN FILE INDEX.HTML UNTUK GITHUB PAGES & MODAL PANDUAN
+        // 6. EKSPOR / SALIN FILE INDEX.HTML BERSIH UNTUK GITHUB PAGES
         // =========================================================================
         function getCleanIndexHtmlContent() {
-            // Mengambil seluruh dokumen HTML saat ini untuk diunduh/disalin ke GitHub
-            return "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const clonedDoc = document.documentElement.cloneNode(true);
+
+            // Bersihkan isi tbody dinamis dan kembalikan state awal elemen UI agar file bersih
+            const clonedTbody = clonedDoc.querySelector("#storeTableBody");
+            if (clonedTbody) clonedTbody.innerHTML = "";
+
+            const clonedToast = clonedDoc.querySelector("#toastBanner");
+            if (clonedToast) clonedToast.classList.add("hidden");
+
+            const clonedSyncBadge = clonedDoc.querySelector("#lastSyncBadge");
+            if (clonedSyncBadge) {
+                clonedSyncBadge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200";
+                clonedSyncBadge.textContent = "Belum sinkronisasi";
+            }
+
+            const clonedConfigBody = clonedDoc.querySelector("#configPanelBody");
+            if (clonedConfigBody) clonedConfigBody.classList.remove("hidden");
+
+            return "<!DOCTYPE html>\n" + clonedDoc.outerHTML;
         }
 
         function downloadIndexHtml() {
