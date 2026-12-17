@@ -136,14 +136,48 @@
       </div>
 
       <!-- TAB 2: Resume Monitoring -->
-      <div id="tabResume" class="hidden space-y-3">
+      <div id="tabResume" class="hidden space-y-4">
+
+        <!-- TABEL 1: Resume Progres per AM -->
         <div class="bg-white rounded-2xl border border-slate-200 card-shadow overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex items-center justify-between">
             <div>
-              <h3 class="text-sm font-extrabold text-slate-900">Resume Progres per AM & AS</h3>
-              <p class="text-[11px] text-slate-500">Klik judul kolom untuk mengurutkan, atau klik baris area untuk melihat tokonya</p>
+              <h3 class="text-sm font-extrabold text-slate-900">Resume Progres per AM</h3>
+              <p class="text-[11px] text-slate-500">Klik baris AM untuk melihat daftar toko di bawah area tersebut</p>
             </div>
             <span id="overallPctBadge" class="text-xs font-extrabold bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-full">0%</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-indigo-950 text-white text-[11px] uppercase select-none">
+                  <th onclick="toggleResumeAmSort('am')" class="py-2.5 px-3 cursor-pointer hover:bg-indigo-900 transition">
+                    <div class="flex items-center gap-1"><span>Area Manager (AM)</span><span id="sortAmIcon_am" class="text-[10px] text-indigo-300">▲</span></div>
+                  </th>
+                  <th onclick="toggleResumeAmSort('total')" class="py-2.5 px-2 text-center cursor-pointer hover:bg-indigo-900 transition">
+                    <div class="flex items-center justify-center gap-1"><span>Total</span><span id="sortAmIcon_total" class="text-[10px] text-slate-400">⇅</span></div>
+                  </th>
+                  <th onclick="toggleResumeAmSort('sudah')" class="py-2.5 px-2 text-center cursor-pointer hover:bg-indigo-900 transition">
+                    <div class="flex items-center justify-center gap-1"><span>Sudah / OK</span><span id="sortAmIcon_sudah" class="text-[10px] text-slate-400">⇅</span></div>
+                  </th>
+                  <th onclick="toggleResumeAmSort('belum')" class="py-2.5 px-2 text-center cursor-pointer hover:bg-indigo-900 transition">
+                    <div class="flex items-center justify-center gap-1"><span>Belum</span><span id="sortAmIcon_belum" class="text-[10px] text-slate-400">⇅</span></div>
+                  </th>
+                  <th onclick="toggleResumeAmSort('pct')" class="py-2.5 px-3 text-right cursor-pointer hover:bg-indigo-900 transition">
+                    <div class="flex items-center justify-end gap-1"><span>Progres</span><span id="sortAmIcon_pct" class="text-[10px] text-slate-400">⇅</span></div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="resumeAmTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TABEL 2: Resume Progres per AM & AS -->
+        <div class="bg-white rounded-2xl border border-slate-200 card-shadow overflow-hidden">
+          <div class="p-4 border-b border-slate-100">
+            <h3 class="text-sm font-extrabold text-slate-900">Resume Progres per AM & AS</h3>
+            <p class="text-[11px] text-slate-500">Klik judul kolom untuk mengurutkan, atau klik baris area untuk melihat tokonya</p>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -170,6 +204,7 @@
             </table>
           </div>
         </div>
+
       </div>
 
     </div>
@@ -189,6 +224,8 @@
     let scopedStores = [];
     let resumeSortKey = 'as';
     let resumeSortAsc = true;
+    let resumeAmSortKey = 'am';
+    let resumeAmSortAsc = true;
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -284,6 +321,7 @@
 
         updateKPI();
         populateFilters();
+        renderResumeAmTable();
         renderResumeTable();
         renderStoreList();
       } catch (err) {
@@ -366,6 +404,100 @@
         : 'py-2.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
     }
 
+    /* ==================== RESUME PER AM ==================== */
+    function toggleResumeAmSort(key) {
+      if (resumeAmSortKey === key) {
+        resumeAmSortAsc = !resumeAmSortAsc;
+      } else {
+        resumeAmSortKey = key;
+        resumeAmSortAsc = (key === 'am');
+      }
+      renderResumeAmTable();
+    }
+
+    function updateResumeAmSortIcons() {
+      const keys = ['am', 'total', 'sudah', 'belum', 'pct'];
+      keys.forEach(k => {
+        const el = document.getElementById('sortAmIcon_' + k);
+        if (!el) return;
+        if (k === resumeAmSortKey) {
+          el.textContent = resumeAmSortAsc ? '▲' : '▼';
+          el.className = 'text-[10px] text-indigo-300';
+        } else {
+          el.textContent = '⇅';
+          el.className = 'text-[10px] text-slate-400';
+        }
+      });
+    }
+
+    function renderResumeAmTable() {
+      updateResumeAmSortIcons();
+      const tbody = document.getElementById('resumeAmTableBody');
+      const groups = {};
+
+      scopedStores.forEach(s => {
+        const key = s.am || '(Tanpa AM)';
+        if (!groups[key]) {
+          groups[key] = { am: key, rawAm: s.am || '', total: 0, sudah: 0, belum: 0, pct: 0 };
+        }
+        groups[key].total += 1;
+        if (s.status === 'Belum Isi') {
+          groups[key].belum += 1;
+        } else {
+          groups[key].sudah += 1;
+        }
+      });
+
+      const rows = Object.values(groups).map(r => {
+        r.pct = r.total > 0 ? (r.sudah / r.total) * 100 : 0;
+        return r;
+      });
+
+      rows.sort((a, b) => {
+        let cmp = 0;
+        if (resumeAmSortKey === 'am') {
+          cmp = a.am.localeCompare(b.am);
+        } else {
+          cmp = (a[resumeAmSortKey] - b[resumeAmSortKey]) || a.am.localeCompare(b.am);
+        }
+        return resumeAmSortAsc ? cmp : -cmp;
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">Tidak ada data AM</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const pct = Math.round(r.pct);
+        const barColor = pct === 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-indigo-500' : 'bg-amber-500';
+        const safeAm = r.rawAm.replace(/'/g, "\\'");
+        return `
+          <tr onclick="jumpToAM('${safeAm}')" class="hover:bg-indigo-50/70 cursor-pointer transition">
+            <td class="py-2.5 px-3 font-bold text-slate-900">${r.am}</td>
+            <td class="py-2.5 px-2 text-center font-semibold">${r.total}</td>
+            <td class="py-2.5 px-2 text-center font-bold text-emerald-600">${r.sudah}</td>
+            <td class="py-2.5 px-2 text-center font-bold text-red-600">${r.belum}</td>
+            <td class="py-2.5 px-3 text-right">
+              <div class="font-extrabold text-slate-800">${pct}%</div>
+              <div class="w-16 h-1.5 bg-slate-200 rounded-full ml-auto mt-1 overflow-hidden">
+                <div class="h-full ${barColor}" style="width: ${pct}%"></div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function jumpToAM(am) {
+      document.getElementById('filterAM').value = am;
+      updateASDropdown();
+      document.getElementById('filterAS').value = '';
+      switchTab('list');
+      renderStoreList();
+    }
+
+    /* ==================== RESUME PER AM & AS ==================== */
     function toggleResumeSort(key) {
       if (resumeSortKey === key) {
         resumeSortAsc = !resumeSortAsc;
@@ -432,8 +564,10 @@
       tbody.innerHTML = rows.map(r => {
         const pct = Math.round(r.pct);
         const barColor = pct === 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-indigo-500' : 'bg-amber-500';
+        const safeAm = (r.am || '').replace(/'/g, "\\'");
+        const safeAs = (r.as || '').replace(/'/g, "\\'");
         return `
-          <tr onclick="jumpToArea('${r.am}', '${r.as}')" class="hover:bg-indigo-50/70 cursor-pointer transition">
+          <tr onclick="jumpToArea('${safeAm}', '${safeAs}')" class="hover:bg-indigo-50/70 cursor-pointer transition">
             <td class="py-2.5 px-3">
               <div class="font-bold text-slate-900">${r.as}</div>
               <div class="text-[10px] text-slate-500">AM: ${r.am}</div>
