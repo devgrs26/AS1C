@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Monitoring Display Rokok - Cabang Gresik</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; }
+    .card-shadow { box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08); }
+    .loader { border: 3px solid #e2e8f0; border-top: 3px solid #2563eb; border-radius: 50%; width: 20px; height: 20px; animation: spin 0.8s linear infinite; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="text-slate-800 pb-14">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div>
+        <span class="inline-block text-[10px] font-bold tracking-wider uppercase bg-indigo-500/25 text-indigo-200 border border-indigo-400/30 px-2 py-0.5 rounded-full mb-1">Portal Pengawasan • Cabang Gresik</span>
+        <h1 class="text-lg font-extrabold tracking-tight leading-tight">Monitoring Display Rokok</h1>
+      </div>
+      <div id="headerActions" class="hidden flex items-center gap-2">
+        <button onclick="loadAllData()" title="Refresh Data" class="p-2.5 bg-white/10 hover:bg-white/20 rounded-xl transition">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </button>
+        <button onclick="logout()" class="px-3 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/30 text-xs font-bold rounded-xl transition">
+          Keluar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-5">
+
+    <!-- Login Card -->
+    <div id="loginSection" class="max-w-md mx-auto bg-white rounded-2xl p-6 card-shadow border border-slate-200 space-y-4 mt-4">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-2xl mx-auto flex items-center justify-center mb-2">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        </div>
+        <h2 class="text-base font-extrabold text-slate-900">Verifikasi Akses Pengawas</h2>
+        <p class="text-xs text-slate-500">Silakan masukkan NIK Anda untuk melanjutkan.</p>
+      </div>
+
+      <form id="loginForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">NIK Pengawas</label>
+          <input type="text" id="loginNik" required placeholder="Masukkan NIK Anda..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm uppercase focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+        <button type="submit" id="loginBtn" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition">
+          <span>Masuk ke Portal</span>
+        </button>
+      </form>
+      <div id="loginError" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 p-3 rounded-xl text-center"></div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboardSection" class="hidden space-y-4">
+
+      <!-- User Info Bar -->
+      <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="text-[11px] text-slate-400 font-medium">Login Sebagai</div>
+          <div class="text-sm font-extrabold text-slate-900" id="userNamaDisp">-</div>
+          <div class="flex items-center gap-2 mt-1.5">
+            <span id="userJabatanBadge" class="text-xs font-extrabold px-3 py-0.5 rounded-full bg-indigo-100 text-indigo-700"></span>
+            <span id="userScopeText" class="text-xs text-slate-500 font-medium"></span>
+          </div>
+        </div>
+        <div id="exportPptGroup" class="hidden w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-amber-50 border border-amber-300 p-2 rounded-xl">
+          <select id="exportPptAmSelect" class="w-full sm:w-auto sm:max-w-[210px] px-2.5 py-2 bg-white border border-amber-200 rounded-lg text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="">Semua AM (0 Valid)</option>
+          </select>
+          <button id="btnExportPpt" onclick="exportValidToPpt()" class="w-full sm:w-auto justify-center px-3.5 py-2 bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 text-xs font-extrabold rounded-lg shadow-xs flex items-center gap-1.5 transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>Download PPTX</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards (3 Kartu: Total, Valid (OK), Belum Isi) -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 card-shadow">
+          <div class="text-[11px] text-slate-500 font-semibold">Total Toko</div>
+          <div class="text-xl font-extrabold text-slate-900 mt-0.5" id="statTotal">0</div>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-emerald-200 card-shadow">
+          <div class="text-[11px] text-emerald-600 font-semibold">Sudah / OK</div>
+          <div class="text-xl font-extrabold text-emerald-700 mt-0.5" id="statValid">0</div>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-red-200 card-shadow">
+          <div class="text-[11px] text-red-600 font-semibold">Belum Isi</div>
+          <div class="text-xl font-extrabold text-red-700 mt-0.5" id="statBelum">0</div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="grid grid-cols-2 bg-slate-200/80 p-1 rounded-xl">
+        <button id="tabBtnList" onclick="switchTab('list')" class="py-2.5 text-xs font-bold rounded-lg bg-white text-indigo-700 shadow-xs transition">
+          1. Daftar Toko & Foto
+        </button>
+        <button id="tabBtnResume" onclick="switchTab('resume')" class="py-2.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">
+          2. Resume Monitoring
+        </button>
+      </div>
+
+      <!-- TAB 1: Daftar Toko & Foto -->
+      <div id="tabList" class="space-y-3">
+        <!-- Filters -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 card-shadow space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <select id="filterAM" onchange="onFilterAMChange()" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold outline-none">
+              <option value="">Semua AM</option>
+            </select>
+            <select id="filterAS" onchange="renderStoreList()" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold outline-none">
+              <option value="">Semua AS</option>
+            </select>
+            <select id="filterStatus" onchange="renderStoreList()" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold outline-none">
+              <option value="">Semua Status</option>
+              <option value="VALID (OK)">✅ VALID (OK)</option>
+              <option value="Belum Isi">❌ Belum Isi</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="filterSearch" oninput="renderStoreList()" placeholder="Cari kode atau nama toko..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500" />
+            <button onclick="resetFilters()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl shrink-0">Reset</button>
+          </div>
+        </div>
+
+        <!-- Store Cards Container -->
+        <div id="storeListContainer" class="space-y-3"></div>
+      </div>
+
+      <!-- TAB 2: Resume Monitoring -->
+      <div id="tabResume" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 card-shadow overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Resume Progres per AM & AS</h3>
+              <p class="text-[11px] text-slate-500">Klik judul kolom untuk mengurutkan, atau klik baris area untuk melihat tokonya</p>
+            </div>
+            <span id="overallPctBadge" class="text-xs font-extrabold bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-full">0%</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-900 text-white text-[11px] uppercase select-none">
+                  <th onclick="toggleResumeSort('as')" class="py-2.5 px-3 cursor-pointer hover:bg-slate-800 transition">
+                    <div class="flex items-center gap-1"><span>AM / AS</span><span id="sortIcon_as" class="text-[10px] text-indigo-300">▲</span></div>
+                  </th>
+                  <th onclick="toggleResumeSort('total')" class="py-2.5 px-2 text-center cursor-pointer hover:bg-slate-800 transition">
+                    <div class="flex items-center justify-center gap-1"><span>Total</span><span id="sortIcon_total" class="text-[10px] text-slate-400">⇅</span></div>
+                  </th>
+                  <th onclick="toggleResumeSort('sudah')" class="py-2.5 px-2 text-center cursor-pointer hover:bg-slate-800 transition">
+                    <div class="flex items-center justify-center gap-1"><span>Sudah / OK</span><span id="sortIcon_sudah" class="text-[10px] text-slate-400">⇅</span></div>
+                  </th>
+                  <th onclick="toggleResumeSort('belum')" class="py-2.5 px-2 text-center cursor-pointer hover:bg-slate-800 transition">
+                    <div class="flex items-center justify-center gap-1"><span>Belum</span><span id="sortIcon_belum" class="text-[10px] text-slate-400">⇅</span></div>
+                  </th>
+                  <th onclick="toggleResumeSort('pct')" class="py-2.5 px-3 text-right cursor-pointer hover:bg-slate-800 transition">
+                    <div class="flex items-center justify-end gap-1"><span>Progres</span><span id="sortIcon_pct" class="text-[10px] text-slate-400">⇅</span></div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="resumeTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Image Zoom Modal -->
+  <div id="imgModal" onclick="this.classList.add('hidden'); this.classList.remove('flex');" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-3">
+    <img id="zoomedImg" class="max-h-[90vh] max-w-full rounded-xl shadow-2xl" alt="Foto Display Full" />
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyaalJKftvueKCIXgGfBl6f9mWyWjYpdBizo7TiKVMpHQStg_BsKrwHhk94YbuVFzzv/exec';
+    const FULL_ACCESS_ROLES = ['DEV', 'DBM', 'BM'];
+    const ALLOWED_VALIDATOR_ROLES = ['AM', 'DEV', 'DBM', 'BM'];
+
+    let currentUser = null;
+    let scopedStores = [];
+    let resumeSortKey = 'as';
+    let resumeSortAsc = true;
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nik = document.getElementById('loginNik').value.trim().toUpperCase();
+      if (!nik) return;
+
+      const btn = document.getElementById('loginBtn');
+      const errBox = document.getElementById('loginError');
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerHTML = '<div class="loader"></div><span>Memverifikasi NIK...</span>';
+
+      try {
+        const res = await fetch(`${API_URL}?action=checkUser&nik=${encodeURIComponent(nik)}`);
+        const json = await res.json();
+
+        if (json.status === 'success' && json.found) {
+          const role = (json.user.jabatan || '').toUpperCase();
+          if (!ALLOWED_VALIDATOR_ROLES.includes(role)) {
+            errBox.textContent = `Akses ditolak. Jabatan "${role}" tidak memiliki akses ke portal monitoring.`;
+            errBox.classList.remove('hidden');
+            return;
+          }
+          currentUser = json.user;
+          document.getElementById('loginSection').classList.add('hidden');
+          document.getElementById('dashboardSection').classList.remove('hidden');
+          document.getElementById('headerActions').classList.remove('hidden');
+
+          document.getElementById('userNamaDisp').textContent = `${currentUser.nama} (${currentUser.nik})`;
+          document.getElementById('userJabatanBadge').textContent = currentUser.jabatan;
+
+          const btnExport = document.getElementById('exportPptGroup');
+          if (FULL_ACCESS_ROLES.includes(currentUser.jabatan)) {
+            document.getElementById('userScopeText').textContent = 'Akses Penuh (Semua Area)';
+            btnExport.classList.remove('hidden');
+          } else if (currentUser.jabatan === 'AM') {
+            document.getElementById('userScopeText').textContent = 'Area Manager';
+            btnExport.classList.add('hidden');
+          } else {
+            document.getElementById('userScopeText').textContent = 'Area Supervisor';
+            btnExport.classList.add('hidden');
+          }
+
+          await loadAllData();
+        } else {
+          errBox.textContent = 'NIK tidak ditemukan di Master_User atau tidak memiliki akses.';
+          errBox.classList.remove('hidden');
+        }
+      } catch (err) {
+        errBox.textContent = 'Gagal terhubung ke server: ' + err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Masuk ke Portal</span>';
+      }
+    });
+
+    function logout() {
+      currentUser = null;
+      scopedStores = [];
+      document.getElementById('dashboardSection').classList.add('hidden');
+      document.getElementById('headerActions').classList.add('hidden');
+      document.getElementById('exportPptGroup').classList.add('hidden');
+      document.getElementById('loginSection').classList.remove('hidden');
+      document.getElementById('loginNik').value = '';
+    }
+
+    async function loadAllData() {
+      const container = document.getElementById('storeListContainer');
+      container.innerHTML = '<div class="bg-white p-8 rounded-2xl text-center text-xs text-slate-500 flex flex-col items-center gap-2"><div class="loader"></div><span>Menyinkronkan data toko...</span></div>';
+
+      try {
+        const res = await fetch(`${API_URL}?action=init`);
+        const json = await res.json();
+        if (json.status !== 'success') throw new Error(json.message);
+
+        const rawStores = json.stores || [];
+        const userNameUpper = currentUser.nama.toUpperCase();
+
+        // Normalisasi: setiap toko yang sudah input dianggap VALID (OK)
+        const normalizedStores = rawStores.map(s => ({
+          ...s,
+          status: s.status === 'Belum Isi' ? 'Belum Isi' : 'VALID (OK)'
+        }));
+
+        if (FULL_ACCESS_ROLES.includes(currentUser.jabatan)) {
+          scopedStores = normalizedStores;
+        } else if (currentUser.jabatan === 'AM') {
+          scopedStores = normalizedStores.filter(s => s.am.toUpperCase() === userNameUpper);
+        } else {
+          scopedStores = [];
+        }
+
+        updateKPI();
+        populateFilters();
+        renderResumeTable();
+        renderStoreList();
+      } catch (err) {
+        container.innerHTML = `<div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-2xl text-xs">Error: ${err.message}</div>`;
+      }
+    }
+
+    function updateKPI() {
+      const total = scopedStores.length;
+      const valid = scopedStores.filter(s => s.status !== 'Belum Isi').length;
+      const belum = scopedStores.filter(s => s.status === 'Belum Isi').length;
+      const pct = total > 0 ? Math.round((valid / total) * 100) : 0;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statValid').textContent = valid;
+      document.getElementById('statBelum').textContent = belum;
+      document.getElementById('overallPctBadge').textContent = `${pct}% Selesai (${valid}/${total})`;
+    }
+
+    function populateFilters() {
+      const amSelect = document.getElementById('filterAM');
+      const uniqueAM = [...new Set(scopedStores.map(s => s.am))].sort();
+      amSelect.innerHTML = '<option value="">Semua AM</option>' + uniqueAM.map(am => `<option value="${am}">${am}</option>`).join('');
+
+      const exportAmSelect = document.getElementById('exportPptAmSelect');
+      if (exportAmSelect) {
+        const totalValidAll = scopedStores.filter(s => s.status === 'VALID (OK)').length;
+        const amOptions = uniqueAM.map(am => {
+          const validCount = scopedStores.filter(s => s.am === am && s.status === 'VALID (OK)').length;
+          return `<option value="${am}">${am} (${validCount} OK)</option>`;
+        }).join('');
+        exportAmSelect.innerHTML = `<option value="">Semua AM (${totalValidAll} OK)</option>` + amOptions;
+      }
+
+      if (currentUser.jabatan === 'AM' && uniqueAM.length === 1) {
+        amSelect.value = uniqueAM[0];
+      }
+      updateASDropdown();
+    }
+
+    function onFilterAMChange() {
+      const selectedAM = document.getElementById('filterAM').value;
+      const exportAmSelect = document.getElementById('exportPptAmSelect');
+      if (exportAmSelect) exportAmSelect.value = selectedAM;
+      updateASDropdown();
+      renderStoreList();
+    }
+
+    function updateASDropdown() {
+      const selectedAM = document.getElementById('filterAM').value;
+      const asSelect = document.getElementById('filterAS');
+      const filteredByAM = selectedAM ? scopedStores.filter(s => s.am === selectedAM) : scopedStores;
+      const uniqueAS = [...new Set(filteredByAM.map(s => s.as))].sort();
+
+      asSelect.innerHTML = '<option value="">Semua AS</option>' + uniqueAS.map(as => `<option value="${as}">${as}</option>`).join('');
+      if (currentUser.jabatan === 'AS' && uniqueAS.length === 1) {
+        asSelect.value = uniqueAS[0];
+      }
+    }
+
+    function resetFilters() {
+      if (FULL_ACCESS_ROLES.includes(currentUser.jabatan)) document.getElementById('filterAM').value = '';
+      updateASDropdown();
+      if (currentUser.jabatan !== 'AS') document.getElementById('filterAS').value = '';
+      document.getElementById('filterStatus').value = '';
+      document.getElementById('filterSearch').value = '';
+      renderStoreList();
+    }
+
+    function switchTab(tab) {
+      const isList = tab === 'list';
+      document.getElementById('tabList').classList.toggle('hidden', !isList);
+      document.getElementById('tabResume').classList.toggle('hidden', isList);
+
+      document.getElementById('tabBtnList').className = isList
+        ? 'py-2.5 text-xs font-bold rounded-lg bg-white text-indigo-700 shadow-xs transition'
+        : 'py-2.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('tabBtnResume').className = !isList
+        ? 'py-2.5 text-xs font-bold rounded-lg bg-white text-indigo-700 shadow-xs transition'
+        : 'py-2.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
+    }
+
+    function toggleResumeSort(key) {
+      if (resumeSortKey === key) {
+        resumeSortAsc = !resumeSortAsc;
+      } else {
+        resumeSortKey = key;
+        resumeSortAsc = (key === 'as');
+      }
+      renderResumeTable();
+    }
+
+    function updateResumeSortIcons() {
+      const keys = ['as', 'total', 'sudah', 'belum', 'pct'];
+      keys.forEach(k => {
+        const el = document.getElementById('sortIcon_' + k);
+        if (!el) return;
+        if (k === resumeSortKey) {
+          el.textContent = resumeSortAsc ? '▲' : '▼';
+          el.className = 'text-[10px] text-indigo-300';
+        } else {
+          el.textContent = '⇅';
+          el.className = 'text-[10px] text-slate-400';
+        }
+      });
+    }
+
+    function renderResumeTable() {
+      updateResumeSortIcons();
+      const tbody = document.getElementById('resumeTableBody');
+      const groups = {};
+
+      scopedStores.forEach(s => {
+        const key = `${s.am}|||${s.as}`;
+        if (!groups[key]) {
+          groups[key] = { am: s.am, as: s.as, total: 0, sudah: 0, belum: 0, pct: 0 };
+        }
+        groups[key].total += 1;
+        if (s.status === 'Belum Isi') {
+          groups[key].belum += 1;
+        } else {
+          groups[key].sudah += 1;
+        }
+      });
+
+      const rows = Object.values(groups).map(r => {
+        r.pct = r.total > 0 ? (r.sudah / r.total) * 100 : 0;
+        return r;
+      });
+
+      rows.sort((a, b) => {
+        let cmp = 0;
+        if (resumeSortKey === 'as') {
+          cmp = a.as.localeCompare(b.as) || a.am.localeCompare(b.am);
+        } else {
+          cmp = (a[resumeSortKey] - b[resumeSortKey]) || a.as.localeCompare(b.as);
+        }
+        return resumeSortAsc ? cmp : -cmp;
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">Tidak ada data area</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const pct = Math.round(r.pct);
+        const barColor = pct === 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-indigo-500' : 'bg-amber-500';
+        return `
+          <tr onclick="jumpToArea('${r.am}', '${r.as}')" class="hover:bg-indigo-50/70 cursor-pointer transition">
+            <td class="py-2.5 px-3">
+              <div class="font-bold text-slate-900">${r.as}</div>
+              <div class="text-[10px] text-slate-500">AM: ${r.am}</div>
+            </td>
+            <td class="py-2.5 px-2 text-center font-semibold">${r.total}</td>
+            <td class="py-2.5 px-2 text-center font-bold text-emerald-600">${r.sudah}</td>
+            <td class="py-2.5 px-2 text-center font-bold text-red-600">${r.belum}</td>
+            <td class="py-2.5 px-3 text-right">
+              <div class="font-extrabold text-slate-800">${pct}%</div>
+              <div class="w-16 h-1.5 bg-slate-200 rounded-full ml-auto mt-1 overflow-hidden">
+                <div class="h-full ${barColor}" style="width: ${pct}%"></div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function jumpToArea(am, as) {
+      document.getElementById('filterAM').value = am;
+      updateASDropdown();
+      document.getElementById('filterAS').value = as;
+      switchTab('list');
+      renderStoreList();
+    }
+
+    function renderStoreList() {
+      const amVal = document.getElementById('filterAM').value;
+      const asVal = document.getElementById('filterAS').value;
+      const statusVal = document.getElementById('filterStatus').value;
+      const qVal = document.getElementById('filterSearch').value.trim().toLowerCase();
+
+      const filtered = scopedStores.filter(s => {
+        if (amVal && s.am !== amVal) return false;
+        if (asVal && s.as !== asVal) return false;
+        if (statusVal && s.status !== statusVal) return false;
+        if (qVal && !s.kode_toko.toLowerCase().includes(qVal) && !s.nama_toko.toLowerCase().includes(qVal)) return false;
+        return true;
+      });
+
+      const orderMap = { 'Belum Isi': 1, 'VALID (OK)': 2 };
+      filtered.sort((a, b) => (orderMap[a.status] || 9) - (orderMap[b.status] || 9) || a.kode_toko.localeCompare(b.kode_toko));
+
+      const container = document.getElementById('storeListContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-xs text-slate-500">Tidak ada toko yang sesuai dengan filter.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(s => {
+        if (s.status === 'Belum Isi') {
+          return `
+            <div class="bg-white rounded-2xl p-4 border-l-4 border-l-red-500 border border-slate-200 card-shadow flex items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold bg-slate-100 text-slate-800 px-2 py-0.5 rounded">${s.kode_toko}</span>
+                  <span class="text-[11px] font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">❌ Belum Isi</span>
+                </div>
+                <h4 class="font-bold text-sm text-slate-900 mt-1">${s.nama_toko}</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5">AM: ${s.am} • AS: ${s.as} • Modis: ${s.modis}</p>
+              </div>
+            </div>
+          `;
+        }
+
+        const d = s.data;
+        let imgSrc = d.foto;
+        const matchId = d.foto.match(/id=([a-zA-Z0-9_-]+)/);
+        if (matchId) {
+          imgSrc = `https://drive.google.com/thumbnail?id=${matchId[1]}&sz=w1000`;
+        }
+
+        return `
+          <div class="bg-white rounded-2xl p-4 border-l-4 border-l-emerald-500 border border-slate-200 card-shadow space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-extrabold bg-slate-900 text-white px-2 py-0.5 rounded">${s.kode_toko}</span>
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✅ VALID (OK)</span>
+                  <span class="text-[11px] font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded">Merk: ${d.merk}</span>
+                </div>
+                <h4 class="font-bold text-sm text-slate-900 mt-1.5">${s.nama_toko}</h4>
+                <p class="text-[11px] text-slate-500">AM: ${s.am} • AS: ${s.as} • Modis: ${s.modis}</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+              <div class="relative group cursor-pointer" onclick="openImgModal('${imgSrc}')">
+                <img src="${imgSrc}" alt="Foto ${s.kode_toko}" class="w-full h-48 object-cover rounded-xl border border-slate-200 bg-slate-100" />
+                <span class="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] font-semibold px-2 py-1 rounded-lg">Ketuk untuk perbesar</span>
+              </div>
+
+              <div class="space-y-2 text-xs">
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-1">
+                  <div><span class="text-slate-400">Penginput:</span> <strong>${d.nama_penginput}</strong> (${d.jabatan_penginput} - ${d.nik_penginput})</div>
+                  <div><span class="text-slate-400">Waktu Input:</span> <strong>${d.timestamp}</strong></div>
+                  <div><a href="${d.foto}" target="_blank" class="text-indigo-600 font-semibold hover:underline">Buka File Asli di Google Drive ↗</a></div>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-xl text-emerald-900 space-y-1">
+                  <div class="font-bold">Status: Otomatis Valid (OK)</div>
+                  <div class="text-[11px]">Waktu: ${d.timestamp_validasi || d.timestamp}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openImgModal(src) {
+      const modal = document.getElementById('imgModal');
+      document.getElementById('zoomedImg').src = src;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function getImageDimensions(dataUrl) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve({ width: img.naturalWidth || img.width, height: img.naturalHeight || img.height });
+        img.onerror = () => reject(new Error('Failed to read image dimensions'));
+        img.src = dataUrl;
+      });
+    }
+
+    function loadImageViaCanvas(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            const w = img.naturalWidth || img.width;
+            const h = img.naturalHeight || img.height;
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve({
+              dataUrl: canvas.toDataURL('image/jpeg', 0.94),
+              width: w,
+              height: h
+            });
+          } catch (err) {
+            reject(err);
+          }
+        };
+        img.onerror = () => reject(new Error('Image load failed'));
+        img.src = url;
+      });
+    }
+
+    async function fetchDriveImageBase64(fileId) {
+      try {
+        const res = await fetch(`${API_URL}?action=getImage&id=${encodeURIComponent(fileId)}`);
+        if (res.ok) {
+          const json = await res.json();
+          if (json.status === 'success' && json.base64) {
+            const dims = await getImageDimensions(json.base64);
+            return { dataUrl: json.base64, width: dims.width, height: dims.height };
+          }
+        }
+      } catch (e) {}
+
+      const candidateUrls = [
+        `https://lh3.googleusercontent.com/d/${fileId}=w1600`,
+        `https://drive.google.com/thumbnail?id=${fileId}&sz=w1600`
+      ];
+
+      for (const url of candidateUrls) {
+        try {
+          return await loadImageViaCanvas(url);
+        } catch (e) {}
+      }
+
+      throw new Error('CORS blocked by Google Drive');
+    }
+
+    async function exportValidToPpt() {
+      if (!currentUser || !FULL_ACCESS_ROLES.includes(currentUser.jabatan)) {
+        alert('Akses ditolak. Fitur Export PPTX hanya tersedia untuk DEV, DBM, dan BM.');
+        return;
+      }
+
+      const exportAmEl = document.getElementById('exportPptAmSelect');
+      const amVal = exportAmEl ? exportAmEl.value : document.getElementById('filterAM').value;
+      const filterAmVal = document.getElementById('filterAM').value;
+      const asVal = (amVal === filterAmVal) ? document.getElementById('filterAS').value : '';
+
+      const validStores = scopedStores.filter(s => {
+        if (s.status !== 'VALID (OK)') return false;
+        if (amVal && s.am !== amVal) return false;
+        if (asVal && s.as !== asVal) return false;
+        return true;
+      }).sort((a, b) => a.kode_toko.localeCompare(b.kode_toko));
+
+      if (validStores.length === 0) {
+        alert(amVal
+          ? `Belum ada toko berstatus VALID (OK) untuk AM ${amVal}.`
+          : 'Belum ada toko berstatus VALID (OK) untuk di-export.');
+        return;
+      }
+
+      const btn = document.getElementById('btnExportPpt');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+
+      try {
+        const pptx = new PptxGenJS();
+        pptx.layout = 'LAYOUT_WIDE';
+
+        for (let i = 0; i < validStores.length; i++) {
+          const s = validStores[i];
+          btn.innerHTML = `<div class="loader"></div><span>Membuat Slide ${i + 1}/${validStores.length}...</span>`;
+
+          const slide = pptx.addSlide();
+
+          slide.addShape(pptx.ShapeType.roundRect, {
+            x: 2.41, y: 0.08, w: 8.15, h: 0.35,
+            fill: { color: 'FFFF00' },
+            line: { color: 'D97706', width: 0.5 }
+          });
+          slide.addText('VALIDASI BACKWALL ROKOK SAMPOERNA', {
+            x: 2.41, y: 0.08, w: 8.15, h: 0.35,
+            align: 'center', valign: 'middle',
+            fontFace: 'Calibri', fontSize: 14, bold: true, color: '000000'
+          });
+
+          slide.addShape(pptx.ShapeType.rect, {
+            x: 0.49, y: 0.54, w: 12.23, h: 5.39,
+            fill: { color: 'F8FAFC' },
+            line: { color: 'CBD5E1', width: 1 }
+          });
+
+          let imgObj = null;
+          const matchId = (s.data && s.data.foto) ? s.data.foto.match(/(?:id=|\/d\/)([a-zA-Z0-9_-]+)/) : null;
+          if (matchId) {
+            try {
+              imgObj = await fetchDriveImageBase64(matchId[1]);
+            } catch (e) {
+              console.warn('Gagal muat gambar untuk ' + s.kode_toko, e);
+            }
+          }
+
+          if (imgObj && imgObj.dataUrl) {
+            const boxX = 0.52;
+            const boxY = 0.57;
+            const boxW = 12.17;
+            const boxH = 5.33;
+
+            const ratio = Math.min(boxW / imgObj.width, boxH / imgObj.height);
+            const drawW = imgObj.width * ratio;
+            const drawH = imgObj.height * ratio;
+            const centerX = boxX + (boxW - drawW) / 2;
+            const centerY = boxY + (boxH - drawH) / 2;
+
+            slide.addImage({
+              data: imgObj.dataUrl,
+              x: centerX,
+              y: centerY,
+              w: drawW,
+              h: drawH
+            });
+          } else {
+            slide.addText(`Foto tidak dapat dimuat otomatis (${s.data ? s.data.foto : '-'})`, {
+              x: 0.49, y: 0.54, w: 12.23, h: 5.39,
+              align: 'center', valign: 'middle',
+              fontFace: 'Calibri', fontSize: 12, color: '64748B'
+            });
+          }
+
+          const rows = [
+            [
+              { text: 'KODE TOKO', options: { bold: true, fill: { color: 'E2E8F0' } } },
+              { text: s.kode_toko || '-', options: { bold: true } }
+            ],
+            [
+              { text: 'NAMA TOKO', options: { bold: true, fill: { color: 'E2E8F0' } } },
+              { text: s.nama_toko || '-', options: { bold: true } }
+            ],
+            [
+              { text: 'KODE MODIS', options: { bold: true, fill: { color: 'E2E8F0' } } },
+              { text: s.modis || '-', options: { bold: true } }
+            ]
+          ];
+
+          slide.addTable(rows, {
+            x: 1.24, y: 6.12,
+            colW: [1.36, 3.15],
+            rowH: [0.36, 0.36, 0.36],
+            fontFace: 'Calibri',
+            fontSize: 11,
+            color: '000000',
+            valign: 'middle',
+            border: { type: 'solid', color: '000000', pt: 1 }
+          });
+        }
+
+        const today = new Date().toISOString().slice(0, 10);
+        const suffix = amVal ? `_${amVal.replace(/\s+/g, '_')}` : '_GRS';
+        await pptx.writeFile({ fileName: `Validasi_Backwall${suffix}_${today}.pptx` });
+      } catch (err) {
+        alert('Gagal membuat file PPTX: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+  </script>
+</body>
+</html>
