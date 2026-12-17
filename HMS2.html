@@ -62,23 +62,34 @@
     <div id="dashboardSection" class="hidden space-y-4">
 
       <!-- User Info Bar -->
-      <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <div class="text-[11px] text-slate-400 font-medium">Login Sebagai</div>
-          <div class="text-sm font-extrabold text-slate-900" id="userNamaDisp">-</div>
-          <div class="flex items-center gap-2 mt-1.5">
-            <span id="userJabatanBadge" class="text-xs font-extrabold px-3 py-0.5 rounded-full bg-indigo-100 text-indigo-700"></span>
-            <span id="userScopeText" class="text-xs text-slate-500 font-medium"></span>
+      <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-200 flex flex-col gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <div class="text-[11px] text-slate-400 font-medium">Login Sebagai</div>
+            <div class="text-sm font-extrabold text-slate-900" id="userNamaDisp">-</div>
+            <div class="flex items-center gap-2 mt-1.5">
+              <span id="userJabatanBadge" class="text-xs font-extrabold px-3 py-0.5 rounded-full bg-indigo-100 text-indigo-700"></span>
+              <span id="userScopeText" class="text-xs text-slate-500 font-medium"></span>
+            </div>
           </div>
         </div>
-        <div id="exportPptGroup" class="hidden w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-amber-50 border border-amber-300 p-2 rounded-xl">
-          <select id="exportPptAmSelect" class="w-full sm:w-auto sm:max-w-[210px] px-2.5 py-2 bg-white border border-amber-200 rounded-lg text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-amber-500">
-            <option value="">Semua AM (0 Valid)</option>
-          </select>
-          <button id="btnExportPpt" onclick="exportValidToPpt()" class="w-full sm:w-auto justify-center px-3.5 py-2 bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 text-xs font-extrabold rounded-lg shadow-xs flex items-center gap-1.5 transition shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            <span>Download PPTX</span>
-          </button>
+
+        <!-- Export PPTX Panel (Khusus DEV / DBM / BM) -->
+        <div id="exportPptGroup" class="hidden w-full flex flex-col gap-2 bg-amber-50 border border-amber-300 p-2.5 rounded-xl">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <select id="exportPptAmSelect" class="w-full sm:w-auto sm:min-w-[170px] px-2.5 py-2 bg-white border border-amber-200 rounded-lg text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="">Semua AM (0 Valid)</option>
+            </select>
+            <input type="datetime-local" id="exportPptSince" title="Kosongkan untuk semua, atau pilih mulai jam submit" class="w-full sm:w-auto flex-1 px-2.5 py-2 bg-white border border-amber-200 rounded-lg text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-amber-500" />
+            <button id="btnExportPpt" onclick="exportValidToPpt()" class="w-full sm:w-auto justify-center px-3.5 py-2 bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 text-xs font-extrabold rounded-lg shadow-xs flex items-center gap-1.5 transition shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <span>Download PPTX</span>
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between text-[10px] text-amber-900 px-0.5 gap-2">
+            <span>Filter waktu: hanya submit <strong>&ge; jam terpilih</strong> (kosongkan = semua)</span>
+            <button type="button" onclick="setLastExportTime()" class="font-bold underline hover:text-amber-700 shrink-0">Pakai Waktu Terakhir</button>
+          </div>
         </div>
       </div>
 
@@ -305,7 +316,7 @@
         const rawStores = json.stores || [];
         const userNameUpper = currentUser.nama.toUpperCase();
 
-        // Normalisasi: setiap toko yang sudah input dianggap VALID (OK)
+        // Normalisasi: setiap toko yang sudah input otomatis VALID (OK)
         const normalizedStores = rawStores.map(s => ({
           ...s,
           status: s.status === 'Belum Isi' ? 'Belum Isi' : 'VALID (OK)'
@@ -748,6 +759,37 @@
       throw new Error('CORS blocked by Google Drive');
     }
 
+    // Ubah string timestamp dari Sheets (dd/MM/yyyy HH:mm:ss atau ISO) menjadi objek Date
+    function parseSubmitTime(ts) {
+      if (!ts) return null;
+      if (ts instanceof Date) return ts;
+      const str = String(ts).trim();
+
+      const m = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (m) {
+        return new Date(
+          Number(m[3]),
+          Number(m[2]) - 1,
+          Number(m[1]),
+          Number(m[4]),
+          Number(m[5]),
+          Number(m[6] || 0)
+        );
+      }
+
+      const d = new Date(str);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function setLastExportTime() {
+      const last = localStorage.getItem('last_pptx_export_time');
+      if (!last) {
+        alert('Belum ada riwayat download PPTX sebelumnya di perangkat ini.');
+        return;
+      }
+      document.getElementById('exportPptSince').value = last;
+    }
+
     async function exportValidToPpt() {
       if (!currentUser || !FULL_ACCESS_ROLES.includes(currentUser.jabatan)) {
         alert('Akses ditolak. Fitur Export PPTX hanya tersedia untuk DEV, DBM, dan BM.');
@@ -759,17 +801,27 @@
       const filterAmVal = document.getElementById('filterAM').value;
       const asVal = (amVal === filterAmVal) ? document.getElementById('filterAS').value : '';
 
+      const sinceVal = document.getElementById('exportPptSince').value;
+      const sinceDate = sinceVal ? new Date(sinceVal) : null;
+
       const validStores = scopedStores.filter(s => {
         if (s.status !== 'VALID (OK)') return false;
         if (amVal && s.am !== amVal) return false;
         if (asVal && s.as !== asVal) return false;
+
+        if (sinceDate) {
+          const submitDate = parseSubmitTime(s.data && s.data.timestamp);
+          if (!submitDate || submitDate < sinceDate) return false;
+        }
         return true;
       }).sort((a, b) => a.kode_toko.localeCompare(b.kode_toko));
 
       if (validStores.length === 0) {
-        alert(amVal
-          ? `Belum ada toko berstatus VALID (OK) untuk AM ${amVal}.`
-          : 'Belum ada toko berstatus VALID (OK) untuk di-export.');
+        alert(sinceVal
+          ? `Tidak ada toko baru yang disubmit mulai ${sinceVal.replace('T', ' ')} ke atas.`
+          : (amVal
+            ? `Belum ada toko berstatus VALID (OK) untuk AM ${amVal}.`
+            : 'Belum ada toko berstatus VALID (OK) untuk di-export.'));
         return;
       }
 
@@ -868,9 +920,15 @@
           });
         }
 
-        const today = new Date().toISOString().slice(0, 10);
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const localIso = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        localStorage.setItem('last_pptx_export_time', localIso);
+
+        const today = now.toISOString().slice(0, 10);
         const suffix = amVal ? `_${amVal.replace(/\s+/g, '_')}` : '_GRS';
-        await pptx.writeFile({ fileName: `Validasi_Backwall${suffix}_${today}.pptx` });
+        const timeSuffix = sinceVal ? `_mulai_${sinceVal.replace(/[:T]/g, '-')}` : '';
+        await pptx.writeFile({ fileName: `Validasi_Backwall${suffix}${timeSuffix}_${today}.pptx` });
       } catch (err) {
         alert('Gagal membuat file PPTX: ' + err.message);
       } finally {
