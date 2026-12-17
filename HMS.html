@@ -3,157 +3,172 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Input Display Rokok Backwall - Cabang Gresik</title>
+  <title>Input Display Rokok Sampoerna - Cabang Gresik</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; }
     .card-shadow { box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08); }
-    .loader { border: 3px solid #e2e8f0; border-top: 3px solid #2563eb; border-radius: 50%; width: 22px; height: 22px; animation: spin 0.8s linear infinite; }
+    .loader { border: 3px solid #e2e8f0; border-top: 3px solid #2563eb; border-radius: 50%; width: 20px; height: 20px; animation: spin 0.8s linear infinite; }
     @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
   </style>
 </head>
 <body class="text-slate-800 pb-12">
 
+  <!-- Header -->
   <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white sticky top-0 z-30 shadow-md">
     <div class="max-w-lg mx-auto px-4 py-4 flex items-center justify-between">
       <div>
-        <span class="inline-block text-[10px] font-bold tracking-wider uppercase bg-blue-500/20 text-blue-200 border border-blue-400/30 px-2 py-0.5 rounded-full mb-1">Cabang Gresik (G305)</span>
+        <span class="inline-block text-[10px] font-bold tracking-wider uppercase bg-blue-500/20 text-blue-200 border border-blue-400/30 px-2 py-0.5 rounded-full mb-1">Cabang Gresik (G305) • Backwall Sampoerna</span>
         <h1 class="text-lg font-extrabold tracking-tight leading-tight">Pendataan Display Rokok</h1>
-        <p class="text-xs text-slate-300">Form Input Tim Toko (Backwall)</p>
       </div>
-      <button onclick="fetchStores()" title="Refresh Data Toko" class="p-2.5 bg-white/10 hover:bg-white/20 active:scale-95 rounded-xl transition">
-        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-      </button>
+      <div id="headerActions" class="hidden flex items-center gap-2">
+        <button onclick="fetchStores()" title="Refresh Data Toko" class="p-2.5 bg-white/10 hover:bg-white/20 active:scale-95 rounded-xl transition">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </button>
+        <button onclick="logout()" class="px-3 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/30 text-xs font-bold rounded-xl transition">
+          Keluar
+        </button>
+      </div>
     </div>
   </header>
 
   <main class="max-w-lg mx-auto px-4 pt-5 space-y-4">
-    <div id="syncBanner" class="bg-blue-50 border border-blue-200 text-blue-800 px-3.5 py-2.5 rounded-xl text-xs flex items-center gap-2.5">
-      <div class="loader shrink-0"></div>
-      <span>Memuat daftar toko dari server Google Sheets...</span>
+
+    <!-- Login Card (NIK Terdaftar Master_User) -->
+    <div id="loginSection" class="bg-white rounded-2xl p-6 card-shadow border border-slate-200 space-y-4 mt-2">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl mx-auto flex items-center justify-center mb-2">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        </div>
+        <h2 class="text-base font-extrabold text-slate-900">Login Penginput</h2>
+        <p class="text-xs text-slate-500">Silakan masukkan NIK Anda untuk melanjutkan.</p>
+      </div>
+
+      <form id="loginForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">NIK Penginput <span class="text-red-500">*</span></label>
+          <input type="text" id="loginNik" required placeholder="Masukkan NIK Anda..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm uppercase focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+        <button type="submit" id="loginBtn" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition">
+          <span>Masuk ke Form Pendataan</span>
+        </button>
+      </form>
+      <div id="loginError" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 p-3 rounded-xl text-center"></div>
     </div>
 
-    <form id="inputForm" class="bg-white rounded-2xl p-5 card-shadow border border-slate-200/80 space-y-5">
-      <div class="space-y-3">
-        <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
-          <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">1</span>
-          <h2 class="font-bold text-sm text-slate-900">Identitas Penginput</h2>
-        </div>
+    <!-- Form Section (Tampil Setelah Login Berhasil) -->
+    <div id="formSection" class="hidden space-y-4">
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">NIK Penginput <span class="text-red-500">*</span></label>
-            <input type="text" id="nikInput" required placeholder="Contoh: 2021045" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Jabatan <span class="text-red-500">*</span></label>
-            <select id="jabatanInput" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition">
-              <option value="">-- Pilih Jabatan --</option>
-              <option value="CIF">CIF</option>
-              <option value="SSL">SSL</option>
-              <option value="SJL">SJL</option>
-            </select>
-          </div>
-        </div>
-
+      <!-- Info User Login & Scope Area -->
+      <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-200 flex items-center justify-between gap-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
-          <input type="text" id="namaInput" required placeholder="Ketik nama lengkap Anda" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm uppercase focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition" />
+          <div class="text-[11px] text-slate-400 font-medium">Penginput Terverifikasi</div>
+          <div class="text-sm font-extrabold text-slate-900" id="loggedUserNama">-</div>
+          <div class="text-[11px] text-blue-600 font-semibold mt-0.5" id="loggedUserScope">-</div>
         </div>
+        <span id="loggedUserJabatan" class="text-xs font-extrabold px-3 py-1 rounded-full bg-blue-100 text-blue-700"></span>
       </div>
 
-      <div class="space-y-3">
-        <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
-          <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">2</span>
-          <h2 class="font-bold text-sm text-slate-900">Pilih Toko (Belum Terisi)</h2>
-        </div>
+      <!-- Status Koneksi & Progres Area -->
+      <div id="syncBanner" class="bg-blue-50 border border-blue-200 text-blue-800 px-3.5 py-2.5 rounded-xl text-xs flex items-center gap-2.5">
+        <div class="loader shrink-0"></div>
+        <span>Memuat daftar toko...</span>
+      </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Cari Kode / Nama Toko <span class="text-red-500">*</span></label>
-          <input type="text" id="storeSearch" placeholder="Ketik kode (mis. T101) atau nama toko..." autocomplete="off" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition" />
-          <div id="storeDropdown" class="hidden mt-1.5 max-h-52 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg divide-y divide-slate-100"></div>
-        </div>
+      <!-- Form Card -->
+      <form id="inputForm" class="bg-white rounded-2xl p-5 card-shadow border border-slate-200/80 space-y-5">
 
-        <div id="selectedStoreCard" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1.5">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span id="dispKode" class="inline-block text-xs font-extrabold bg-emerald-600 text-white px-2 py-0.5 rounded"></span>
-              <h3 id="dispNama" class="font-bold text-sm text-slate-900 mt-1"></h3>
+        <!-- Step 1: Pilih Toko -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+            <h2 class="font-bold text-sm text-slate-900">Pilih Toko (Khusus Backwall Sampoerna)</h2>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Cari Kode / Nama Toko <span class="text-red-500">*</span></label>
+            <input type="text" id="storeSearch" placeholder="Ketik kode (mis. T101) atau nama toko..." autocomplete="off" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
+            <div id="storeDropdown" class="hidden mt-1.5 max-h-56 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg divide-y divide-slate-100"></div>
+            <p id="scopeHintText" class="text-[11px] text-slate-400 mt-1">Hanya menampilkan daftar toko di bawah supervisi Anda.</p>
+          </div>
+
+          <!-- Info Toko Terpilih -->
+          <div id="selectedStoreCard" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span id="dispKode" class="inline-block text-xs font-extrabold bg-emerald-600 text-white px-2 py-0.5 rounded"></span>
+                <h3 id="dispNama" class="font-bold text-sm text-slate-900 mt-1"></h3>
+              </div>
+              <button type="button" onclick="clearSelectedStore()" class="text-xs text-red-600 font-semibold hover:underline">Ganti</button>
             </div>
-            <button type="button" onclick="clearSelectedStore()" class="text-xs text-red-600 font-semibold hover:underline">Ganti</button>
+            <div class="grid grid-cols-2 gap-1 text-xs text-slate-600 pt-1 border-t border-emerald-200/70">
+              <div><span class="text-slate-400">AM:</span> <strong id="dispAM" class="text-slate-800"></strong></div>
+              <div><span class="text-slate-400">AS:</span> <strong id="dispAS" class="text-slate-800"></strong></div>
+              <div><span class="text-slate-400">Modis:</span> <strong id="dispModis" class="text-slate-800"></strong></div>
+              <div><span class="text-slate-400">Backwall:</span> <strong class="text-blue-700">Sampoerna</strong></div>
+            </div>
           </div>
-          <div class="grid grid-cols-2 gap-1 text-xs text-slate-600 pt-1 border-t border-emerald-200/70">
-            <div><span class="text-slate-400">AM:</span> <strong id="dispAM" class="text-slate-800"></strong></div>
-            <div><span class="text-slate-400">AS:</span> <strong id="dispAS" class="text-slate-800"></strong></div>
-            <div class="col-span-2"><span class="text-slate-400">Modis:</span> <strong id="dispModis" class="text-slate-800"></strong></div>
+        </div>
+
+        <!-- Step 2: Foto Display Backwall Sampoerna -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+            <h2 class="font-bold text-sm text-slate-900">Foto Display Backwall Sampoerna</h2>
+          </div>
+
+          <!-- Contoh Foto Asli Backwall Sampoerna -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800">Contoh Foto Backwall Sampoerna</span>
+              <span class="text-[10px] font-bold bg-red-600 text-white px-2 py-0.5 rounded-full">Wajib Tampak Utuh</span>
+            </div>
+
+            <div class="rounded-xl overflow-hidden border border-slate-300 bg-white shadow-xs">
+              <img src="contoh_backwall.jpg" alt="Contoh Foto Backwall Sampoerna" class="w-full max-h-64 object-contain mx-auto block" />
+            </div>
+
+            <ul class="text-[11px] text-slate-600 space-y-1 list-disc pl-4">
+              <li>Ambil foto tegak lurus dari depan area kasir hingga seluruh rak <strong>Backwall Sampoerna</strong> terlihat jelas.</li>
+            </ul>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="flex flex-col items-center justify-center gap-1.5 py-3.5 px-3 bg-blue-50 hover:bg-blue-100 border-2 border-dashed border-blue-300 rounded-xl cursor-pointer text-blue-700 transition">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span class="text-xs font-bold">Ambil Kamera</span>
+              <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleImageSelect(event)" />
+            </label>
+
+            <label class="flex flex-col items-center justify-center gap-1.5 py-3.5 px-3 bg-slate-50 hover:bg-slate-100 border-2 border-dashed border-slate-300 rounded-xl cursor-pointer text-slate-700 transition">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span class="text-xs font-bold">Pilih Galeri</span>
+              <input type="file" id="galleryInput" accept="image/*" class="hidden" onchange="handleImageSelect(event)" />
+            </label>
+          </div>
+
+          <!-- Preview Foto Bersih (Tanpa Watermark) -->
+          <div id="previewContainer" class="hidden space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-emerald-700">✓ Foto siap dikirim</span>
+              <button type="button" onclick="resetPhoto()" class="text-xs text-red-600 font-semibold hover:underline">Hapus Foto</button>
+            </div>
+            <img id="watermarkedPreview" class="w-full rounded-xl border border-slate-300 shadow-sm" alt="Preview Foto" />
           </div>
         </div>
-      </div>
 
-      <div class="space-y-3">
-        <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
-          <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">3</span>
-          <h2 class="font-bold text-sm text-slate-900">Merk Display Backwall</h2>
-        </div>
+        <!-- Submit Button -->
+        <button type="submit" id="submitBtn" class="w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-md shadow-blue-600/20 flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed">
+          <span>Kirim Data Backwall Sampoerna</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </button>
 
-        <div class="grid grid-cols-3 gap-2.5">
-          <label class="cursor-pointer">
-            <input type="radio" name="merkBackwall" value="Sampoerna" required class="peer sr-only" />
-            <div class="text-center py-3 px-2 rounded-xl border-2 border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 transition">Sampoerna</div>
-          </label>
-          <label class="cursor-pointer">
-            <input type="radio" name="merkBackwall" value="Djarum" class="peer sr-only" />
-            <div class="text-center py-3 px-2 rounded-xl border-2 border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 transition">Djarum</div>
-          </label>
-          <label class="cursor-pointer">
-            <input type="radio" name="merkBackwall" value="Gudang Garam" class="peer sr-only" />
-            <div class="text-center py-3 px-2 rounded-xl border-2 border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 transition">Gudang Garam</div>
-          </label>
-        </div>
-      </div>
-
-      <div class="space-y-3">
-        <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
-          <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">4</span>
-          <h2 class="font-bold text-sm text-slate-900">Foto Display Backwall</h2>
-        </div>
-
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center space-y-2">
-          <p class="text-xs font-bold text-slate-700">Contoh Foto Backwall yang Benar:</p>
-          <img src="contoh_backwall.jpg" alt="Contoh Foto Backwall" class="w-full max-h-60 object-contain rounded-lg mx-auto border border-slate-300 bg-white" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <label class="flex flex-col items-center justify-center gap-1.5 py-3.5 px-3 bg-blue-50 hover:bg-blue-100 border-2 border-dashed border-blue-300 rounded-xl cursor-pointer text-blue-700 transition">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            <span class="text-xs font-bold">Ambil Kamera</span>
-            <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleImageSelect(event)" />
-          </label>
-
-          <label class="flex flex-col items-center justify-center gap-1.5 py-3.5 px-3 bg-slate-50 hover:bg-slate-100 border-2 border-dashed border-slate-300 rounded-xl cursor-pointer text-slate-700 transition">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-            <span class="text-xs font-bold">Pilih Galeri</span>
-            <input type="file" id="galleryInput" accept="image/*" class="hidden" onchange="handleImageSelect(event)" />
-          </label>
-        </div>
-
-        <div id="previewContainer" class="hidden space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-emerald-700">✓ Foto siap dikirim</span>
-            <button type="button" onclick="resetPhoto()" class="text-xs text-red-600 font-semibold hover:underline">Hapus Foto</button>
-          </div>
-          <img id="watermarkedPreview" class="w-full rounded-xl border border-slate-300 shadow-sm" alt="Preview Foto" />
-        </div>
-      </div>
-
-      <button type="submit" id="submitBtn" class="w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-md shadow-blue-600/20 flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed">
-        <span>Kirim Data Pendataan</span>
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-      </button>
-    </form>
+      </form>
+    </div>
   </main>
 
+  <!-- Modal Notifikasi -->
   <div id="modalOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
       <div id="modalIcon" class="w-12 h-12 rounded-full mx-auto flex items-center justify-center"></div>
@@ -167,25 +182,110 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyaalJKftvueKCIXgGfBl6f9mWyWjYpdBizo7TiKVMpHQStg_BsKrwHhk94YbuVFzzv/exec';
+    const FULL_ACCESS_ROLES = ['DEV', 'DBM', 'BM'];
+    const ALLOWED_INPUT_ROLES = ['AS', 'AM', 'DEV', 'DBM', 'BM'];
 
-    let allStores = [];
+    let currentUser = null;
+    let scopedStores = [];
     let selectedStore = null;
     let rawImageFile = null;
     let finalBase64Image = null;
 
+    // Login Handler (AS / AM / DBM / BM / DEV dari Master_User)
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nik = document.getElementById('loginNik').value.trim().toUpperCase();
+      if (!nik) return;
+
+      const btn = document.getElementById('loginBtn');
+      const errBox = document.getElementById('loginError');
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerHTML = '<div class="loader"></div><span>Memverifikasi NIK...</span>';
+
+      try {
+        const res = await fetch(`${API_URL}?action=checkUser&nik=${encodeURIComponent(nik)}`);
+        const json = await res.json();
+
+        if (json.status === 'success' && json.found) {
+          const role = (json.user.jabatan || '').toUpperCase();
+          if (!ALLOWED_INPUT_ROLES.includes(role)) {
+            errBox.textContent = `Akses ditolak. Jabatan "${role}" tidak diizinkan menginput.`;
+            errBox.classList.remove('hidden');
+            return;
+          }
+
+          currentUser = json.user;
+          document.getElementById('loginSection').classList.add('hidden');
+          document.getElementById('formSection').classList.remove('hidden');
+          document.getElementById('headerActions').classList.remove('hidden');
+
+          document.getElementById('loggedUserNama').textContent = `${currentUser.nama} (${currentUser.nik})`;
+          document.getElementById('loggedUserJabatan').textContent = role;
+
+          if (FULL_ACCESS_ROLES.includes(role)) {
+            document.getElementById('loggedUserScope').textContent = 'Akses Penuh • Semua Area Cabang Gresik';
+            document.getElementById('scopeHintText').textContent = 'Menampilkan seluruh toko di semua area.';
+          } else if (role === 'AM') {
+            document.getElementById('loggedUserScope').textContent = `Area Manager: ${currentUser.nama}`;
+            document.getElementById('scopeHintText').textContent = 'Hanya menampilkan daftar toko di bawah area Anda.';
+          } else {
+            document.getElementById('loggedUserScope').textContent = `Area Supervisor: ${currentUser.nama}`;
+            document.getElementById('scopeHintText').textContent = 'Hanya menampilkan daftar toko di bawah supervisi Anda.';
+          }
+
+          await fetchStores();
+        } else {
+          errBox.textContent = 'NIK tidak terdaftar di Master_User. Hanya user terdaftar yang dapat masuk.';
+          errBox.classList.remove('hidden');
+        }
+      } catch (err) {
+        errBox.textContent = 'Gagal terhubung ke server: ' + err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Masuk ke Form Pendataan</span>';
+      }
+    });
+
+    function logout() {
+      currentUser = null;
+      scopedStores = [];
+      clearSelectedStore();
+      resetPhoto();
+      document.getElementById('formSection').classList.add('hidden');
+      document.getElementById('headerActions').classList.add('hidden');
+      document.getElementById('loginSection').classList.remove('hidden');
+      document.getElementById('loginNik').value = '';
+    }
+
     async function fetchStores() {
+      if (!currentUser) return;
       const banner = document.getElementById('syncBanner');
       banner.className = 'bg-blue-50 border border-blue-200 text-blue-800 px-3.5 py-2.5 rounded-xl text-xs flex items-center gap-2.5';
-      banner.innerHTML = '<div class="loader shrink-0"></div><span>Memuat daftar toko dari server Google Sheets...</span>';
+      banner.innerHTML = '<div class="loader shrink-0"></div><span>Memuat daftar toko...</span>';
 
       try {
         const res = await fetch(`${API_URL}?action=init`);
         const json = await res.json();
         if (json.status === 'success') {
-          allStores = json.stores || [];
-          const belumCount = allStores.filter(s => s.status === 'Belum Isi').length;
+          const rawStores = json.stores || [];
+          const userNameUpper = currentUser.nama.toUpperCase();
+          const role = currentUser.jabatan.toUpperCase();
+
+          if (FULL_ACCESS_ROLES.includes(role)) {
+            scopedStores = rawStores;
+          } else if (role === 'AS') {
+            scopedStores = rawStores.filter(s => s.as.toUpperCase() === userNameUpper);
+          } else if (role === 'AM') {
+            scopedStores = rawStores.filter(s => s.am.toUpperCase() === userNameUpper);
+          } else {
+            scopedStores = [];
+          }
+
+          const belumCount = scopedStores.filter(s => s.status === 'Belum Isi').length;
           banner.className = 'bg-emerald-50 border border-emerald-200 text-emerald-800 px-3.5 py-2.5 rounded-xl text-xs flex items-center justify-between';
-          banner.innerHTML = `<span>✓ Terhubung ke database (<strong>${belumCount}</strong> toko belum input dari ${allStores.length} toko)</span>`;
+          banner.innerHTML = `<span>✓ Tersedia: <strong>${belumCount}</strong> toko belum input dari <strong>${scopedStores.length}</strong> toko</span>`;
         } else {
           throw new Error(json.message || 'Gagal memuat data');
         }
@@ -198,15 +298,10 @@
     const searchInput = document.getElementById('storeSearch');
     const dropdown = document.getElementById('storeDropdown');
 
-    searchInput.addEventListener('input', () => {
-      const q = searchInput.value.trim().toLowerCase();
-      if (!q) {
-        dropdown.classList.add('hidden');
-        return;
-      }
-      const matches = allStores.filter(s =>
-        s.kode_toko.toLowerCase().includes(q) || s.nama_toko.toLowerCase().includes(q)
-      ).slice(0, 25);
+    function renderStoreDropdown(q) {
+      const matches = scopedStores.filter(s =>
+        !q || s.kode_toko.toLowerCase().includes(q) || s.nama_toko.toLowerCase().includes(q)
+      ).slice(0, 30);
 
       if (matches.length === 0) {
         dropdown.innerHTML = '<div class="p-3 text-xs text-slate-500 text-center">Toko tidak ditemukan</div>';
@@ -217,7 +312,7 @@
             <div onclick="${isDone ? '' : `selectStore('${s.kode_toko}')`}" class="p-3 flex items-center justify-between gap-2 ${isDone ? 'bg-slate-50 opacity-60 cursor-not-allowed' : 'hover:bg-blue-50 cursor-pointer'}">
               <div>
                 <div class="text-xs font-bold text-slate-900">${s.kode_toko} - ${s.nama_toko}</div>
-                <div class="text-[11px] text-slate-500">AM: ${s.am} | AS: ${s.as}</div>
+                <div class="text-[11px] text-slate-500">AM: ${s.am} • AS: ${s.as}</div>
               </div>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
                 ${isDone ? s.status : 'Belum Isi'}
@@ -227,10 +322,19 @@
         }).join('');
       }
       dropdown.classList.remove('hidden');
+    }
+
+    searchInput.addEventListener('focus', () => renderStoreDropdown(searchInput.value.trim().toLowerCase()));
+    searchInput.addEventListener('input', () => renderStoreDropdown(searchInput.value.trim().toLowerCase()));
+
+    document.addEventListener('click', (e) => {
+      if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.classList.add('hidden');
+      }
     });
 
     function selectStore(kode) {
-      const store = allStores.find(s => s.kode_toko === kode);
+      const store = scopedStores.find(s => s.kode_toko === kode);
       if (!store) return;
       selectedStore = store;
       dropdown.classList.add('hidden');
@@ -263,7 +367,7 @@
       processCleanImage(file);
     }
 
-    // Foto bersih tanpa watermark / caption bawah
+    // Foto bersih tanpa caption / watermark di bagian bawah
     function processCleanImage(file) {
       const reader = new FileReader();
       reader.onload = function(event) {
@@ -303,18 +407,16 @@
 
     document.getElementById('inputForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!currentUser) {
+        showModal('Sesi Berakhir', 'Silakan login kembali menggunakan NIK Anda.', 'warning');
+        return;
+      }
       if (!selectedStore) {
         showModal('Toko Belum Dipilih', 'Silakan cari dan pilih toko terlebih dahulu.', 'warning');
         return;
       }
       if (!finalBase64Image) {
-        showModal('Foto Belum Ada', 'Silakan ambil atau unggah foto display backwall terlebih dahulu.', 'warning');
-        return;
-      }
-
-      const merkEl = document.querySelector('input[name="merkBackwall"]:checked');
-      if (!merkEl) {
-        showModal('Merk Belum Dipilih', 'Silakan pilih merk display backwall.', 'warning');
+        showModal('Foto Belum Ada', 'Silakan ambil atau unggah foto display backwall Sampoerna terlebih dahulu.', 'warning');
         return;
       }
 
@@ -329,10 +431,10 @@
         am: selectedStore.am,
         as: selectedStore.as,
         modis: selectedStore.modis,
-        nik_penginput: document.getElementById('nikInput').value.trim(),
-        nama_penginput: document.getElementById('namaInput').value.trim().toUpperCase(),
-        jabatan_penginput: document.getElementById('jabatanInput').value,
-        merk_backwall: merkEl.value,
+        nik_penginput: currentUser.nik,
+        nama_penginput: currentUser.nama.toUpperCase(),
+        jabatan_penginput: currentUser.jabatan.toUpperCase(),
+        merk_backwall: 'Sampoerna',
         image_base64: finalBase64Image
       };
 
@@ -345,8 +447,7 @@
         const json = await res.json();
 
         if (json.status === 'success') {
-          showModal('Berhasil Terkirim!', `Data display backwall untuk toko ${selectedStore.kode_toko} - ${selectedStore.nama_toko} berhasil disimpan dan otomatis tervalidasi (VALID OK).`, 'success');
-          document.getElementById('inputForm').reset();
+          showModal('Berhasil Terkirim!', `Data display backwall Sampoerna untuk toko ${selectedStore.kode_toko} - ${selectedStore.nama_toko} berhasil disimpan dan otomatis tervalidasi (VALID OK).`, 'success');
           clearSelectedStore();
           resetPhoto();
           fetchStores();
@@ -357,7 +458,7 @@
         showModal('Gagal Mengirim', err.message, 'error');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<span>Kirim Data Pendataan</span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>';
+        btn.innerHTML = '<span>Kirim Data Backwall Sampoerna</span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>';
       }
     });
 
@@ -387,8 +488,6 @@
       overlay.classList.add('hidden');
       overlay.classList.remove('flex');
     }
-
-    fetchStores();
   </script>
 </body>
 </html>
