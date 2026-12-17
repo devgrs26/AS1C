@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOKO FOKUS NATARU - Update Fokus Cab</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom scrollbar halus untuk tabel */
+    .table-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Animasi toast */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-anim {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- ==================== 1. GERBANG LOGIN NIK ==================== -->
+  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden my-auto">
+      <!-- Header Card Login -->
+      <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-6 py-7 text-white text-center relative">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 mb-3 shadow-inner">
+          <!-- Icon Store / Shield -->
+          <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9l1.5-5h15L21 9M3 9v10a2 2 0 002 2h14a2 2 0 002-2V9M3 9h18M9 21V13h6v8" />
+          </svg>
+        </div>
+        <h1 class="text-xl font-extrabold tracking-tight">TOKO FOKUS NATARU</h1>
+      </div>
+
+      <!-- Form Login -->
+      <div class="p-6 sm:p-7 space-y-5">
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label for="nikInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Masukkan NIK
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z" />
+                </svg>
+              </div>
+              <input
+                type="text"
+                id="nikInput"
+                list="nikDatalist"
+                placeholder="Contoh: 2015043773"
+                autocomplete="off"
+                required
+                class="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+              />
+              <datalist id="nikDatalist"></datalist>
+            </div>
+            <p id="loginError" class="hidden text-xs font-medium text-rose-600 mt-1.5 flex items-center gap-1">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+              </svg>
+              <span>NIK tidak ditemukan di Master_User.</span>
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold rounded-xl shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2 text-sm"
+          >
+            <span>Masuk ke Aplikasi</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-slate-50 px-6 py-3 text-center border-t border-slate-100">
+        <p class="text-[11px] text-slate-500">
+          Terhubung dengan Spreadsheet ID: <span class="font-mono text-slate-700 font-medium">1z0f9B...jv8</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. APLIKASI UTAMA ==================== -->
+  <div id="appShell" class="hidden flex-col min-h-screen">
+
+    <!-- HEADER / NAVBAR -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <!-- Brand & Status -->
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9l1.5-5h15L21 9M3 9v10a2 2 0 002 2h14a2 2 0 002-2V9M3 9h18M9 21V13h6v8" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">TOKO FOKUS NATARU</h1>
+                <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  Mode Cadangan Lokal
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Badge & Header Actions -->
+          <div class="flex items-center flex-wrap gap-2">
+            <!-- Badge Pengguna Aktif -->
+            <div id="activeUserBadge" class="flex items-center gap-2 bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5">
+              <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold" id="userAvatarInitial">U</div>
+              <div class="leading-tight">
+                <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5 flex-wrap">
+                  <span id="activeUserName">Nama User</span>
+                  <span id="activeUserRole" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-700">AM</span>
+                  <span id="activeAccessBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700">Terbatas</span>
+                </div>
+                <div class="text-[10px] font-mono text-slate-500" id="activeUserNik">NIK: -</div>
+              </div>
+            </div>
+
+            <!-- Tombol Ganti NIK / Keluar -->
+            <button id="logoutBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+              </svg>
+              <span>Ganti NIK</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+      <!-- PANEL KONFIGURASI KONEKSI (COLLAPSIBLE) -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <button id="toggleConfigBtn" type="button" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 transition">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Konfigurasi Koneksi Google Sheets &amp; Sinkronisasi</h2>
+              <p class="text-[11px] text-slate-500" id="lastSyncText">Terakhir sinkron: Belum tersambung (menggunakan data lokal / bawaan)</p>
+            </div>
+          </div>
+          <svg id="configChevron" class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </button>
+
+        <div id="configPanelBody" class="hidden border-t border-slate-100 p-5 bg-slate-50/60 space-y-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div>
+              <label for="webAppUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                URL Google Apps Script Web App (<span class="font-mono text-indigo-600">.../exec</span>)
+              </label>
+              <input
+                type="url"
+                id="webAppUrlInput"
+                placeholder="https://script.google.com/macros/s/.../exec"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            <div>
+              <label for="spreadsheetIdInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                ID Google Spreadsheet Target
+              </label>
+              <input
+                type="text"
+                id="spreadsheetIdInput"
+                value="1z0f9BWF18HdcsxYkpWhLuWVmmmdd-e3njkbZLIA_jv8"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-mono text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button id="loadSheetBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 shadow-sm transition">
+              <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+              </svg>
+              <span>Muat Data Terbaru dari Sheet</span>
+            </button>
+
+            <button id="saveSheetBtnTop" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+              </svg>
+              <span>Simpan Fokus Cab ke Google Sheets</span>
+            </button>
+
+            <a href="https://docs.google.com/spreadsheets/d/1z0f9BWF18HdcsxYkpWhLuWVmmmdd-e3njkbZLIA_jv8/edit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition ml-auto">
+              <span>Buka Spreadsheet</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- KARTU KPI RINGKASAN -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- Total Toko -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Toko</p>
+            <p id="kpiTotalToko" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</p>
+            <p class="text-[11px] text-slate-400 mt-1">Master_Toko</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 003.75-.615A2.993 2.993 0 009.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 002.25 1.016c.896 0 1.7-.393 2.25-1.016a3.001 3.001 0 003.75.614m-16.5 0a3.004 3.004 0 01-.621-4.72L4.318 3.44A1.5 1.5 0 015.378 3h13.243a1.5 1.5 0 011.06.44l1.19 1.189a3 3 0 01-.621 4.72m-13.5 8.65h3.75a.75.75 0 00.75-.75V13.5a.75.75 0 00-.75-.75H6.75a.75.75 0 00-.75.75v3.75c0 .415.336.75.75.75z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Fokus HO -->
+        <div class="bg-white rounded-2xl border border-emerald-200/80 p-4 sm:p-5 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-emerald-700 uppercase tracking-wide">Fokus HO</p>
+            <p id="kpiFokusHO" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">0</p>
+            <p id="kpiFokusHOPct" class="text-[11px] font-medium text-emerald-600 mt-1">0% dari total</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Fokus Cab -->
+        <div class="bg-white rounded-2xl border border-amber-200/80 p-4 sm:p-5 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-amber-700 uppercase tracking-wide">Fokus Cab</p>
+            <p id="kpiFokusCab" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0</p>
+            <p id="kpiFokusCabPct" class="text-[11px] font-medium text-amber-600 mt-1">0% dari total</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Total Toko Fokus (HO atau Cab) -->
+        <div class="bg-gradient-to-br from-indigo-600 to-blue-600 rounded-2xl p-4 sm:p-5 shadow-md text-white flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-indigo-100 uppercase tracking-wide">Total Fokus (HO/Cab)</p>
+            <p id="kpiTotalFokus" class="text-2xl sm:text-3xl font-extrabold mt-1">0</p>
+            <p id="kpiTotalFokusPct" class="text-[11px] font-medium text-indigo-100 mt-1">0% cakupan</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- NAVIGASI TAB UTAMA -->
+      <div class="flex items-center gap-2 border-b border-slate-200 pb-0 overflow-x-auto">
+        <button id="tabEditorBtn" type="button" class="tab-btn px-4 py-2.5 text-sm font-bold border-b-2 border-indigo-600 text-indigo-700 whitespace-nowrap flex items-center gap-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.375 19.5h17.25m-17.25 0a1.125 1.125 0 01-1.125-1.125M3.375 19.5h7.5c.621 0 1.125-.504 1.125-1.125m-9.75 0V5.625m0 12.75v-1.5c0-.621.504-1.125 1.125-1.125m18.375 2.625V5.625m0 12.75c0 .621-.504 1.125-1.125 1.125m1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125m0 3.75h-7.5A1.125 1.125 0 0112 18.375m9.75-12.75c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125m19.5 0v1.5c0 .621-.504 1.125-1.125 1.125M2.25 5.625v1.5c0 .621.504 1.125 1.125 1.125m0 0h17.25m-17.25 0h7.5c.621 0 1.125.504 1.125 1.125M3.375 8.25c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125m17.25-3.75h-7.5c-.621 0-1.125.504-1.125 1.125m8.625-1.125c.621 0 1.125.504 1.125 1.125v1.5c0 .621-.504 1.125-1.125 1.125m-17.25 0h7.5m-7.5 0c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125M12 10.875v-1.5m0 1.5c0 .621-.504 1.125-1.125 1.125M12 10.875c0 .621.504 1.125 1.125 1.125m-2.25 0c.621 0 1.125.504 1.125 1.125M13.125 12h7.5m-7.5 0c-.621 0-1.125.504-1.125 1.125M20.625 12c.621 0 1.125.504 1.125 1.125v1.5c0 .621-.504 1.125-1.125 1.125m-17.25 0h7.5M12 14.625v-1.5m0 1.5c0 .621-.504 1.125-1.125 1.125M12 14.625c0 .621.504 1.125 1.125 1.125m-2.25 0c.621 0 1.125.504 1.125 1.125m0 1.5v-1.5m0 0c0-.621.504-1.125 1.125-1.125m0 0h7.5" />
+          </svg>
+          <span>Tabel Update Master_Toko</span>
+        </button>
+        <button id="tabResumeBtn" type="button" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z" />
+          </svg>
+          <span>Resume per AS &amp; AM</span>
+        </button>
+      </div>
+
+      <!-- ==================== TAB 1: EDITOR MASTER_TOKO ==================== -->
+      <section id="sectionEditor" class="space-y-4">
+        <!-- Toolbar Filter & Aksi Massal -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <!-- Cari KDTK / Nama Toko -->
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Cari KDTK / Nama Toko</label>
+              <input id="filterSearch" type="text" placeholder="Ketik kode / nama..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <!-- Filter AM -->
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Filter AM</label>
+              <select id="filterAM" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="">Semua AM</option>
+              </select>
+            </div>
+            <!-- Filter AS -->
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Filter AS</label>
+              <select id="filterAS" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="">Semua AS</option>
+              </select>
+            </div>
+            <!-- Filter Fokus HO -->
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Status Fokus HO</label>
+              <select id="filterHO" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="">Semua Status</option>
+                <option value="Y">Fokus HO (Y)</option>
+                <option value="EMPTY">Kosong</option>
+              </select>
+            </div>
+            <!-- Filter Fokus Cab -->
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Status Fokus Cab</label>
+              <select id="filterCab" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="">Semua Status</option>
+                <option value="Y">Fokus Cab (Y)</option>
+                <option value="EMPTY">Kosong</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+            <div class="text-xs text-slate-600">
+              Menampilkan <strong id="filteredCount" class="text-slate-900">0</strong> dari <strong id="totalCount" class="text-slate-900">0</strong> toko
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="saveSheetBtnMain" type="button" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                </svg>
+                <span>Save</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabel Master_Toko -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto table-scroll max-h-[62vh]">
+            <table class="min-w-full divide-y divide-slate-200 text-xs">
+              <thead class="bg-slate-100 sticky top-0 z-10 shadow-sm">
+                <tr class="text-left text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                  <th class="px-3 py-3 whitespace-nowrap bg-slate-100" title="Kolom A - Dikunci">A: KDTK 🔒</th>
+                  <th class="px-3 py-3 whitespace-nowrap bg-slate-100" title="Kolom B - Dikunci">B: Nama Toko 🔒</th>
+                  <th class="px-3 py-3 whitespace-nowrap bg-slate-100" title="Kolom C - Dikunci">C: AS 🔒</th>
+                  <th class="px-3 py-3 whitespace-nowrap bg-slate-100" title="Kolom D - Dikunci">D: AM 🔒</th>
+                  <th class="px-3 py-3 whitespace-nowrap text-center bg-emerald-50/70 text-emerald-800" title="Kolom E - Dikunci">E: Fokus HO 🔒</th>
+                  <th class="px-3 py-3 whitespace-nowrap text-center bg-amber-100 text-amber-900 border-x border-amber-300" title="Kolom F - Dapat Diedit">F: Fokus Cab ✏️</th>
+                  <th class="px-3 py-3 whitespace-nowrap text-right bg-slate-100" title="Kolom G - Dikunci">G: SPD Norm 25 🔒</th>
+                  <th class="px-3 py-3 whitespace-nowrap text-right bg-slate-100" title="Kolom H - Dikunci">H: SPD Nataru 25-26 🔒</th>
+                  <th class="px-3 py-3 whitespace-nowrap text-right bg-slate-100" title="Kolom I - Dikunci">I: SPD Norm 26 🔒</th>
+                  <th class="px-3 py-3 whitespace-nowrap text-right bg-slate-100" title="Kolom J - Dikunci">J: Target Nataru 26-27 🔒</th>
+                </tr>
+              </thead>
+              <tbody id="tokoTableBody" class="divide-y divide-slate-100 bg-white">
+                <!-- Baris dirender oleh JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: RESUME PER AS & AM ==================== -->
+      <section id="sectionResume" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <!-- Switch Mode Resume -->
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <button type="button" data-mode="AM_AS" class="resume-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition">
+                Resume AM + AS
+              </button>
+              <button type="button" data-mode="AM" class="resume-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                Resume per AM
+              </button>
+              <button type="button" data-mode="AS" class="resume-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                Resume per AS
+              </button>
+            </div>
+
+            <!-- Filter Pencarian Resume -->
+            <div class="flex items-center gap-2">
+              <input id="resumeSearchInput" type="text" placeholder="Cari nama AM / AS..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-64" />
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto table-scroll">
+            <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+              <thead class="bg-slate-100">
+                <tr id="resumeTableHead" class="text-left text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                  <!-- Header dinamis -->
+                </tr>
+              </thead>
+              <tbody id="resumeTableBody" class="divide-y divide-slate-100 bg-white">
+                <!-- Baris resume dinamis -->
+              </tbody>
+              <tfoot id="resumeTableFoot" class="bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-200">
+                <!-- Total dinamis -->
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="py-4 text-center text-xs text-slate-400 border-t border-slate-200 bg-white mt-auto">
+      TOKO FOKUS NATARU &bull; Data cadangan lokal otomatis tersimpan di browser Anda (`localStorage`).
+    </footer>
+  </div>
+
+  <!-- ==================== 3. MODAL PANDUAN & KODE APPS SCRIPT ==================== -->
+  <div id="scriptModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-200 my-auto">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Panduan &amp; Kode Google Apps Script (Code.gs)</h3>
+          <p class="text-xs text-slate-300 mt-0.5">Hanya memperbarui kolom F (Fokus Cab) &amp; mencatat log aktivitas</p>
+        </div>
+        <button id="closeScriptModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-white/10 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto table-scroll">
+        <ol class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-decimal list-inside bg-indigo-50/70 p-4 rounded-xl border border-indigo-100">
+          <li>Buka Google Spreadsheet Anda → menu <strong>Ekstensi</strong> → <strong>Apps Script</strong>.</li>
+          <li>Hapus kode lama, salin kode di bawah ini ke <code class="font-mono bg-white px-1.5 py-0.5 rounded border">Code.gs</code>, lalu simpan (<strong>Ctrl+S</strong>).</li>
+          <li>Klik <strong>Terapkan (Deploy)</strong> → <strong>Deployment baru</strong> → jenis <strong>Aplikasi web</strong>.</li>
+          <li>Atur <strong>Yang memiliki akses</strong> ke <strong>Siapa saja (Anyone)</strong> → klik <strong>Terapkan</strong> → salin URL <code class="font-mono bg-white px-1.5 py-0.5 rounded border">.../exec</code> ke aplikasi ini.</li>
+        </ol>
+
+        <div class="relative">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-600 uppercase">Code.gs (Siap Salin)</span>
+            <button id="copyScriptBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+              Salin Kode Apps Script
+            </button>
+          </div>
+          <pre id="appsScriptCode" class="bg-slate-900 text-emerald-300 text-[11px] sm:text-xs font-mono p-4 rounded-xl overflow-x-auto leading-relaxed">const SPREADSHEET_ID = '1z0f9BWF18HdcsxYkpWhLuWVmmmdd-e3njkbZLIA_jv8';
+const SHEET_USER = 'Master_User';
+const SHEET_TOKO = 'Master_Toko';
+const SHEET_LOG  = 'Log_Aktivitas';
+
+function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+
+    // 1. Baca Master_User (Kolom A:C -> NIK, Nama, Jabatan)
+    const userSheet = ss.getSheetByName(SHEET_USER);
+    let users = [];
+    if (userSheet && userSheet.getLastRow() >= 2) {
+      const uVals = userSheet.getRange(2, 1, userSheet.getLastRow() - 1, 3).getValues();
+      users = uVals
+        .filter(r => String(r[0]).trim() !== '')
+        .map(r => ({
+          nik: String(r[0]).trim(),
+          nama: String(r[1]).trim(),
+          jabatan: String(r[2]).trim().toUpperCase()
+        }));
+    }
+
+    // 2. Baca Master_Toko (Kolom A:J)
+    const tokoSheet = ss.getSheetByName(SHEET_TOKO);
+    let stores = [];
+    if (tokoSheet && tokoSheet.getLastRow() >= 2) {
+      const tVals = tokoSheet.getRange(2, 1, tokoSheet.getLastRow() - 1, 10).getValues();
+      stores = tVals
+        .filter(r => String(r[0]).trim() !== '')
+        .map(r => ({
+          kdtk: String(r[0]).trim(),
+          namaToko: String(r[1]).trim(),
+          as: String(r[2]).trim(),
+          am: String(r[3]).trim(),
+          fokusHO: String(r[4]).trim().toUpperCase() === 'Y' ? 'Y' : '',
+          fokusCab: String(r[5]).trim().toUpperCase() === 'Y' ? 'Y' : '',
+          spdNorm25: Number(r[6]) || 0,
+          spdNataru2526: Number(r[7]) || 0,
+          spdNorm26: Number(r[8]) || 0,
+          targetNataru2627: Number(r[9]) || 0
+        }));
+    }
+
+    return jsonResponse({ status: 'ok', users: users, stores: stores });
+  } catch (err) {
+    return jsonResponse({ status: 'error', message: err.toString() });
+  }
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    const ss = SpreadsheetApp.openById(payload.spreadsheetId || SPREADSHEET_ID);
+    const tokoSheet = ss.getSheetByName(SHEET_TOKO);
+    if (!tokoSheet) throw new Error('Sheet Master_Toko tidak ditemukan');
+
+    const lastRow = tokoSheet.getLastRow();
+    if (lastRow < 2) return jsonResponse({ status: 'ok', updated: 0 });
+
+    // Baca KDTK di Kolom A dan Fokus Cab di Kolom F (Kolom lain TIDAK disentuh!)
+    const kdtkValues = tokoSheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    const fokusCabRange = tokoSheet.getRange(2, 6, lastRow - 1, 1);
+    const fokusCabValues = fokusCabRange.getValues();
+
+    const updateMap = {};
+    (payload.updates || []).forEach(item => {
+      if (item.kdtk) {
+        updateMap[String(item.kdtk).trim().toUpperCase()] =
+          String(item.fokusCab || '').trim().toUpperCase() === 'Y' ? 'Y' : '';
+      }
+    });
+
+    let updatedCount = 0;
+    for (let i = 0; i < kdtkValues.length; i++) {
+      const kdtk = String(kdtkValues[i][0]).trim().toUpperCase();
+      if (kdtk && Object.prototype.hasOwnProperty.call(updateMap, kdtk)) {
+        if (String(fokusCabValues[i][0]).trim().toUpperCase() !== updateMap[kdtk]) {
+          fokusCabValues[i][0] = updateMap[kdtk];
+          updatedCount++;
+        }
+      }
+    }
+
+    // Tulis HANYA Kolom F
+    fokusCabRange.setValues(fokusCabValues);
+
+    // Catat ke Log_Aktivitas
+    let logSheet = ss.getSheetByName(SHEET_LOG);
+    if (!logSheet) {
+      logSheet = ss.insertSheet(SHEET_LOG);
+      logSheet.appendRow(['Waktu', 'NIK', 'Nama', 'Jabatan', 'Jumlah Perubahan']);
+    }
+    const u = payload.user || {};
+    logSheet.appendRow([new Date(), u.nik || '-', u.nama || '-', u.jabatan || '-', updatedCount]);
+
+    return jsonResponse({ status: 'ok', updated: updatedCount });
+  } catch (err) {
+    return jsonResponse({ status: 'error', message: err.toString() });
+  }
+}
+
+function jsonResponse(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. LOGIKA JAVASCRIPT ==================== -->
+  <script>
+    // Konfigurasi Kunci LocalStorage
+    const STORAGE_KEYS = {
+      USER: 'nataru_active_user_v1',
+      STORES: 'nataru_stores_cache_v1',
+      CONFIG: 'nataru_config_v1',
+      LAST_SYNC: 'nataru_last_sync_v1'
+    };
+
+    // URL Google Apps Script Web App Default (Otomatis Terisi)
+    const DEFAULT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxy97pTvRVVFRb-_XtsTGgedLKKE4Ve-px-9L44p67OmTstp0BvgbvI0EoSmI9O2lOn/exec';
+    const DEFAULT_SPREADSHEET_ID = '1z0f9BWF18HdcsxYkpWhLuWVmmmdd-e3njkbZLIA_jv8';
+
+    // Data Master_User Bawaan (Fallback, termasuk DEV, DBM, BM, AM, AS)
+    const DEFAULT_USERS = [
+      { nik: '2015043773', nama: 'WILI RAMDAN', jabatan: 'AM' },
+      { nik: '2004009838', nama: 'AGUS SUSILO', jabatan: 'AM' },
+      { nik: '1999000919', nama: 'NYONO', jabatan: 'AM' },
+      { nik: '2002002898', nama: 'AHMAD JAZULI NASIR', jabatan: 'AM' },
+      { nik: '1999000687', nama: 'FITRIONO KURNIAWAN', jabatan: 'AM' },
+      { nik: '2008300364', nama: 'HEFRI WAHYU SAPUTRO', jabatan: 'AS' },
+      { nik: '2006008060', nama: 'MOKH MUSTOFA', jabatan: 'AS' },
+      { nik: '2007008892', nama: 'SYAIFUL RAHMAN', jabatan: 'AS' },
+      { nik: '2013052175', nama: 'IBNU ROMADHON', jabatan: 'AS' },
+      { nik: '2013179733', nama: 'INDRA IRAWAN', jabatan: 'AS' },
+      { nik: '2006004373', nama: 'PRADIKA SAPUTRO', jabatan: 'DEV' },
+      { nik: '2010015995', nama: 'M SYAIFUL HUDA', jabatan: 'DEV' },
+      { nik: '2003002635', nama: 'NANANG DWI SUPARMUDJI', jabatan: 'DEV' },
+      { nik: '2012098000', nama: 'USER DEV', jabatan: 'DEV' },
+      { nik: '2011001122', nama: 'BUDI SANTOSO', jabatan: 'DBM' },
+      { nik: '2005009988', nama: 'HENDRA WIJAYA', jabatan: 'BM' }
+    ];
+
+    // Jabatan dengan akses penuh ke seluruh data toko & resume
+    const FULL_ACCESS_ROLES = ['DEV', 'DBM', 'BM', 'ADMIN'];
+
+    // Data Master_Toko Bawaan (39 Contoh Nyata)
+    const DEFAULT_STORES = [
+      { kdtk: 'T7ZN', namaToko: 'FRESH TIDAR 99', as: 'HEFRI WAHYU SAPUTRO', am: 'WILI RAMDAN', fokusHO: 'Y', fokusCab: '', spdNorm25: 18500000, spdNataru2526: 22400000, spdNorm26: 19200000, targetNataru2627: 23500000 },
+      { kdtk: 'T9GO', namaToko: 'PACUAN KUDA', as: 'HEFRI WAHYU SAPUTRO', am: 'WILI RAMDAN', fokusHO: '', fokusCab: 'Y', spdNorm25: 14200000, spdNataru2526: 16900000, spdNorm26: 14900000, targetNataru2627: 17800000 },
+      { kdtk: 'TNHZ', namaToko: 'KEDUNG SARI 2', as: 'HEFRI WAHYU SAPUTRO', am: 'WILI RAMDAN', fokusHO: 'Y', fokusCab: '', spdNorm25: 21000000, spdNataru2526: 25100000, spdNorm26: 21800000, targetNataru2627: 26200000 },
+      { kdtk: 'TOQ9', namaToko: 'SEMARANG', as: 'HEFRI WAHYU SAPUTRO', am: 'WILI RAMDAN', fokusHO: '', fokusCab: '', spdNorm25: 12800000, spdNataru2526: 14500000, spdNorm26: 13100000, targetNataru2627: 15200000 },
+      { kdtk: 'TT01', namaToko: 'EMBONG MALANG', as: 'HEFRI WAHYU SAPUTRO', am: 'WILI RAMDAN', fokusHO: 'Y', fokusCab: 'Y', spdNorm25: 24500000, spdNataru2526: 29800000, spdNorm26: 25400000, targetNataru2627: 31000000 },
+      { kdtk: 'T4LR', namaToko: 'FRESH MULYOSARI 2', as: 'HEFRI WAHYU SAPUTRO', am: 'WILI RAMDAN', fokusHO: 'Y', fokusCab: '', spdNorm25: 19800000, spdNataru2526: 23400000, spdNorm26: 20500000, targetNataru2627: 24600000 },
+      { kdtk: 'TLT5', namaToko: 'FRESH RAYA KENJERAN 466', as: 'HEFRI WAHYU SAPUTRO', am: 'WILI RAMDAN', fokusHO: '', fokusCab: '', spdNorm25: 16400000, spdNataru2526: 19200000, spdNorm26: 17000000, targetNataru2627: 20100000 },
+      { kdtk: 'TWTA', namaToko: 'KEDUNG COWEK', as: 'HEFRI WAHYU SAPUTRO', am: 'WILI RAMDAN', fokusHO: '', fokusCab: 'Y', spdNorm25: 15100000, spdNataru2526: 17800000, spdNorm26: 15600000, targetNataru2627: 18500000 },
+      { kdtk: 'TBY0', namaToko: 'POINT TUNJUNGAN 62', as: 'MOKH MUSTOFA', am: 'AGUS SUSILO', fokusHO: 'Y', fokusCab: '', spdNorm25: 27300000, spdNataru2526: 34100000, spdNorm26: 28900000, targetNataru2627: 36000000 },
+      { kdtk: 'TG7Q', namaToko: 'DINOYO', as: 'MOKH MUSTOFA', am: 'AGUS SUSILO', fokusHO: '', fokusCab: '', spdNorm25: 13900000, spdNataru2526: 16200000, spdNorm26: 14400000, targetNataru2627: 16900000 },
+      { kdtk: 'TGMA', namaToko: 'POINT RAYA DARMO 83', as: 'MOKH MUSTOFA', am: 'AGUS SUSILO', fokusHO: 'Y', fokusCab: '', spdNorm25: 26100000, spdNataru2526: 32500000, spdNorm26: 27400000, targetNataru2627: 34000000 },
+      { kdtk: 'THIL', namaToko: 'POINT STASIUN PASAR TURI', as: 'MOKH MUSTOFA', am: 'AGUS SUSILO', fokusHO: 'Y', fokusCab: 'Y', spdNorm25: 31500000, spdNataru2526: 42800000, spdNorm26: 33000000, targetNataru2627: 45000000 },
+      { kdtk: 'THK1', namaToko: 'FRESH NGINDEN SEMOLO 68', as: 'MOKH MUSTOFA', am: 'AGUS SUSILO', fokusHO: 'Y', fokusCab: '', spdNorm25: 20400000, spdNataru2526: 24300000, spdNorm26: 21100000, targetNataru2627: 25400000 },
+      { kdtk: 'TXLG', namaToko: 'WIJAYA KUSUMA', as: 'MOKH MUSTOFA', am: 'AGUS SUSILO', fokusHO: '', fokusCab: '', spdNorm25: 11800000, spdNataru2526: 13500000, spdNorm26: 12200000, targetNataru2627: 14100000 },
+      { kdtk: 'T96F', namaToko: 'FRESH WIRATNO', as: 'MOKH MUSTOFA', am: 'AGUS SUSILO', fokusHO: '', fokusCab: 'Y', spdNorm25: 17200000, spdNataru2526: 20600000, spdNorm26: 17900000, targetNataru2627: 21500000 },
+      { kdtk: 'TCJS', namaToko: 'FRESH SIMOKERTO', as: 'MOKH MUSTOFA', am: 'AGUS SUSILO', fokusHO: '', fokusCab: '', spdNorm25: 14600000, spdNataru2526: 17100000, spdNorm26: 15100000, targetNataru2627: 17900000 },
+      { kdtk: 'TF73', namaToko: 'FRESH KAPAS GADING', as: 'SYAIFUL RAHMAN', am: 'NYONO', fokusHO: 'Y', fokusCab: '', spdNorm25: 18900000, spdNataru2526: 22100000, spdNorm26: 19600000, targetNataru2627: 23200000 },
+      { kdtk: 'TZVI', namaToko: 'FRESH WONOSARI LOR 2', as: 'SYAIFUL RAHMAN', am: 'NYONO', fokusHO: '', fokusCab: '', spdNorm25: 15400000, spdNataru2526: 18000000, spdNorm26: 15900000, targetNataru2627: 18800000 },
+      { kdtk: 'T1PA', namaToko: 'FRESH BASUKI RAHMAT 88', as: 'SYAIFUL RAHMAN', am: 'NYONO', fokusHO: 'Y', fokusCab: '', spdNorm25: 25600000, spdNataru2526: 31200000, spdNorm26: 26800000, targetNataru2627: 32800000 },
+      { kdtk: 'T2QH', namaToko: 'FRESH RAYA GUBENG 64', as: 'SYAIFUL RAHMAN', am: 'NYONO', fokusHO: 'Y', fokusCab: '', spdNorm25: 23900000, spdNataru2526: 28900000, spdNorm26: 24900000, targetNataru2627: 30200000 },
+      { kdtk: 'TY4R', namaToko: 'FRESH DHARMAWANGSA 41', as: 'SYAIFUL RAHMAN', am: 'NYONO', fokusHO: '', fokusCab: 'Y', spdNorm25: 17600000, spdNataru2526: 20900000, spdNorm26: 18300000, targetNataru2627: 21800000 },
+      { kdtk: 'TSSR', namaToko: 'BALONG PANGGANG 2', as: 'SYAIFUL RAHMAN', am: 'NYONO', fokusHO: '', fokusCab: '', spdNorm25: 12100000, spdNataru2526: 14200000, spdNorm26: 12600000, targetNataru2627: 14900000 },
+      { kdtk: 'T25O', namaToko: 'POINT REST AREA KM 725 A2', as: 'SYAIFUL RAHMAN', am: 'NYONO', fokusHO: 'Y', fokusCab: 'Y', spdNorm25: 34200000, spdNataru2526: 48500000, spdNorm26: 36000000, targetNataru2627: 51200000 },
+      { kdtk: 'TB7T', namaToko: 'SUNAN GIRI', as: 'SYAIFUL RAHMAN', am: 'NYONO', fokusHO: '', fokusCab: '', spdNorm25: 13500000, spdNataru2526: 15800000, spdNorm26: 14000000, targetNataru2627: 16500000 },
+      { kdtk: 'TF23', namaToko: 'KEBOMAS', as: 'IBNU ROMADHON', am: 'AHMAD JAZULI NASIR', fokusHO: '', fokusCab: 'Y', spdNorm25: 16100000, spdNataru2526: 18900000, spdNorm26: 16800000, targetNataru2627: 19800000 },
+      { kdtk: 'TI02', namaToko: 'POINT REST AREA KM 725 A', as: 'IBNU ROMADHON', am: 'AHMAD JAZULI NASIR', fokusHO: 'Y', fokusCab: '', spdNorm25: 36800000, spdNataru2526: 52100000, spdNorm26: 38900000, targetNataru2627: 54800000 },
+      { kdtk: 'TQ93', namaToko: 'KAPTEN DULASIM', as: 'IBNU ROMADHON', am: 'AHMAD JAZULI NASIR', fokusHO: '', fokusCab: '', spdNorm25: 14300000, spdNataru2526: 16500000, spdNorm26: 14800000, targetNataru2627: 17200000 },
+      { kdtk: 'TS0G', namaToko: 'GKB SUMATERA', as: 'IBNU ROMADHON', am: 'AHMAD JAZULI NASIR', fokusHO: 'Y', fokusCab: '', spdNorm25: 20100000, spdNataru2526: 23800000, spdNorm26: 20900000, targetNataru2627: 24900000 },
+      { kdtk: 'TUY2', namaToko: 'WACHID HASYIM', as: 'IBNU ROMADHON', am: 'AHMAD JAZULI NASIR', fokusHO: '', fokusCab: '', spdNorm25: 12900000, spdNataru2526: 14900000, spdNorm26: 13400000, targetNataru2627: 15600000 },
+      { kdtk: 'TY0X', namaToko: 'AHMAD YANI 61', as: 'IBNU ROMADHON', am: 'AHMAD JAZULI NASIR', fokusHO: '', fokusCab: 'Y', spdNorm25: 15800000, spdNataru2526: 18700000, spdNorm26: 16400000, targetNataru2627: 19600000 },
+      { kdtk: 'FJLI', namaToko: 'DE NAILA VILLAGE', as: 'IBNU ROMADHON', am: 'AHMAD JAZULI NASIR', fokusHO: '', fokusCab: '', spdNorm25: 11400000, spdNataru2526: 13100000, spdNorm26: 11900000, targetNataru2627: 13800000 },
+      { kdtk: 'TF94', namaToko: 'FRESH PAMEKASAN', as: 'INDRA IRAWAN', am: 'FITRIONO KURNIAWAN', fokusHO: 'Y', fokusCab: '', spdNorm25: 22400000, spdNataru2526: 26700000, spdNorm26: 23300000, targetNataru2627: 27900000 },
+      { kdtk: 'TRYR', namaToko: 'RAYA NYALARAN', as: 'INDRA IRAWAN', am: 'FITRIONO KURNIAWAN', fokusHO: '', fokusCab: '', spdNorm25: 13200000, spdNataru2526: 15400000, spdNorm26: 13700000, targetNataru2627: 16100000 },
+      { kdtk: 'TT9R', namaToko: 'FRESH WAHID HASYIM 45', as: 'INDRA IRAWAN', am: 'FITRIONO KURNIAWAN', fokusHO: 'Y', fokusCab: '', spdNorm25: 19500000, spdNataru2526: 23100000, spdNorm26: 20200000, targetNataru2627: 24100000 },
+      { kdtk: 'TM07', namaToko: 'TRUNOJOYO 2', as: 'INDRA IRAWAN', am: 'FITRIONO KURNIAWAN', fokusHO: '', fokusCab: 'Y', spdNorm25: 14700000, spdNataru2526: 17300000, spdNorm26: 15300000, targetNataru2627: 18100000 },
+      { kdtk: 'T4KH', namaToko: 'FRESH DIPONEGORO', as: 'INDRA IRAWAN', am: 'FITRIONO KURNIAWAN', fokusHO: '', fokusCab: '', spdNorm25: 16800000, spdNataru2526: 19700000, spdNorm26: 17400000, targetNataru2627: 20600000 },
+      { kdtk: 'TM3N', namaToko: 'FRESH LIDAH WETAN 2', as: 'INDRA IRAWAN', am: 'FITRIONO KURNIAWAN', fokusHO: 'Y', fokusCab: '', spdNorm25: 18100000, spdNataru2526: 21500000, spdNorm26: 18800000, targetNataru2627: 22400000 },
+      { kdtk: 'TOGY', namaToko: 'FRESH ROYAL RESIDENCE', as: 'INDRA IRAWAN', am: 'FITRIONO KURNIAWAN', fokusHO: 'Y', fokusCab: 'Y', spdNorm25: 23100000, spdNataru2526: 27900000, spdNorm26: 24100000, targetNataru2627: 29200000 },
+      { kdtk: 'TZTI', namaToko: 'FRESH PURI SENTRA RAYA', as: 'INDRA IRAWAN', am: 'FITRIONO KURNIAWAN', fokusHO: '', fokusCab: '', spdNorm25: 17400000, spdNataru2526: 20400000, spdNorm26: 18100000, targetNataru2627: 21300000 }
+    ];
+
+    // State Aplikasi
+    let state = {
+      users: [...DEFAULT_USERS],
+      stores: [],
+      activeUser: null,
+      resumeMode: 'AM_AS', // 'AM_AS' | 'AM' | 'AS'
+      webAppUrl: DEFAULT_WEBAPP_URL,
+      spreadsheetId: DEFAULT_SPREADSHEET_ID
+    };
+
+    // ==================== HELPER FUNCTIONS ====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-700',
+        error: 'bg-rose-600 text-white border-rose-700',
+        warning: 'bg-amber-500 text-white border-amber-600',
+        info: 'bg-slate-800 text-white border-slate-900'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-anim pointer-events-auto rounded-xl border shadow-lg px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 3200);
+    }
+
+    function formatRupiah(num) {
+      const n = Number(num) || 0;
+      return n.toLocaleString('id-ID');
+    }
+
+    function loadLocalState() {
+      // Load Config (gunakan DEFAULT_WEBAPP_URL jika belum ada di localStorage)
+      try {
+        const cfg = JSON.parse(localStorage.getItem(STORAGE_KEYS.CONFIG) || '{}');
+        state.webAppUrl = cfg.webAppUrl || DEFAULT_WEBAPP_URL;
+        state.spreadsheetId = cfg.spreadsheetId || DEFAULT_SPREADSHEET_ID;
+      } catch (e) {
+        state.webAppUrl = DEFAULT_WEBAPP_URL;
+        state.spreadsheetId = DEFAULT_SPREADSHEET_ID;
+      }
+
+      // Load Stores
+      try {
+        const cachedStores = JSON.parse(localStorage.getItem(STORAGE_KEYS.STORES));
+        if (Array.isArray(cachedStores) && cachedStores.length > 0) {
+          state.stores = cachedStores;
+        } else {
+          state.stores = JSON.parse(JSON.stringify(DEFAULT_STORES));
+        }
+      } catch (e) {
+        state.stores = JSON.parse(JSON.stringify(DEFAULT_STORES));
+      }
+
+      // Load Active User
+      try {
+        const savedUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER));
+        if (savedUser && savedUser.nik) state.activeUser = savedUser;
+      } catch (e) {}
+
+      // Set Input Config
+      document.getElementById('webAppUrlInput').value = state.webAppUrl;
+      document.getElementById('spreadsheetIdInput').value = state.spreadsheetId;
+
+      const lastSync = localStorage.getItem(STORAGE_KEYS.LAST_SYNC);
+      if (lastSync) {
+        document.getElementById('lastSyncText').textContent = `Terakhir sinkron: ${lastSync}`;
+      }
+    }
+
+    function saveStoresLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.STORES, JSON.stringify(state.stores));
+      } catch (e) {}
+    }
+
+    function saveConfigLocal() {
+      state.webAppUrl = document.getElementById('webAppUrlInput').value.trim() || DEFAULT_WEBAPP_URL;
+      state.spreadsheetId = document.getElementById('spreadsheetIdInput').value.trim() || DEFAULT_SPREADSHEET_ID;
+      localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify({
+        webAppUrl: state.webAppUrl,
+        spreadsheetId: state.spreadsheetId
+      }));
+    }
+
+    function setSyncBadge(status, text) {
+      const badge = document.getElementById('syncStatusBadge');
+      if (!badge) return;
+      const styles = {
+        online: { wrap: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500' },
+        syncing: { wrap: 'bg-blue-50 text-blue-700 border-blue-200', dot: 'bg-blue-500 animate-pulse' },
+        offline: { wrap: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500' }
+      };
+      const st = styles[status] || styles.offline;
+      badge.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${st.wrap}`;
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span>${text}`;
+    }
+
+    function renderLoginSuggestions() {
+      const datalist = document.getElementById('nikDatalist');
+      if (datalist) {
+        datalist.innerHTML = state.users
+          .map(u => `<option value="${String(u.nik).trim()}">${u.nama} (${u.jabatan})</option>`)
+          .join('');
+      }
+
+      const quickList = document.getElementById('quickNikList');
+      if (!quickList) return;
+
+      quickList.innerHTML = state.users
+        .map(u => {
+          const isFull = isFullAccessRole(u.jabatan);
+          const colorCls = isFull
+            ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
+            : 'bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border-slate-200';
+          return `<button type="button" data-nik="${u.nik}" class="quick-nik-btn px-2 py-1 rounded-lg border text-[11px] font-medium transition">${u.nik} • ${u.jabatan}</button>`;
+        })
+        .join('');
+
+      quickList.querySelectorAll('.quick-nik-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('nikInput').value = btn.getAttribute('data-nik');
+          document.getElementById('loginError').classList.add('hidden');
+        });
+      });
+    }
+
+    function isFullAccessRole(jabatan) {
+      return FULL_ACCESS_ROLES.includes(String(jabatan || '').trim().toUpperCase());
+    }
+
+    // Mengambil daftar toko yang dapat diakses sesuai jabatan user aktif
+    function getAccessibleStores(stores = state.stores, user = state.activeUser) {
+      if (!Array.isArray(stores)) return [];
+      if (!user || isFullAccessRole(user.jabatan)) {
+        return stores;
+      }
+
+      const role = String(user.jabatan || '').trim().toUpperCase();
+      const userName = String(user.nama || '').trim().toUpperCase();
+
+      return stores.filter(s => {
+        const storeAM = String(s.am || '').trim().toUpperCase();
+        const storeAS = String(s.as || '').trim().toUpperCase();
+        if (role === 'AM') {
+          return storeAM === userName || storeAM.includes(userName) || userName.includes(storeAM);
+        }
+        if (role === 'AS') {
+          return storeAS === userName || storeAS.includes(userName) || userName.includes(storeAS);
+        }
+        return false;
+      });
+    }
+
+    function applyActiveUser(user) {
+      const normalizedUser = {
+        nik: String(user.nik || '').trim(),
+        nama: String(user.nama || '').trim(),
+        jabatan: String(user.jabatan || '').trim().toUpperCase()
+      };
+      state.activeUser = normalizedUser;
+      localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(normalizedUser));
+
+      const fullAccess = isFullAccessRole(normalizedUser.jabatan);
+      document.getElementById('activeUserName').textContent = normalizedUser.nama;
+      document.getElementById('activeUserNik').textContent = `NIK: ${normalizedUser.nik}`;
+      document.getElementById('activeUserRole').textContent = normalizedUser.jabatan;
+      document.getElementById('userAvatarInitial').textContent = normalizedUser.nama.charAt(0).toUpperCase();
+
+      const accessBadge = document.getElementById('activeAccessBadge');
+      if (fullAccess) {
+        accessBadge.textContent = 'Akses Penuh';
+        accessBadge.className = 'px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+      } else {
+        accessBadge.textContent = `Terbatas (${normalizedUser.jabatan})`;
+        accessBadge.className = 'px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200';
+      }
+
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('appShell').classList.add('flex');
+
+      populateFilters();
+      renderAll();
+    }
+
+    // ==================== 2. FILTER & KPI ====================
+    function populateFilters() {
+      const accessible = getAccessibleStores();
+      const amSelect = document.getElementById('filterAM');
+      const asSelect = document.getElementById('filterAS');
+      const currentAM = amSelect.value;
+      const currentAS = asSelect.value;
+
+      const ams = [...new Set(accessible.map(s => s.am).filter(Boolean))].sort();
+      const ass = [...new Set(accessible.map(s => s.as).filter(Boolean))].sort();
+
+      amSelect.innerHTML = '<option value="">Semua AM</option>' + ams.map(am => `<option value="${am}">${am}</option>`).join('');
+      asSelect.innerHTML = '<option value="">Semua AS</option>' + ass.map(as => `<option value="${as}">${as}</option>`).join('');
+
+      if (ams.includes(currentAM)) amSelect.value = currentAM;
+      if (ass.includes(currentAS)) asSelect.value = currentAS;
+    }
+
+    function getFilteredStores() {
+      const accessible = getAccessibleStores();
+      const q = document.getElementById('filterSearch').value.trim().toLowerCase();
+      const am = document.getElementById('filterAM').value;
+      const as = document.getElementById('filterAS').value;
+      const ho = document.getElementById('filterHO').value;
+      const cab = document.getElementById('filterCab').value;
+
+      return accessible.filter(s => {
+        if (q && !(`${s.kdtk} ${s.namaToko}`.toLowerCase().includes(q))) return false;
+        if (am && s.am !== am) return false;
+        if (as && s.as !== as) return false;
+        if (ho === 'Y' && s.fokusHO !== 'Y') return false;
+        if (ho === 'EMPTY' && s.fokusHO === 'Y') return false;
+        if (cab === 'Y' && s.fokusCab !== 'Y') return false;
+        if (cab === 'EMPTY' && s.fokusCab === 'Y') return false;
+        return true;
+      });
+    }
+
+    function renderKPIs() {
+      const accessible = getAccessibleStores();
+      const total = accessible.length;
+      const hoCount = accessible.filter(s => s.fokusHO === 'Y').length;
+      const cabCount = accessible.filter(s => s.fokusCab === 'Y').length;
+      const unionCount = accessible.filter(s => s.fokusHO === 'Y' || s.fokusCab === 'Y').length;
+
+      document.getElementById('kpiTotalToko').textContent = total;
+      document.getElementById('kpiFokusHO').textContent = hoCount;
+      document.getElementById('kpiFokusHOPct').textContent = total ? `${((hoCount / total) * 100).toFixed(1)}% dari total` : '0%';
+      document.getElementById('kpiFokusCab').textContent = cabCount;
+      document.getElementById('kpiFokusCabPct').textContent = total ? `${((cabCount / total) * 100).toFixed(1)}% dari total` : '0%';
+      document.getElementById('kpiTotalFokus').textContent = unionCount;
+      document.getElementById('kpiTotalFokusPct').textContent = total ? `${((unionCount / total) * 100).toFixed(1)}% cakupan` : '0%';
+    }
+
+    // ==================== 3. TABEL MASTER_TOKO ====================
+    function renderTokoTable() {
+      const tbody = document.getElementById('tokoTableBody');
+      const accessible = getAccessibleStores();
+      const filtered = getFilteredStores();
+
+      document.getElementById('filteredCount').textContent = filtered.length;
+      document.getElementById('totalCount').textContent = accessible.length;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="10" class="px-4 py-10 text-center text-slate-400 font-medium">
+              Tidak ada toko yang sesuai dengan filter saat ini.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => {
+        const isHO = s.fokusHO === 'Y';
+        const isCab = s.fokusCab === 'Y';
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <!-- A: KDTK (Terkunci) -->
+            <td class="px-3 py-2.5 font-mono font-bold text-slate-700 bg-slate-50/50 whitespace-nowrap">${s.kdtk}</td>
+            <!-- B: Nama Toko (Terkunci) -->
+            <td class="px-3 py-2.5 font-semibold text-slate-800 bg-slate-50/50 whitespace-nowrap">${s.namaToko}</td>
+            <!-- C: AS (Terkunci) -->
+            <td class="px-3 py-2.5 text-slate-600 bg-slate-50/50 whitespace-nowrap">${s.as}</td>
+            <!-- D: AM (Terkunci) -->
+            <td class="px-3 py-2.5 text-slate-600 bg-slate-50/50 whitespace-nowrap">${s.am}</td>
+            <!-- E: Fokus HO (Terkunci) -->
+            <td class="px-3 py-2.5 text-center bg-emerald-50/30 whitespace-nowrap">
+              ${isHO
+                ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Y</span>'
+                : '<span class="text-slate-300 font-medium">-</span>'}
+            </td>
+            <!-- F: Fokus Cab (SATU-SATUNYA BISA DIEDIT) -->
+            <td class="px-2 py-1.5 text-center bg-amber-50/40 border-x border-amber-200/80 whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <select
+                  data-kdtk="${s.kdtk}"
+                  class="fokus-cab-select px-2.5 py-1 rounded-lg border text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer transition ${
+                    isCab
+                      ? 'bg-amber-500 text-white border-amber-600'
+                      : 'bg-white text-slate-600 border-slate-300 hover:border-amber-400'
+                  }"
+                >
+                  <option value="" ${!isCab ? 'selected' : ''} class="text-slate-800 bg-white">Kosong</option>
+                  <option value="Y" ${isCab ? 'selected' : ''} class="text-amber-800 bg-amber-50">Y (Fokus Cab)</option>
+                </select>
+              </div>
+            </td>
+            <!-- G-J: SPD & Target (Terkunci) -->
+            <td class="px-3 py-2.5 text-right font-mono text-slate-600 bg-slate-50/50 whitespace-nowrap">${formatRupiah(s.spdNorm25)}</td>
+            <td class="px-3 py-2.5 text-right font-mono text-slate-600 bg-slate-50/50 whitespace-nowrap">${formatRupiah(s.spdNataru2526)}</td>
+            <td class="px-3 py-2.5 text-right font-mono text-slate-600 bg-slate-50/50 whitespace-nowrap">${formatRupiah(s.spdNorm26)}</td>
+            <td class="px-3 py-2.5 text-right font-mono font-semibold text-indigo-700 bg-slate-50/50 whitespace-nowrap">${formatRupiah(s.targetNataru2627)}</td>
+          </tr>`;
+      }).join('');
+
+      // Attach event listener ke setiap select Fokus Cab
+      tbody.querySelectorAll('.fokus-cab-select').forEach(sel => {
+        sel.addEventListener('change', (e) => {
+          const kdtk = e.target.getAttribute('data-kdtk');
+          const val = e.target.value === 'Y' ? 'Y' : '';
+          const store = state.stores.find(item => item.kdtk === kdtk);
+          if (store) {
+            store.fokusCab = val;
+            saveStoresLocal();
+            // Update style select langsung
+            if (val === 'Y') {
+              e.target.className = 'fokus-cab-select px-2.5 py-1 rounded-lg border text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer transition bg-amber-500 text-white border-amber-600';
+            } else {
+              e.target.className = 'fokus-cab-select px-2.5 py-1 rounded-lg border text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer transition bg-white text-slate-600 border-slate-300 hover:border-amber-400';
+            }
+            renderKPIs();
+            renderResumeTable();
+          }
+        });
+      });
+    }
+
+    // ==================== 4. TABEL RESUME PER AS & AM ====================
+    function renderResumeTable() {
+      const thead = document.getElementById('resumeTableHead');
+      const tbody = document.getElementById('resumeTableBody');
+      const tfoot = document.getElementById('resumeTableFoot');
+      const query = document.getElementById('resumeSearchInput').value.trim().toLowerCase();
+      const mode = state.resumeMode;
+      const accessible = getAccessibleStores();
+
+      // Grouping berdasarkan cakupan user aktif (penuh untuk DEV/DBM/BM)
+      const groups = new Map();
+      accessible.forEach(s => {
+        let key;
+        if (mode === 'AM') key = s.am;
+        else if (mode === 'AS') key = s.as;
+        else key = `${s.am}|||${s.as}`;
+
+        if (!groups.has(key)) {
+          groups.set(key, {
+            am: s.am,
+            as: s.as,
+            totalToko: 0,
+            fokusHO: 0,
+            fokusCab: 0,
+            unionFokus: 0
+          });
+        }
+        const g = groups.get(key);
+        g.totalToko++;
+        if (s.fokusHO === 'Y') g.fokusHO++;
+        if (s.fokusCab === 'Y') g.fokusCab++;
+        if (s.fokusHO === 'Y' || s.fokusCab === 'Y') g.unionFokus++;
+      });
+
+      let rows = Array.from(groups.values());
+      if (query) {
+        rows = rows.filter(r => `${r.am} ${r.as}`.toLowerCase().includes(query));
+      }
+      rows.sort((a, b) => a.am.localeCompare(b.am) || a.as.localeCompare(b.as));
+
+      // Render Header
+      if (mode === 'AM') {
+        thead.innerHTML = `
+          <th class="px-4 py-3">AM</th>
+          <th class="px-4 py-3 text-center">Total Toko</th>
+          <th class="px-4 py-3 text-center text-emerald-700">Fokus HO</th>
+          <th class="px-4 py-3 text-center text-amber-700">Fokus Cab</th>
+          <th class="px-4 py-3">Cakupan Fokus (HO/Cab)</th>`;
+      } else if (mode === 'AS') {
+        thead.innerHTML = `
+          <th class="px-4 py-3">AS</th>
+          <th class="px-4 py-3 text-center">Total Toko</th>
+          <th class="px-4 py-3 text-center text-emerald-700">Fokus HO</th>
+          <th class="px-4 py-3 text-center text-amber-700">Fokus Cab</th>
+          <th class="px-4 py-3">Cakupan Fokus (HO/Cab)</th>`;
+      } else {
+        thead.innerHTML = `
+          <th class="px-4 py-3">AM</th>
+          <th class="px-4 py-3">AS</th>
+          <th class="px-4 py-3 text-center">Total Toko</th>
+          <th class="px-4 py-3 text-center text-emerald-700">Fokus HO</th>
+          <th class="px-4 py-3 text-center text-amber-700">Fokus Cab</th>
+          <th class="px-4 py-3">Cakupan Fokus (HO/Cab)</th>`;
+      }
+
+      // Render Body
+      let sumToko = 0, sumHO = 0, sumCab = 0, sumUnion = 0;
+      tbody.innerHTML = rows.map(r => {
+        sumToko += r.totalToko;
+        sumHO += r.fokusHO;
+        sumCab += r.fokusCab;
+        sumUnion += r.unionFokus;
+        const pct = r.totalToko ? Math.round((r.unionFokus / r.totalToko) * 100) : 0;
+
+        const nameCells = mode === 'AM'
+          ? `<td class="px-4 py-3 font-bold text-slate-800">${r.am}</td>`
+          : mode === 'AS'
+          ? `<td class="px-4 py-3 font-bold text-slate-800">${r.as}</td>`
+          : `<td class="px-4 py-3 font-semibold text-slate-700">${r.am}</td><td class="px-4 py-3 font-bold text-slate-900">${r.as}</td>`;
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            ${nameCells}
+            <td class="px-4 py-3 text-center font-bold text-slate-800">${r.totalToko}</td>
+            <td class="px-4 py-3 text-center font-bold text-emerald-700">${r.fokusHO}</td>
+            <td class="px-4 py-3 text-center font-bold text-amber-600">${r.fokusCab}</td>
+            <td class="px-4 py-3 min-w-[160px]">
+              <div class="flex items-center gap-2">
+                <div class="flex-1 bg-slate-200 rounded-full h-2 overflow-hidden">
+                  <div class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                </div>
+                <span class="text-xs font-bold text-slate-700 w-10 text-right">${pct}%</span>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+
+      const totalPct = sumToko ? Math.round((sumUnion / sumToko) * 100) : 0;
+      const footColspan = mode === 'AM_AS' ? 2 : 1;
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="${footColspan}" class="px-4 py-3">TOTAL KESELURUHAN</td>
+          <td class="px-4 py-3 text-center">${sumToko}</td>
+          <td class="px-4 py-3 text-center text-emerald-700">${sumHO}</td>
+          <td class="px-4 py-3 text-center text-amber-700">${sumCab}</td>
+          <td class="px-4 py-3">${sumUnion} toko (${totalPct}%)</td>
+        </tr>`;
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderTokoTable();
+      renderResumeTable();
+    }
+
+    // ==================== 5. SINKRONISASI GOOGLE SHEETS ====================
+    async function loadFromGoogleSheets() {
+      saveConfigLocal();
+      if (!state.webAppUrl) {
+        showToast('Isi URL Google Apps Script (.../exec) terlebih dahulu di panel konfigurasi.', 'warning');
+        document.getElementById('configPanelBody').classList.remove('hidden');
+        return;
+      }
+
+      setSyncBadge('syncing', 'Memuat dari Sheet...');
+      try {
+        const res = await fetch(`${state.webAppUrl}?action=getData&t=${Date.now()}`);
+        const data = await res.json();
+        if (data.status !== 'ok') throw new Error(data.message || 'Gagal memuat data');
+
+        if (Array.isArray(data.users) && data.users.length > 0) {
+          state.users = data.users;
+          renderLoginSuggestions();
+        }
+        if (Array.isArray(data.stores) && data.stores.length > 0) {
+          state.stores = data.stores;
+          saveStoresLocal();
+        }
+
+        const nowStr = new Date().toLocaleString('id-ID');
+        localStorage.setItem(STORAGE_KEYS.LAST_SYNC, nowStr);
+        document.getElementById('lastSyncText').textContent = `Terakhir sinkron: ${nowStr}`;
+        setSyncBadge('online', 'Terhubung ke Google Sheets');
+        populateFilters();
+        renderAll();
+        showToast(`Berhasil memuat ${state.stores.length} toko dari Master_Toko.`, 'success');
+      } catch (err) {
+        setSyncBadge('offline', 'Mode Cadangan Lokal');
+        showToast(`Gagal memuat dari Sheet: ${err.message}`, 'error');
+      }
+    }
+
+    async function saveToGoogleSheets() {
+      saveConfigLocal();
+      saveStoresLocal();
+
+      if (!state.webAppUrl) {
+        showToast('Perubahan tersimpan di browser (lokal). Isi URL Apps Script untuk sinkron ke Google Sheets.', 'warning');
+        document.getElementById('configPanelBody').classList.remove('hidden');
+        return;
+      }
+
+      setSyncBadge('syncing', 'Menyimpan ke Sheet...');
+      const payload = {
+        action: 'updateFokusCab',
+        spreadsheetId: state.spreadsheetId,
+        user: state.activeUser || {},
+        updates: state.stores.map(s => ({ kdtk: s.kdtk, fokusCab: s.fokusCab }))
+      };
+
+      try {
+        const res = await fetch(state.webAppUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status !== 'ok') throw new Error(data.message || 'Gagal menyimpan data');
+
+        const nowStr = new Date().toLocaleString('id-ID');
+        localStorage.setItem(STORAGE_KEYS.LAST_SYNC, nowStr);
+        document.getElementById('lastSyncText').textContent = `Terakhir sinkron: ${nowStr}`;
+        setSyncBadge('online', 'Terhubung ke Google Sheets');
+        showToast(`Berhasil! ${data.updated ?? 0} toko diperbarui di Google Sheets.`, 'success');
+      } catch (err) {
+        setSyncBadge('offline', 'Mode Cadangan Lokal');
+        showToast(`Gagal menyimpan ke Sheet (tersimpan lokal): ${err.message}`, 'error');
+      }
+    }
+
+    // ==================== 6. DOWNLOAD & SALIN INDEX.HTML ====================
+    function getCleanHtmlSource() {
+      return '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    }
+
+    function copyCleanHtml() {
+      const htmlContent = getCleanHtmlSource();
+      const ta = document.createElement('textarea');
+      ta.value = htmlContent;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Kode index.html berhasil disalin ke clipboard!', 'success');
+    }
+
+    function downloadCleanHtml() {
+      const htmlContent = getCleanHtmlSource();
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('File index.html siap di-upload ke GitHub Pages!', 'success');
+    }
+
+    // ==================== 7. INISIALISASI & EVENT LISTENERS ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLocalState();
+      renderLoginSuggestions();
+
+      if (state.activeUser) {
+        applyActiveUser(state.activeUser);
+      }
+
+      // Auto-sync saat halaman dibuka jika URL Apps Script tersedia
+      if (state.webAppUrl) {
+        loadFromGoogleSheets();
+      }
+
+      // Login Submit (otomatis tarik dari Google Sheets jika belum ketemu di lokal)
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const rawNik = document.getElementById('nikInput').value;
+        const nik = String(rawNik || '').replace(/\s+/g, '').trim();
+        const errorEl = document.getElementById('loginError');
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+
+        let found = state.users.find(u =>
+          String(u.nik || '').replace(/\s+/g, '').trim() === nik
+        );
+
+        // Jika belum ketemu di daftar lokal, coba sinkron ulang dari Google Sheets dulu
+        if (!found && state.webAppUrl) {
+          const origBtnHtml = submitBtn.innerHTML;
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<span>Mengecek Master_User...</span>';
+          errorEl.classList.add('hidden');
+          try {
+            await loadFromGoogleSheets();
+            found = state.users.find(u =>
+              String(u.nik || '').replace(/\s+/g, '').trim() === nik
+            );
+          } catch (err) {
+            // Abaikan error di sini, ditangani di bawah
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origBtnHtml;
+          }
+        }
+
+        if (!found) {
+          errorEl.querySelector('span').textContent =
+            `NIK ${nik} tidak ditemukan di Master_User. Pastikan sudah Deploy Web App (Siapa saja).`;
+          errorEl.classList.remove('hidden');
+          return;
+        }
+        errorEl.classList.add('hidden');
+        applyActiveUser(found);
+        showToast(`Selamat datang, ${found.nama} (${found.jabatan})`, 'success');
+      });
+
+      // Logout / Ganti NIK
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEYS.USER);
+        state.activeUser = null;
+        document.getElementById('appShell').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('flex');
+        document.getElementById('loginScreen').classList.remove('hidden');
+        document.getElementById('nikInput').value = '';
+      });
+
+      // Collapsible Config
+      document.getElementById('toggleConfigBtn').addEventListener('click', () => {
+        const body = document.getElementById('configPanelBody');
+        const chev = document.getElementById('configChevron');
+        body.classList.toggle('hidden');
+        chev.classList.toggle('rotate-180');
+      });
+      // Sync & Export Buttons
+      document.getElementById('loadSheetBtn').addEventListener('click', loadFromGoogleSheets);
+      document.getElementById('saveSheetBtnTop').addEventListener('click', saveToGoogleSheets);
+      document.getElementById('saveSheetBtnMain').addEventListener('click', saveToGoogleSheets);
+
+      // Tab Switching
+      const tabEditorBtn = document.getElementById('tabEditorBtn');
+      const tabResumeBtn = document.getElementById('tabResumeBtn');
+      const sectionEditor = document.getElementById('sectionEditor');
+      const sectionResume = document.getElementById('sectionResume');
+
+      tabEditorBtn.addEventListener('click', () => {
+        sectionEditor.classList.remove('hidden');
+        sectionResume.classList.add('hidden');
+        tabEditorBtn.className = 'tab-btn px-4 py-2.5 text-sm font-bold border-b-2 border-indigo-600 text-indigo-700 whitespace-nowrap flex items-center gap-2 transition';
+        tabResumeBtn.className = 'tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-2 transition';
+      });
+
+      tabResumeBtn.addEventListener('click', () => {
+        sectionResume.classList.remove('hidden');
+        sectionEditor.classList.add('hidden');
+        tabResumeBtn.className = 'tab-btn px-4 py-2.5 text-sm font-bold border-b-2 border-indigo-600 text-indigo-700 whitespace-nowrap flex items-center gap-2 transition';
+        tabEditorBtn.className = 'tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-2 transition';
+        renderResumeTable();
+      });
+
+      // Filter Listeners
+      ['filterSearch', 'filterAM', 'filterAS', 'filterHO', 'filterCab'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderTokoTable);
+        document.getElementById(id).addEventListener('change', renderTokoTable);
+      });
+
+      // Resume Mode Switch
+      document.querySelectorAll('.resume-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.resumeMode = btn.getAttribute('data-mode');
+          document.querySelectorAll('.resume-mode-btn').forEach(b => {
+            b.className = 'resume-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+          });
+          btn.className = 'resume-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition';
+          renderResumeTable();
+        });
+      });
+
+      document.getElementById('resumeSearchInput').addEventListener('input', renderResumeTable);
+
+      // Modal Script (aman jika tombol sudah dihapus)
+      const openScriptBtn = document.getElementById('openScriptModalBtn');
+      if (openScriptBtn) {
+        openScriptBtn.addEventListener('click', () => {
+          document.getElementById('scriptModal').classList.remove('hidden');
+        });
+      }
+      document.getElementById('closeScriptModalBtn').addEventListener('click', () => {
+        document.getElementById('scriptModal').classList.add('hidden');
+      });
+      document.getElementById('copyScriptBtn').addEventListener('click', () => {
+        const code = document.getElementById('appsScriptCode').textContent;
+        const ta = document.createElement('textarea');
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Kode Apps Script (Code.gs) berhasil disalin!', 'success');
+      });
+    });
+  </script>
+</body>
+</html>
