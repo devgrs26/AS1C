@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Usulan Online</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #f4f6f9; color: #1f2937; }
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 24px 24px 28px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .login-logo-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .login-logo {
+      max-width: 240px;
+      width: 100%;
+      max-height: 92px;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .login-card h1 {
+      margin: 0 0 20px;
+      font-size: 22px;
+      text-align: center;
+      color: #111827;
+    }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #374151; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    textarea { min-height: 80px; resize: vertical; }
+    button {
+      width: 100%;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #2563eb;
+      color: #fff;
+    }
+    button:hover { background: #1d4ed8; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary { background: #64748b; width: auto; }
+    .btn-secondary:hover { background: #475569; }
+    .btn-amber { background: #d97706; width: auto; }
+    .btn-amber:hover { background: #b45309; }
+    .btn-outline {
+      background: #f8fafc;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      width: auto;
+    }
+    .btn-outline:hover { background: #e2e8f0; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; }
+    .error-text { color: #dc2626; font-size: 13px; margin-top: 8px; min-height: 18px; }
+    .upload-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .file-box {
+      margin-bottom: 12px;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      display: none;
+    }
+    .photo-preview {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      display: none;
+      margin-bottom: 8px;
+    }
+    .file-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #334155;
+      word-break: break-all;
+    }
+    .app-wrap { max-width: 1400px; margin: 0 auto; padding: 20px 16px 40px; display: none; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      padding: 14px 18px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      margin-bottom: 18px;
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .header-logo {
+      height: 44px;
+      width: auto;
+      max-width: 140px;
+      object-fit: contain;
+      display: block;
+    }
+    .topbar-title { font-size: 18px; font-weight: 700; }
+    .topbar-user { font-size: 13px; color: #4b5563; }
+    .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 16px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; vertical-align: top; }
+    th.sortable {
+      background: #f8fafc;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    th.sortable:hover { background: #e2e8f0; }
+    .sort-icon { font-size: 11px; color: #64748b; margin-left: 4px; }
+    th.sticky-col, td.sticky-col {
+      position: sticky;
+      right: 0;
+      background: #ffffff;
+      box-shadow: -2px 0 6px rgba(15, 23, 42, 0.06);
+      white-space: nowrap;
+    }
+    th.sticky-col { background: #f8fafc; z-index: 2; cursor: default; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .st-menunggu { background: #fef3c7; color: #92400e; }
+    .st-diproses { background: #dbeafe; color: #1e40af; }
+    .st-selesai { background: #dcfce7; color: #166534; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
+    }
+    .modal-box h3 { margin: 0 0 14px; font-size: 17px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+    .modal-footer button { width: auto; }
+  </style>
+</head>
+<body>
+
+  <!-- Tampilan Awal: Logo di atas Form Login NIK -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo-wrap">
+        <img class="brand-logo login-logo" alt="Development GRS" referrerpolicy="no-referrer" />
+      </div>
+      <h1>Web Usulan Online</h1>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <label for="nikInput">NIK</label>
+        <input id="nikInput" type="text" placeholder="Masukkan NIK" autocomplete="off" required />
+        <button id="loginBtn" type="submit">Masuk</button>
+        <div id="loginError" class="error-text"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tampilan Setelah Login: Logo di Header -->
+  <div id="appView" class="app-wrap">
+    <div class="topbar">
+      <div class="topbar-brand">
+        <img class="brand-logo header-logo" alt="Development GRS" referrerpolicy="no-referrer" />
+        <div>
+          <div class="topbar-title">Web Usulan Online</div>
+          <div id="userInfo" class="topbar-user"></div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="changePwdBtn" type="button" class="btn-amber" style="display:none;" onclick="openChangePasswordModal()">Ganti Password</button>
+        <button type="button" class="btn-secondary" onclick="refreshData()">Refresh</button>
+        <button type="button" class="btn-secondary" onclick="logout()">Keluar</button>
+      </div>
+    </div>
+
+    <!-- Menu Pengusul -->
+    <div id="pengusulSection" style="display:none;">
+      <div class="card">
+        <h2>Buat Usulan Baru</h2>
+        <form id="createForm" onsubmit="handleCreateComplaint(event)">
+          <label for="tokoInput">Toko</label>
+          <input id="tokoInput" list="tokoDatalist" placeholder="Ketik kode atau nama toko..." autocomplete="off" required />
+          <datalist id="tokoDatalist"></datalist>
+
+          <label for="perihalInput">Perihal</label>
+          <input id="perihalInput" type="text" placeholder="Tuliskan judul / perihal singkat..." required />
+
+          <label for="detailInput">Detail</label>
+          <textarea id="detailInput" placeholder="Tuliskan detail usulan..." required></textarea>
+
+          <label for="estimasiGoInput">Estimasi GO (Opsional)</label>
+          <input id="estimasiGoInput" type="date" />
+
+          <label>Foto / Dokumen (Opsional)</label>
+          <div class="upload-actions">
+            <button type="button" class="btn-outline" onclick="document.getElementById('cameraInput').click()">Ambil Foto</button>
+            <button type="button" class="btn-outline" onclick="document.getElementById('docInput').click()">Upload Foto / Dokumen</button>
+          </div>
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleAttachmentChange(event)" />
+          <input id="docInput" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt" style="display:none;" onchange="handleAttachmentChange(event)" />
+
+          <div id="fileBox" class="file-box">
+            <img id="photoPreview" class="photo-preview" alt="Pratinjau Foto" />
+            <div class="file-meta">
+              <span id="attachmentFileName"></span>
+              <button type="button" class="btn-sm btn-secondary" onclick="clearAttachment()">Hapus</button>
+            </div>
+          </div>
+
+          <button id="submitUsulanBtn" type="submit">Kirim Usulan</button>
+          <div id="createMsg" class="error-text"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Daftar Usulan -->
+    <div class="card">
+      <h2 id="listTitle">Daftar Usulan</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="ID" onclick="toggleSort('ID')">ID <span id="sort-ID" class="sort-icon">↕</span></th>
+              <th class="sortable" data-sort="Toko" onclick="toggleSort('Toko')">Toko <span id="sort-Toko" class="sort-icon">↕</span></th>
+              <th class="sortable" data-sort="Perihal" onclick="toggleSort('Perihal')">Perihal <span id="sort-Perihal" class="sort-icon">↕</span></th>
+              <th class="sortable" data-sort="Estimasi_GO" onclick="toggleSort('Estimasi_GO')">Estimasi GO <span id="sort-Estimasi_GO" class="sort-icon">↕</span></th>
+              <th class="sortable" data-sort="Status" onclick="toggleSort('Status')">Status <span id="sort-Status" class="sort-icon">↕</span></th>
+              <th class="sortable" data-sort="Progres_Persen" onclick="toggleSort('Progres_Persen')">Progres <span id="sort-Progres_Persen" class="sort-icon">↕</span></th>
+              <th class="sortable" data-sort="Pengusul" onclick="toggleSort('Pengusul')">Pengusul <span id="sort-Pengusul" class="sort-icon">↕</span></th>
+              <th class="sortable" data-sort="Tanggal_Usulan" onclick="toggleSort('Tanggal_Usulan')">Tgl Usulan <span id="sort-Tanggal_Usulan" class="sort-icon">↕</span></th>
+              <th class="sortable" data-sort="SLA" onclick="toggleSort('SLA')">SLA <span id="sort-SLA" class="sort-icon">↕</span></th>
+              <th class="sortable" data-sort="Eksekutor" onclick="toggleSort('Eksekutor')">Eksekutor <span id="sort-Eksekutor" class="sort-icon">↕</span></th>
+              <th class="sortable" data-sort="Tanggal_Diambil" onclick="toggleSort('Tanggal_Diambil')">Tgl Diambil <span id="sort-Tanggal_Diambil" class="sort-icon">↕</span></th>
+              <th class="sortable" data-sort="Tanggal_Selesai" onclick="toggleSort('Tanggal_Selesai')">Tgl Selesai <span id="sort-Tanggal_Selesai" class="sort-icon">↕</span></th>
+              <th class="sortable" data-sort="Catatan" onclick="toggleSort('Catatan')">Catatan <span id="sort-Catatan" class="sort-icon">↕</span></th>
+              <th id="actionHeader" class="sticky-col" style="display:none;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="complaintsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Verifikasi Password Login (Eksekutor / ADMIN) -->
+  <div id="loginPwdModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3>Verifikasi Password</h3>
+      <form id="loginPwdForm" onsubmit="handleVerifyLoginPassword(event)">
+        <label for="loginPwdInput">Password</label>
+        <input id="loginPwdInput" type="password" required />
+        <div id="loginPwdMsg" class="error-text"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeLoginPwdModal()">Batal</button>
+          <button type="submit">Lanjutkan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Ganti Password (Khusus Eksekutor / ADMIN) -->
+  <div id="pwdModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3>Ganti Password</h3>
+      <form id="pwdForm" onsubmit="handleChangePassword(event)">
+        <label for="oldPwdInput">Password Lama</label>
+        <input id="oldPwdInput" type="password" required />
+        <label for="newPwdInput">Password Baru</label>
+        <input id="newPwdInput" type="password" required />
+        <div id="pwdMsg" class="error-text"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeChangePasswordModal()">Batal</button>
+          <button id="savePwdBtn" type="submit">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Update Progres Eksekutor -->
+  <div id="updateModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3>Update Usulan <span id="updTicketId"></span></h3>
+      <form id="updateForm" onsubmit="handleSaveUpdateComplaint(event)">
+        <label for="updStatus">Status</label>
+        <select id="updStatus">
+          <option value="Menunggu">Menunggu</option>
+          <option value="Diproses">Diproses</option>
+          <option value="Selesai">Selesai</option>
+        </select>
+        <label for="updProgres">Progres_Persen</label>
+        <select id="updProgres">
+          <option value="0%">0%</option>
+          <option value="25%">25%</option>
+          <option value="50%">50%</option>
+          <option value="65%">65%</option>
+          <option value="75%">75%</option>
+          <option value="100%">100%</option>
+        </select>
+        <label for="updEstimasiGo">Estimasi_GO</label>
+        <input id="updEstimasiGo" type="date" />
+        <label for="updTglSelesai">Tanggal_Selesai</label>
+        <input id="updTglSelesai" type="date" />
+        <label for="updCatatan">Catatan</label>
+        <textarea id="updCatatan"></textarea>
+        <div id="updMsg" class="error-text"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeUpdateModal()">Batal</button>
+          <button id="saveUpdBtn" type="submit">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxcf3jDxc_66YW90E8DWpj0GFvHTr9Z94f5LCXXI1vtXrEqv1qAkeoaj6hvNTCKfA24/exec';
+	const params = new URLSearchParams(window.location.search);
+	const API_URL = (params.get('api') || localStorage.getItem('USULAN_API_URL') || DEFAULT_API_URL).trim();	
+	if (params.get('api')) {
+	localStorage.setItem('USULAN_API_URL', API_URL);
+	}
+    const LOGO_URLS = [
+      'https://drive.google.com/thumbnail?id=1DR9A1nYvY94DuKxje2tB3bDnk2n7_z1O&sz=w1000',
+      'https://lh3.googleusercontent.com/d/1DR9A1nYvY94DuKxje2tB3bDnk2n7_z1O=w1000',
+      'https://drive.google.com/uc?export=view&id=1DR9A1nYvY94DuKxje2tB3bDnk2n7_z1O'
+    ];
+
+    let dbState = { complaints: [], users: [], toko: [], tracelog: [] };
+    let currentUser = null;
+    let pendingLoginUser = null;
+    let activeEditId = null;
+    let selectedAttachment = { name: '', mimeType: '', base64: '' };
+    let sortState = { key: 'ID', dir: 'desc' };
+
+    function initBrandLogos() {
+      document.querySelectorAll('img.brand-logo').forEach(img => {
+        let idx = 0;
+        img.onerror = function () {
+          idx += 1;
+          if (idx < LOGO_URLS.length) {
+            this.src = LOGO_URLS[idx];
+          } else {
+            this.style.display = 'none';
+          }
+        };
+        img.src = LOGO_URLS[0];
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initBrandLogos();
+      loadDataFromApi();
+    });
+
+    async function apiGet(action = 'getAll') {
+      const sep = API_URL.includes('?') ? '&' : '?';
+      const res = await fetch(`${API_URL}${sep}action=${encodeURIComponent(action)}`);
+      const json = await res.json();
+      if (!json || json.status !== 'ok') {
+        throw new Error((json && json.message) || 'Gagal mengambil data dari server.');
+      }
+      return json.data;
+    }
+
+    async function apiPost(action, payload = {}) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, ...payload })
+      });
+      const json = await res.json();
+      if (!json || json.status !== 'ok') {
+        throw new Error((json && json.message) || 'Gagal menyimpan data ke server.');
+      }
+      return json.allData || json.data;
+    }
+
+    function populateTokoDatalist() {
+      const datalist = document.getElementById('tokoDatalist');
+      if (!datalist) return;
+      datalist.innerHTML = '';
+
+      (dbState.toko || []).forEach(t => {
+        const kode = String(t.Kode_Toko || '').trim();
+        const nama = String(t.Nama_Toko || '').trim();
+        if (!kode && !nama) return;
+        const opt = document.createElement('option');
+        opt.value = kode && nama ? `${kode} - ${nama}` : (kode || nama);
+        datalist.appendChild(opt);
+      });
+    }
+
+    function handleAttachmentChange(e) {
+      const file = e.target.files && e.target.files[0];
+      const msgEl = document.getElementById('createMsg');
+      msgEl.textContent = '';
+
+      if (!file) {
+        clearAttachment();
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        msgEl.style.color = '#dc2626';
+        msgEl.textContent = 'Ukuran file maksimal 5 MB.';
+        clearAttachment();
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || '');
+        const parts = result.split(',');
+        const base64 = parts.length > 1 ? parts[1] : '';
+        selectedAttachment = {
+          name: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          base64: base64
+        };
+
+        const previewEl = document.getElementById('photoPreview');
+        if (file.type && file.type.startsWith('image/')) {
+          previewEl.src = result;
+          previewEl.style.display = 'block';
+        } else {
+          previewEl.removeAttribute('src');
+          previewEl.style.display = 'none';
+        }
+
+        document.getElementById('attachmentFileName').textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+        document.getElementById('fileBox').style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearAttachment() {
+      selectedAttachment = { name: '', mimeType: '', base64: '' };
+      const cam = document.getElementById('cameraInput');
+      const doc = document.getElementById('docInput');
+      if (cam) cam.value = '';
+      if (doc) doc.value = '';
+      const previewEl = document.getElementById('photoPreview');
+      previewEl.removeAttribute('src');
+      previewEl.style.display = 'none';
+      document.getElementById('attachmentFileName').textContent = '';
+      document.getElementById('fileBox').style.display = 'none';
+    }
+
+    async function loadDataFromApi() {
+      const btn = document.getElementById('loginBtn');
+      const errEl = document.getElementById('loginError');
+      btn.disabled = true;
+      errEl.style.color = '#374151';
+      errEl.textContent = 'Memuat data...';
+
+      try {
+        const data = await apiGet('getAll');
+        dbState = {
+          complaints: (data && data.complaints) || [],
+          users: (data && data.users) || [],
+          toko: (data && data.toko) || [],
+          tracelog: (data && data.tracelog) || []
+        };
+        populateTokoDatalist();
+        errEl.style.color = '#dc2626';
+        errEl.textContent = '';
+      } catch (err) {
+        errEl.style.color = '#dc2626';
+        errEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const nik = document.getElementById('nikInput').value.trim();
+      const errEl = document.getElementById('loginError');
+      errEl.style.color = '#dc2626';
+      errEl.textContent = '';
+
+      if (!dbState.users || !dbState.users.length) {
+        errEl.textContent = 'Data users belum termuat. Periksa koneksi API_URL.';
+        return;
+      }
+
+      const found = dbState.users.find(u => String(u.NIK || '').trim() === nik);
+      if (!found) {
+        errEl.textContent = 'NIK tidak terdaftar pada sheet Users.';
+        return;
+      }
+
+      const roleLower = String(found.Role || '').trim().toLowerCase();
+      const requiresPassword = (roleLower === 'eksekutor' || roleLower === 'admin');
+      const storedPin = String(found.PIN || '').trim().replace(/^'/, '');
+
+      if (requiresPassword && storedPin !== '') {
+        pendingLoginUser = found;
+        document.getElementById('loginPwdInput').value = '';
+        document.getElementById('loginPwdMsg').textContent = '';
+        document.getElementById('loginPwdModal').style.display = 'flex';
+        document.getElementById('loginPwdInput').focus();
+        return;
+      }
+
+      currentUser = found;
+      renderSession();
+    }
+
+    function handleVerifyLoginPassword(e) {
+      e.preventDefault();
+      if (!pendingLoginUser) return;
+
+      const inputPwd = document.getElementById('loginPwdInput').value.trim();
+      const storedPin = String(pendingLoginUser.PIN || '').trim().replace(/^'/, '');
+      const msgEl = document.getElementById('loginPwdMsg');
+
+      if (inputPwd !== storedPin) {
+        msgEl.textContent = 'Password salah.';
+        return;
+      }
+
+      currentUser = pendingLoginUser;
+      pendingLoginUser = null;
+      document.getElementById('loginPwdModal').style.display = 'none';
+      renderSession();
+    }
+
+    function closeLoginPwdModal() {
+      pendingLoginUser = null;
+      document.getElementById('loginPwdModal').style.display = 'none';
+    }
+
+    function renderSession() {
+      if (!currentUser) return;
+      const roleLower = String(currentUser.Role || '').trim().toLowerCase();
+      const isExecutor = (roleLower === 'eksekutor' || roleLower === 'admin');
+
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('appView').style.display = 'block';
+      document.getElementById('userInfo').textContent =
+        `${currentUser.Nama} (NIK: ${currentUser.NIK}) • ${currentUser.Divisi} • ${currentUser.Role}`;
+
+      document.getElementById('pengusulSection').style.display = isExecutor ? 'none' : 'block';
+      document.getElementById('changePwdBtn').style.display = isExecutor ? 'inline-block' : 'none';
+      document.getElementById('actionHeader').style.display = isExecutor ? 'table-cell' : 'none';
+      document.getElementById('listTitle').textContent = isExecutor
+        ? 'Menu Eksekutor — Daftar Usulan'
+        : `Menu Pengusul — Usulan Saya (${currentUser.Nama})`;
+
+      populateTokoDatalist();
+      updateSortIcons();
+      renderComplaintsTable(isExecutor);
+    }
+
+    function isOwnedByCurrentUser(item) {
+      if (!currentUser) return false;
+      const userNik = String(currentUser.NIK || '').trim();
+      const itemNik = String(item.NIK_Pengusul || '').trim();
+      if (itemNik) {
+        return itemNik === userNik;
+      }
+      const userNameLower = String(currentUser.Nama || '').trim().toLowerCase();
+      const itemPengusulLower = String(item.Pengusul || '').trim().toLowerCase();
+      return Boolean(userNameLower && itemPengusulLower.startsWith(userNameLower));
+    }
+
+    function parseDateOnly(val) {
+      const str = String(val || '').trim();
+      if (!str || str === '-') return null;
+      const m = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return null;
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return isNaN(dt.getTime()) ? null : dt;
+    }
+
+    function computeSlaInfo(item) {
+      const startDt = parseDateOnly(item.Tanggal_Usulan);
+      if (!startDt) return { label: '-', days: null };
+
+      const endDt = parseDateOnly(item.Tanggal_Selesai);
+      const now = new Date();
+      const todayDt = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const targetDt = endDt || todayDt;
+
+      const diffMs = targetDt.getTime() - startDt.getTime();
+      const days = Math.max(0, Math.round(diffMs / (1000 * 60 * 60 * 24)));
+      const suffix = endDt ? ' (Selesai)' : '';
+      return {
+        label: days === 0 ? `Hari ini${suffix}` : `${days} hari${suffix}`,
+        days: days
+      };
+    }
+
+    function getComparableValue(item, key) {
+      if (key === 'Toko') {
+        return String(item.Toko || extractTokoFromPerihal(item.Perihal) || '').toLowerCase();
+      }
+      if (key === 'Perihal') {
+        return String(item.Toko ? item.Perihal : stripTokoFromPerihal(item.Perihal) || '').toLowerCase();
+      }
+      if (key === 'SLA') {
+        const info = computeSlaInfo(item);
+        return info.days === null ? -1 : info.days;
+      }
+      if (key === 'Progres_Persen') {
+        const num = parseFloat(String(item.Progres_Persen || '0').replace('%', ''));
+        return isNaN(num) ? 0 : num;
+      }
+      if (key === 'Tanggal_Usulan' || key === 'Tanggal_Diambil' || key === 'Tanggal_Selesai' || key === 'Estimasi_GO') {
+        const dt = parseDateOnly(item[key]);
+        return dt ? dt.getTime() : 0;
+      }
+      return String(item[key] || '').toLowerCase();
+    }
+
+    function toggleSort(key) {
+      if (sortState.key === key) {
+        sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        sortState.key = key;
+        sortState.dir = 'asc';
+      }
+      updateSortIcons();
+      const roleLower = currentUser ? String(currentUser.Role || '').trim().toLowerCase() : '';
+      const isExecutor = (roleLower === 'eksekutor' || roleLower === 'admin');
+      renderComplaintsTable(isExecutor);
+    }
+
+    function updateSortIcons() {
+      document.querySelectorAll('.sort-icon').forEach(el => {
+        el.textContent = '↕';
+      });
+      const activeEl = document.getElementById(`sort-${sortState.key}`);
+      if (activeEl) {
+        activeEl.textContent = sortState.dir === 'asc' ? '↑' : '↓';
+      }
+    }
+
+    function renderComplaintsTable(isExecutor) {
+      const tbody = document.getElementById('complaintsBody');
+      tbody.innerHTML = '';
+
+      const allItems = dbState.complaints || [];
+      const filtered = isExecutor ? allItems.slice() : allItems.filter(isOwnedByCurrentUser);
+
+      filtered.sort((a, b) => {
+        const va = getComparableValue(a, sortState.key);
+        const vb = getComparableValue(b, sortState.key);
+        let cmp = 0;
+        if (typeof va === 'number' && typeof vb === 'number') {
+          cmp = va - vb;
+        } else {
+          cmp = String(va).localeCompare(String(vb), 'id', { numeric: true });
+        }
+        return sortState.dir === 'asc' ? cmp : -cmp;
+      });
+
+      const colSpan = isExecutor ? 14 : 13;
+
+      if (!filtered.length) {
+        const emptyText = isExecutor
+          ? 'Belum ada data usulan.'
+          : 'Belum ada usulan yang Anda ajukan.';
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center;">${emptyText}</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const st = String(item.Status || 'Menunggu');
+        const stClass = st === 'Selesai' ? 'st-selesai' : (st === 'Diproses' ? 'st-diproses' : 'st-menunggu');
+        const tr = document.createElement('tr');
+
+        let actionCell = '';
+        if (isExecutor) {
+          const isUnassigned = !String(item.NIK_Eksekutor || '').trim();
+          actionCell = `<td class="sticky-col">
+            ${isUnassigned ? `<button type="button" class="btn-sm" onclick="takeTicket('${escapeHtml(item.ID)}')">Ambil</button>` : ''}
+            <button type="button" class="btn-sm btn-secondary" onclick="openUpdateModal('${escapeHtml(item.ID)}')">Update</button>
+          </td>`;
+        }
+
+        const tokoDisplay = item.Toko || extractTokoFromPerihal(item.Perihal);
+        const perihalDisplay = item.Toko ? item.Perihal : stripTokoFromPerihal(item.Perihal);
+        const estimasiGoDisplay = item.Estimasi_GO || '-';
+        const slaInfo = computeSlaInfo(item);
+
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(item.ID)}</strong></td>
+          <td>${escapeHtml(tokoDisplay || '-')}</td>
+          <td>${escapeHtml(perihalDisplay)}</td>
+          <td>${escapeHtml(estimasiGoDisplay)}</td>
+          <td><span class="badge ${stClass}">${escapeHtml(st)}</span></td>
+          <td>${escapeHtml(item.Progres_Persen)}</td>
+          <td>${escapeHtml(item.Pengusul)}</td>
+          <td>${escapeHtml(item.Tanggal_Usulan)}</td>
+          <td><strong>${escapeHtml(slaInfo.label)}</strong></td>
+          <td>${escapeHtml(item.Eksekutor)}</td>
+          <td>${escapeHtml(item.Tanggal_Diambil)}</td>
+          <td>${escapeHtml(item.Tanggal_Selesai)}</td>
+          <td>${formatCatatanWithLink(item.Catatan)}</td>
+          ${actionCell}
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function extractTokoFromPerihal(perihal) {
+      const m = String(perihal || '').match(/^\[([^\]]+)\]\s*/);
+      return m ? m[1] : '';
+    }
+
+    function stripTokoFromPerihal(perihal) {
+      return String(perihal || '').replace(/^\[([^\]]+)\]\s*/, '');
+    }
+
+    function formatCatatanWithLink(text) {
+      const safe = escapeHtml(text);
+      return safe.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">Lihat Lampiran</a>');
+    }
+
+    async function handleCreateComplaint(e) {
+      e.preventDefault();
+      const tokoVal = document.getElementById('tokoInput').value.trim();
+      const perihal = document.getElementById('perihalInput').value.trim();
+      const detail = document.getElementById('detailInput').value.trim();
+      const estimasiGo = document.getElementById('estimasiGoInput').value.trim();
+      const msgEl = document.getElementById('createMsg');
+      const btn = document.getElementById('submitUsulanBtn');
+
+      if (!tokoVal || !perihal || !detail) return;
+      btn.disabled = true;
+      msgEl.style.color = '#1d4ed8';
+      msgEl.textContent = 'Menyimpan usulan...';
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const payload = {
+        NIK_Pengusul: currentUser.NIK,
+        Pengusul: `${currentUser.Nama} (${currentUser.Divisi})`,
+        Toko: tokoVal,
+        Perihal: perihal,
+        Tanggal_Usulan: todayStr,
+        Estimasi_GO: estimasiGo,
+        Catatan: detail,
+        Lampiran_Nama: selectedAttachment.name || '',
+        Lampiran_MimeType: selectedAttachment.mimeType || '',
+        Lampiran_Base64: selectedAttachment.base64 || ''
+      };
+
+      try {
+        const updatedAll = await apiPost('createComplaint', { data: payload });
+        if (updatedAll && updatedAll.complaints) {
+          dbState = {
+            complaints: updatedAll.complaints || [],
+            users: updatedAll.users || dbState.users,
+            toko: updatedAll.toko || dbState.toko,
+            tracelog: updatedAll.tracelog || dbState.tracelog
+          };
+        }
+        document.getElementById('tokoInput').value = '';
+        document.getElementById('perihalInput').value = '';
+        document.getElementById('detailInput').value = '';
+        document.getElementById('estimasiGoInput').value = '';
+        clearAttachment();
+        msgEl.style.color = '#15803d';
+        msgEl.textContent = 'Usulan berhasil dikirim.';
+        renderSession();
+      } catch (err) {
+        msgEl.style.color = '#dc2626';
+        msgEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function takeTicket(ticketId) {
+      const target = (dbState.complaints || []).find(c => String(c.ID) === String(ticketId));
+      if (!target) return;
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const updatedItem = Object.assign({}, target, {
+        NIK_Eksekutor: currentUser.NIK,
+        Eksekutor: currentUser.Nama,
+        Tanggal_Diambil: target.Tanggal_Diambil || todayStr,
+        Status: 'Diproses',
+        Progres_Persen: (!target.Progres_Persen || target.Progres_Persen === '0%') ? '25%' : target.Progres_Persen
+      });
+
+      try {
+        const updatedAll = await apiPost('updateComplaint', { data: updatedItem });
+        if (updatedAll && updatedAll.complaints) dbState = Object.assign({}, dbState, updatedAll);
+        renderSession();
+      } catch (err) {
+        alert('Gagal mengambil tiket: ' + err.message);
+      }
+    }
+
+    function openUpdateModal(ticketId) {
+      const target = (dbState.complaints || []).find(c => String(c.ID) === String(ticketId));
+      if (!target) return;
+
+      activeEditId = ticketId;
+      document.getElementById('updTicketId').textContent = ticketId;
+      document.getElementById('updStatus').value = target.Status || 'Diproses';
+      document.getElementById('updProgres').value = target.Progres_Persen || '0%';
+      document.getElementById('updEstimasiGo').value = target.Estimasi_GO || '';
+      document.getElementById('updTglSelesai').value = target.Tanggal_Selesai || '';
+      document.getElementById('updCatatan').value = target.Catatan || '';
+      document.getElementById('updMsg').textContent = '';
+      document.getElementById('updateModal').style.display = 'flex';
+    }
+
+    function closeUpdateModal() {
+      activeEditId = null;
+      document.getElementById('updateModal').style.display = 'none';
+    }
+
+    async function handleSaveUpdateComplaint(e) {
+      e.preventDefault();
+      if (!activeEditId) return;
+      const target = (dbState.complaints || []).find(c => String(c.ID) === String(activeEditId));
+      if (!target) return;
+
+      const btn = document.getElementById('saveUpdBtn');
+      const msgEl = document.getElementById('updMsg');
+      btn.disabled = true;
+      msgEl.style.color = '#1d4ed8';
+      msgEl.textContent = 'Menyimpan perubahan...';
+
+      const statusVal = document.getElementById('updStatus').value;
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const tglSelesaiVal = document.getElementById('updTglSelesai').value || (statusVal === 'Selesai' ? todayStr : '');
+
+      const updatedItem = Object.assign({}, target, {
+        NIK_Eksekutor: target.NIK_Eksekutor || currentUser.NIK,
+        Eksekutor: target.Eksekutor || currentUser.Nama,
+        Tanggal_Diambil: target.Tanggal_Diambil || todayStr,
+        Status: statusVal,
+        Progres_Persen: statusVal === 'Selesai' ? '100%' : document.getElementById('updProgres').value,
+        Estimasi_GO: document.getElementById('updEstimasiGo').value || '',
+        Tanggal_Selesai: tglSelesaiVal,
+        Catatan: document.getElementById('updCatatan').value
+      });
+
+      try {
+        const updatedAll = await apiPost('updateComplaint', { data: updatedItem });
+        if (updatedAll && updatedAll.complaints) dbState = Object.assign({}, dbState, updatedAll);
+        closeUpdateModal();
+        renderSession();
+      } catch (err) {
+        msgEl.style.color = '#dc2626';
+        msgEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function openChangePasswordModal() {
+      document.getElementById('oldPwdInput').value = '';
+      document.getElementById('newPwdInput').value = '';
+      document.getElementById('pwdMsg').textContent = '';
+      document.getElementById('pwdModal').style.display = 'flex';
+    }
+
+    function closeChangePasswordModal() {
+      document.getElementById('pwdModal').style.display = 'none';
+    }
+
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const oldPwd = document.getElementById('oldPwdInput').value.trim();
+      const newPwd = document.getElementById('newPwdInput').value.trim();
+      const btn = document.getElementById('savePwdBtn');
+      const msgEl = document.getElementById('pwdMsg');
+
+      btn.disabled = true;
+      msgEl.style.color = '#1d4ed8';
+      msgEl.textContent = 'Memperbarui password...';
+
+      try {
+        const updatedAll = await apiPost('updatePin', {
+          data: {
+            NIK: currentUser.NIK,
+            oldPin: oldPwd,
+            newPin: newPwd
+          }
+        });
+        if (updatedAll && updatedAll.users) {
+          dbState = Object.assign({}, dbState, updatedAll);
+          const updatedUser = dbState.users.find(u => String(u.NIK) === String(currentUser.NIK));
+          if (updatedUser) currentUser = updatedUser;
+        }
+        msgEl.style.color = '#15803d';
+        msgEl.textContent = 'Password berhasil diperbarui.';
+        setTimeout(closeChangePasswordModal, 700);
+      } catch (err) {
+        msgEl.style.color = '#dc2626';
+        msgEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function refreshData() {
+      try {
+        const data = await apiGet('getAll');
+        dbState = {
+          complaints: (data && data.complaints) || [],
+          users: (data && data.users) || [],
+          toko: (data && data.toko) || [],
+          tracelog: (data && data.tracelog) || []
+        };
+        renderSession();
+      } catch (err) {
+        alert('Gagal menyegarkan data: ' + err.message);
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      pendingLoginUser = null;
+      clearAttachment();
+      document.getElementById('nikInput').value = '';
+      document.getElementById('loginError').textContent = '';
+      document.getElementById('appView').style.display = 'none';
+      document.getElementById('loginView').style.display = 'flex';
+    }
+
+    function escapeHtml(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
