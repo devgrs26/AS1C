@@ -5,7 +5,8 @@ on:
     branches: [ main ]
     paths:
       - 'backend/**'
-
+      workflow_dispatch : null
+     
 jobs:
   deploy:
     runs-on: ubuntu-latest
