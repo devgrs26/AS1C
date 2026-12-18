@@ -5,7 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'backend/**'
-      workflow_dispatch : null
+  workflow_dispatch : null
      
 jobs:
   deploy:
