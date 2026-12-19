@@ -1,707 +1,1337 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Workspace &amp; Data Tools</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROYEK LAYOUT PROVITY - Update Kolom AD-AQ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            layoutBlue: '#dce9f2',
+            layoutBlueDark: '#b8d3e6',
+            dtGreen: '#e2efda',
+            dtGreenDark: '#c5e0b4'
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body { background-color: #f8fafc; color: #1e293b; padding: 20px 16px; line-height: 1.5; }
-    .container { max-width: 1140px; margin: 0 auto; }
-    .header { text-align: center; margin-bottom: 22px; }
-    .header h1 { font-size: 1.6rem; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
-    .header p { font-size: 0.9rem; color: #64748b; }
-    .controls { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 22px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
-    .search-wrap { position: relative; flex: 1 1 280px; }
-    .search-wrap input { width: 100%; padding: 10px 14px 10px 36px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.9rem; outline: none; background: #f8fafc; }
-    .search-wrap input:focus { border-color: #2563eb; background: #ffffff; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
-    .search-wrap span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 0.9rem; color: #94a3b8; pointer-events: none; }
-    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
-    .f-btn { padding: 7px 12px; border-radius: 10px; border: none; font-size: 0.78rem; font-weight: 600; cursor: pointer; background: #f1f5f9; color: #475569; transition: 0.15s; }
-    .f-btn.active { background: #2563eb; color: #ffffff; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
-    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 4px rgba(15,23,42,0.04); transition: transform 0.2s, box-shadow 0.2s; }
-    .card:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(15,23,42,0.07); border-color: #cbd5e1; }
-    .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
-    .icon-box { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; }
-    .badge { font-size: 0.7rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
-    .card h3 { font-size: 1.02rem; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
-    .card p { font-size: 0.84rem; color: #64748b; margin-bottom: 16px; }
-    .btn-open { display: block; width: 100%; text-align: center; padding: 10px 14px; background: #2563eb; color: #ffffff; text-decoration: none; font-size: 0.86rem; font-weight: 600; border-radius: 10px; transition: background 0.15s; }
-    .btn-open:hover { background: #1d4ed8; }
-    .empty { display: none; text-align: center; padding: 36px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; color: #64748b; font-size: 0.9rem; }
-    @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
+    .table-scroll::-webkit-scrollbar { height: 10px; width: 10px; }
+    .table-scroll::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 6px; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 6px; }
+    .table-scroll::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    /* Kolom sticky kiri untuk identitas toko (A-B) agar tabel A-AC nyaman digeser */
+    .sticky-col-1 { position: sticky; left: 0; z-index: 20; min-width: 78px; max-width: 78px; }
+    .sticky-col-2 { position: sticky; left: 78px; z-index: 20; min-width: 185px; max-width: 185px; box-shadow: 4px 0 6px -2px rgba(15, 23, 42, 0.09); }
+    .sticky-col-action { position: sticky; right: 0; z-index: 20; min-width: 112px; max-width: 112px; box-shadow: -4px 0 6px -2px rgba(15, 23, 42, 0.09); }
+
+    thead .sticky-col-1,
+    thead .sticky-col-2,
+    thead .sticky-col-action { z-index: 35; }
+
+    /* Highlight baris berubah */
+    tr.row-dirty td { background-color: #fef9c3 !important; }
+    tr.row-dirty td.sticky-col-1,
+    tr.row-dirty td.sticky-col-2,
+    tr.row-dirty td.sticky-col-action { background-color: #fef08a !important; }
+
+    /* Transisi Drawer Form Vertikal */
+    #editDrawer { transition: opacity 0.2s ease; }
+    #editDrawerPanel { transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
   </style>
 </head>
-<body>
-  <div class="container">
-    <div class="header">
-      <h1>Workspace &amp; Data Tools</h1>
-      <p>Portal Internal, Web App &amp; Utilitas Pengolahan Data (44 Aplikasi)</p>
+<body class="text-slate-800 min-h-screen">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- ===================== HALAMAN LOGIN ===================== -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-blue-700 to-indigo-700 px-6 py-6 text-white">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-[11px] font-semibold mb-3">
+          <span>Spreadsheet: TOKO</span> • <span>Kolom AD–AQ+</span>
+        </div>
+        <h1 class="text-xl font-extrabold tracking-tight">PROYEK LAYOUT PROVITY</h1>
+        <p class="text-xs text-blue-100 mt-1">Masuk menggunakan User &amp; Password untuk memperbarui data progres layout secara dinamis.</p>
+      </div>
+      <form id="loginForm" class="p-6 space-y-4">
+        <div>
+          <label for="loginUser" class="block text-xs font-bold text-slate-700 mb-1.5">NIK</label>
+          <input id="loginUser" type="text" required autocomplete="username" placeholder="Masukkan NIK..."
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label for="loginPassword" class="block text-xs font-bold text-slate-700 mb-1.5">PASS</label>
+          <div class="relative">
+            <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Masukkan PASS..."
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-10 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button id="togglePassBtn" type="button" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700" aria-label="Lihat password">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="loginError" class="hidden rounded-xl bg-red-50 border border-red-200 px-3.5 py-2 text-xs font-medium text-red-700"></div>
+        <button id="loginSubmitBtn" type="submit"
+          class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-md transition">
+          Masuk ke Aplikasi
+        </button>
+      </form>
     </div>
+  </div>
 
-    <div class="controls">
-      <div class="search-wrap">
-        <span>🔍</span>
-        <input type="text" id="q" placeholder="Cari aplikasi (misal: Sales, Layout, Stock, Excel, Plano)..." oninput="filterApps()">
-      </div>
-      <div class="filters">
-        <button class="f-btn active" onclick="setCat('all', this)">Semua (44)</button>
-        <button class="f-btn" onclick="setCat('internal', this)">Web Internal (13)</button>
-        <button class="f-btn" onclick="setCat('gas', this)">Apps Script (8)</button>
-        <button class="f-btn" onclick="setCat('github', this)">GitHub HTML (18)</button>
-        <button class="f-btn" onclick="setCat('sites', this)">Google Sites (5)</button>
-      </div>
-    </div>
+  <!-- ===================== APLIKASI UTAMA ===================== -->
+  <div id="mainApp" class="hidden min-h-screen flex flex-col">
 
-    <div class="grid" id="grid">
-
-      <div class="card" data-category="internal" data-search="atk-web portal pengajuan, pemesanan, dan monitoring kebutuhan alat tulis kantor (atk) internal. atk web internal lan alat tulis kantor">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f1f5f9;color:#334155;">🖊️</div>
-            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
+    <!-- Header Atas -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+      <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+            </svg>
           </div>
-          <h3>ATK-Web</h3>
-          <p>Portal pengajuan, pemesanan, dan monitoring kebutuhan Alat Tulis Kantor (ATK) internal.</p>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">PROYEK LAYOUT PROVITY</h1>
+              <span id="connBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Mode Lokal
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate">Sheet: <strong>TOKO</strong> • Kolom A–AC Tampil Penuh (Dikunci) • Form Vertikal Dinamis (AD–AQ+)</p>
+          </div>
         </div>
-        <a href="http://sd5web1.indomaret.lan/atkweb/" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Portal ↗
-        </a>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-2 bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5">
+            <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+            <span id="activeUserLabel" class="text-xs font-bold text-slate-800">admin</span>
+            <span id="activeRoleLabel" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">ADMIN</span>
+          </div>
+          <button id="openGuideBtn" type="button" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition">
+            Panduan &amp; Code.gs
+          </button>
+          <button id="logoutBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition">
+            Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-[1600px] w-full mx-auto px-4 py-4 space-y-4 flex-1">
+
+      <!-- Panel Konfigurasi Koneksi Apps Script (Hanya Admin) -->
+      <details id="adminConfigPanel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <summary class="px-4 py-3 cursor-pointer flex items-center justify-between text-xs font-bold text-slate-700 hover:bg-slate-50 select-none">
+          <span>⚙️ Konfigurasi Koneksi Google Apps Script (Opsional untuk Live Sync)</span>
+          <span class="text-[11px] font-medium text-blue-600">Klik untuk buka/tutup</span>
+        </summary>
+        <div class="px-4 pb-4 pt-2 border-t border-slate-100 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div class="md:col-span-5">
+            <label for="webappUrlInput" class="block text-[11px] font-bold text-slate-600 mb-1">URL Web App Apps Script (<code>.../exec</code>)</label>
+            <input id="webappUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="md:col-span-3">
+            <label for="spreadsheetIdInput" class="block text-[11px] font-bold text-slate-600 mb-1">ID Spreadsheet</label>
+            <input id="spreadsheetIdInput" type="text"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="md:col-span-2">
+            <label for="sheetNameInput" class="block text-[11px] font-bold text-slate-600 mb-1">Nama Sheet</label>
+            <input id="sheetNameInput" type="text"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="md:col-span-2 flex gap-2">
+            <button id="saveConfigBtn" type="button" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white transition">Simpan</button>
+            <button id="loadSheetBtn" type="button" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white transition">Muat</button>
+          </div>
+        </div>
+      </details>
+
+      <!-- Kartu KPI -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-[11px] font-semibold text-slate-500">Total Toko</div>
+          <div id="kpiTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-[11px] font-semibold text-slate-500">LAYOUT ACC</div>
+          <div id="kpiAcc" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-[11px] font-semibold text-slate-500">Sudah Tgl Transfer</div>
+          <div id="kpiTransfer" class="text-2xl font-extrabold text-blue-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-amber-200 bg-amber-50/40 p-4 shadow-sm">
+          <div class="text-[11px] font-semibold text-amber-700">Perubahan Belum Save</div>
+          <div id="kpiDirty" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
+        </div>
+      </section>
+
+      <!-- Toolbar Filter & Aksi -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+          <input id="searchInput" type="search" placeholder="Cari KDTK / Nama Toko..."
+            class="rounded-xl border border-slate-300 px-3 py-2 text-xs w-full sm:w-56 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <select id="filterAS" class="rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"><option value="">Semua AS</option></select>
+          <select id="filterAM" class="rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"><option value="">Semua AM</option></select>
+          <select id="filterDrafter" class="rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"><option value="">Semua Drafter</option></select>
+          <select id="filterKet" class="rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"><option value="">Semua Status</option></select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="discardChangesBtn" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 transition">
+            Batal Ubah
+          </button>
+          <button id="saveBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>Save</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Tabel Utama (Dinamis berdasarkan Header Baris 1 & 2) -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+          <span>Geser tabel ke kanan untuk melihat seluruh kolom <strong>A–AC</strong>. Klik <strong>Isi Progres</strong> (atau klik baris) untuk membuka form pengisian <strong>vertikal</strong>.</span>
+          <span id="schemaInfoBadge" class="font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">Memuat skema kolom...</span>
+        </div>
+        <div class="table-scroll overflow-x-auto max-h-[66vh]">
+          <table class="w-full border-collapse text-xs">
+            <thead id="tableHead" class="sticky top-0 z-30"></thead>
+            <tbody id="tableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="hidden py-12 text-center text-sm text-slate-500">
+          Tidak ada data toko yang cocok dengan filter pencarian Anda.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Datalist Drafter -->
+  <datalist id="drafterOptions">
+    <option value="NINO"></option>
+    <option value="HADI"></option>
+    <option value="ZAKI"></option>
+  </datalist>
+
+  <!-- ===================== DRAWER FORM VERTIKAL DINAMIS ===================== -->
+  <div id="editDrawer" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex justify-end opacity-0">
+    <div id="editDrawerPanel" class="w-full max-w-lg bg-white h-full shadow-2xl border-l border-slate-200 flex flex-col translate-x-full">
+      <!-- Header Drawer -->
+      <div class="px-5 py-4 bg-gradient-to-r from-blue-700 to-indigo-700 text-white flex items-start justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="drawerTokoCode" class="font-mono font-extrabold text-sm bg-white/20 px-2 py-0.5 rounded-lg">KDTK</span>
+            <span class="text-[11px] text-blue-100 font-medium">Form Vertikal Dinamis</span>
+          </div>
+          <h2 id="drawerTokoNama" class="text-base font-extrabold truncate mt-1">Nama Toko</h2>
+          <p id="drawerTokoMeta" class="text-xs text-blue-100 mt-0.5">AS: - • AM: -</p>
+        </div>
+        <button id="closeDrawerBtn" type="button" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition shrink-0" aria-label="Tutup form">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
       </div>
 
-      <div class="card" data-category="gas" data-search="cari nik pencarian cepat data karyawan berdasarkan nik, nama, atau divisi beserta fitur salin cepat. cari nik karyawan nama divisi user">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#eff6ff;color:#2563eb;">🪪</div>
-            <span class="badge" style="background:#dbeafe;color:#1e40af;">Apps Script</span>
-          </div>
-          <h3>Cari NIK</h3>
-          <p>Pencarian cepat data karyawan berdasarkan NIK, Nama, atau Divisi beserta fitur salin cepat.</p>
-        </div>
-        <a href="https://script.google.com/macros/s/AKfycbwNbhuyX_uWOxXRLCukc6rzG2A8Fkdrp75HuCD0MK1oV_nOsP8-PculpSekGluLhgia/exec" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
+      <!-- Ringkasan Info Proyek (A-AC) -->
+      <div id="drawerInfoSummary" class="px-5 py-3 bg-slate-50 border-b border-slate-200 text-xs shrink-0"></div>
 
-      <div class="card" data-category="github" data-search="cari produk (grs) portal pencarian cepat master data, plu, dan informasi produk cabang gresik (grs). cari produk grs gresik master plu barang item">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🏷️</div>
-            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
-          </div>
-          <h3>Cari Produk (GRS)</h3>
-          <p>Portal pencarian cepat master data, PLU, dan informasi produk Cabang Gresik (GRS).</p>
-        </div>
-        <a href="https://amirset141-arch.github.io/DEV/Cari_Produk_Grs" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
+      <!-- Area Input Vertikal (Dinamis dari Kolom Editable) -->
+      <form id="drawerForm" class="flex-1 overflow-y-auto px-5 py-4 space-y-5"></form>
 
-      <div class="card" data-category="github" data-search="cari produk (nas) portal pencarian cepat master data, plu, dan informasi produk nasional (nas). cari produk nas nasional master plu barang item">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🏷️</div>
-            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
-          </div>
-          <h3>Cari Produk (NAS)</h3>
-          <p>Portal pencarian cepat master data, PLU, dan informasi produk Nasional (NAS).</p>
+      <!-- Footer Drawer -->
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <button id="drawerCancelBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 transition">
+          Tutup
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="drawerApplyBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition">
+            Terapkan (Antre Save)
+          </button>
+          <button id="drawerSaveNowBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">
+            Terapkan &amp; Save
+          </button>
         </div>
-        <a href="https://amirset141-arch.github.io/DEV/Cari_Produk_Nas" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="github" data-search="cari promosi portal pencarian cepat kode promosi, periode berjalan, dan detail mekanisme promo. cari promosi promo diskon mekanisme plu">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🔎</div>
-            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
-          </div>
-          <h3>Cari Promosi</h3>
-          <p>Portal pencarian cepat kode promosi, periode berjalan, dan detail mekanisme promo.</p>
-        </div>
-        <a href="https://amirset141-arch.github.io/DEV/Cari_Promosi" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="github" data-search="cari toko (v4) pencarian cepat profil dan informasi database toko versi 4. cari toko v4 database gerai">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🔍</div>
-            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
-          </div>
-          <h3>Cari Toko (v4)</h3>
-          <p>Pencarian cepat profil dan informasi database toko versi 4.</p>
-        </div>
-        <a href="https://amirset141-arch.github.io/DEV/Cari_Toko_v4" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="internal" data-search="complain online sistem pelaporan, tindak lanjut, dan monitoring tiket komplain operasional secara online. complain online tiket keluhan internal">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f1f5f9;color:#334155;">📢</div>
-            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
-          </div>
-          <h3>Complain Online</h3>
-          <p>Sistem pelaporan, tindak lanjut, dan monitoring tiket komplain operasional secara online.</p>
-        </div>
-        <a href="http://172.24.16.28/complaintonline" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Portal ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="internal" data-search="e-sign layanan tanda tangan elektronik dan persetujuan dokumen digital internal perusahaan. e-sign esign tanda tangan digital approval">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f1f5f9;color:#334155;">✍️</div>
-            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
-          </div>
-          <h3>E-Sign</h3>
-          <p>Layanan tanda tangan elektronik dan persetujuan dokumen digital internal perusahaan.</p>
-        </div>
-        <a href="http://e-sign.indomaret.lan/esign/#/" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Portal ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="internal" data-search="ess employee self service (ess) untuk absensi, cuti, slip gaji, dan administrasi kepegawaian. ess employee self service hrd absen cuti">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f1f5f9;color:#334155;">👤</div>
-            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
-          </div>
-          <h3>ESS</h3>
-          <p>Employee Self Service (ESS) untuk absensi, cuti, slip gaji, dan administrasi kepegawaian.</p>
-        </div>
-        <a href="http://172.20.30.3/ESS/HomePortal/Login" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Portal ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="internal" data-search="ess online layanan employee self service (ess) versi online untuk akses absensi, cuti, dan administrasi hr. ess online hrindomaret hrd absen cuti karyawan">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f1f5f9;color:#334155;">🌐</div>
-            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
-          </div>
-          <h3>ESS Online</h3>
-          <p>Layanan Employee Self Service (ESS) versi online untuk akses absensi, cuti, dan administrasi HR.</p>
-        </div>
-        <a href="https://ess-online.hrindomaret.com" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Portal ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="github" data-search="gabung file x seasonal (v8) penggabungan multi-file laporan dan pengolahan data seasonal versi 8. gabung file seasonal v8 merge excel">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🧩</div>
-            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
-          </div>
-          <h3>Gabung File x Seasonal (v8)</h3>
-          <p>Penggabungan multi-file laporan dan pengolahan data seasonal versi 8.</p>
-        </div>
-        <a href="https://amirset141-arch.github.io/DEV/Gabung_Seasonal_v8" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="internal" data-search="hr portal portal informasi, layanan, dan administrasi kepegawaian hr indomaret. hr portal hrindomaret hrd kepegawaian karyawan">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f1f5f9;color:#334155;">🏢</div>
-            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
-          </div>
-          <h3>HR Portal</h3>
-          <p>Portal informasi, layanan, dan administrasi kepegawaian HR Indomaret.</p>
-        </div>
-        <a href="https://portal.hrindomaret.com" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Portal ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="internal" data-search="iis akses portal aplikasi sistem informasi internal berbasis server iis. iis server internal web">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f1f5f9;color:#334155;">🖥️</div>
-            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
-          </div>
-          <h3>IIS</h3>
-          <p>Akses portal aplikasi sistem informasi internal berbasis server IIS.</p>
-        </div>
-        <a href="http://172.24.16.160:8088/" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Portal ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="gas" data-search="input fokus jsm as form input target dan monitoring fokus promo jsm untuk area supervisor (as). input fokus jsm as area supervisor promo">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#eff6ff;color:#2563eb;">🎯</div>
-            <span class="badge" style="background:#dbeafe;color:#1e40af;">Apps Script</span>
-          </div>
-          <h3>Input Fokus JSM AS</h3>
-          <p>Form input target dan monitoring fokus promo JSM untuk Area Supervisor (AS).</p>
-        </div>
-        <a href="https://script.google.com/macros/s/AKfycbyzCOUsSebHsn7Lal-noNvKY3-ew6RDectdX90LnHu6jjJA6OcyBRE-Ey0s1Mn1RBur/exec" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="github" data-search="insert as am input dan pembaruan mapping data area supervisor (as), area manager (am), dan nama toko. insert as am area supervisor manager mapping nama toko">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">👥</div>
-            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
-          </div>
-          <h3>Insert As Am</h3>
-          <p>Input dan pembaruan mapping data Area Supervisor (AS), Area Manager (AM), dan Nama Toko.</p>
-        </div>
-        <a href="https://amirset141-arch.github.io/DEV/Insert_Nama_Toko" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="sites" data-search="insert deskripsi produk portal input dan pembaruan deskripsi item produk secara terpusat. insert deskripsi produk item keterangan">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#faf5ff;color:#9333ea;">📝</div>
-            <span class="badge" style="background:#f3e8ff;color:#6b21a8;">Google Sites</span>
-          </div>
-          <h3>Insert Deskripsi Produk</h3>
-          <p>Portal input dan pembaruan deskripsi item produk secara terpusat.</p>
-        </div>
-        <a href="https://sites.google.com/view/insert-deskripsi-produk" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Sites ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="sites" data-search="insert suplier portal input dan pembaruan master data nama suplier secara terpusat. insert suplier supplier pemasok vendor">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#faf5ff;color:#9333ea;">🏭</div>
-            <span class="badge" style="background:#f3e8ff;color:#6b21a8;">Google Sites</span>
-          </div>
-          <h3>Insert Suplier</h3>
-          <p>Portal input dan pembaruan master data nama suplier secara terpusat.</p>
-        </div>
-        <a href="https://sites.google.com/view/insert-nama-suplier" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Sites ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="internal" data-search="iris portal login aplikasi iris untuk kebutuhan pelaporan dan operasional jaringan internal. iris login internal operasional">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f1f5f9;color:#334155;">🌐</div>
-            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
-          </div>
-          <h3>IRIS</h3>
-          <p>Portal login aplikasi IRIS untuk kebutuhan pelaporan dan operasional jaringan internal.</p>
-        </div>
-        <a href="http://172.24.16.127:1705/login" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Portal ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="sites" data-search="kalkulator jarak hitung jarak koordinat gps ke daftar toko terdekat, salin format wa, dan ekspor csv. kalkulator jarak koordinat gps radius toko">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#faf5ff;color:#9333ea;">📍</div>
-            <span class="badge" style="background:#f3e8ff;color:#6b21a8;">Google Sites</span>
-          </div>
-          <h3>Kalkulator Jarak</h3>
-          <p>Hitung jarak koordinat GPS ke daftar toko terdekat, salin format WA, dan ekspor CSV.</p>
-        </div>
-        <a href="https://sites.google.com/view/kalkulator-jarak-titik-koordin/full-page-embed" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Sites ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="github" data-search="konvet file (v12) utilitas konversi dan pengolahan format file data versi 12 langsung di browser. konvet file v12 convert csv xlsx">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🔄</div>
-            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
-          </div>
-          <h3>Konvet File (v12)</h3>
-          <p>Utilitas konversi dan pengolahan format file data versi 12 langsung di browser.</p>
-        </div>
-        <a href="https://amirset141-arch.github.io/DEV/Konvet_v12" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="github" data-search="laporan produk khusus olah dan rekap laporan penjualan serta stok item produk khusus secara cepat. laporan produk khusus prodsus rekap">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">📊</div>
-            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
-          </div>
-          <h3>Laporan Produk Khusus</h3>
-          <p>Olah dan rekap laporan penjualan serta stok item produk khusus secara cepat.</p>
-        </div>
-        <a href="https://amirset141-arch.github.io/DEV/Laporan_Produk_Khusus" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="gas" data-search="layout toko (v2) pencarian cepat status approval layout dan development toko versi 2. layout toko v2 grs approval development">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#eff6ff;color:#2563eb;">🏪</div>
-            <span class="badge" style="background:#dbeafe;color:#1e40af;">Apps Script</span>
-          </div>
-          <h3>Layout Toko (v2)</h3>
-          <p>Pencarian cepat status approval layout dan development toko versi 2.</p>
-        </div>
-        <a href="https://script.google.com/macros/s/AKfycbyQoCFGxV7tcgy13tZ487BHTovVsMV3VEnaDF5y5cvpfpjXmH92Rn6vGyX9Bte7zk-J/exec" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="github" data-search="link provity kumpulan tautan cepat dan direktori referensi untuk kebutuhan tim provity. link provity as1c direktori portal">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🔗</div>
-            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
-          </div>
-          <h3>Link Provity</h3>
-          <p>Kumpulan tautan cepat dan direktori referensi untuk kebutuhan tim Provity.</p>
-        </div>
-        <a href="https://devgrs26.github.io/AS1C/Link_Provity" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="gas" data-search="master stock web app pengecekan dan monitoring data master stock secara real-time. master stock stok barang gudang">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#eff6ff;color:#2563eb;">📦</div>
-            <span class="badge" style="background:#dbeafe;color:#1e40af;">Apps Script</span>
-          </div>
-          <h3>Master Stock</h3>
-          <p>Web app pengecekan dan monitoring data Master Stock secara real-time.</p>
-        </div>
-        <a href="https://script.google.com/macros/s/AKfycbzmioCFchfDNX85tItnGRnqu_3CXbDJXGIRDMym6EotDLONjMhMiSupLHyRBef2U_SF/exec" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="internal" data-search="memo cps (new) sistem pembuatan, distribusi, dan arsip memo internal cps online versi terbaru. memo cps online new surat internal">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f1f5f9;color:#334155;">📝</div>
-            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
-          </div>
-          <h3>Memo CPS (NEW)</h3>
-          <p>Sistem pembuatan, distribusi, dan arsip memo internal CPS Online versi terbaru.</p>
-        </div>
-        <a href="http://cpsonline.indomaret.lan/cpsonline/public/" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Portal ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="github" data-search="monitoring upgrade toko pemantauan progres dan status pekerjaan upgrade fasilitas maupun konsep toko. monitoring upgrade toko renovasi">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🚀</div>
-            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
-          </div>
-          <h3>Monitoring Upgrade Toko</h3>
-          <p>Pemantauan progres dan status pekerjaan upgrade fasilitas maupun konsep toko.</p>
-        </div>
-        <a href="https://amirset141-arch.github.io/DEV/Monitoring_Upgrade_Toko" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="internal" data-search="mstoko aplikasi database master toko untuk pengecekan profil, kode, dan status gerai. mstoko master toko gerai internal">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f1f5f9;color:#334155;">🏬</div>
-            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
-          </div>
-          <h3>MSTOKO</h3>
-          <p>Aplikasi database master toko untuk pengecekan profil, kode, dan status gerai.</p>
-        </div>
-        <a href="http://appmcg5.indomaret.lan:8110/" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Portal ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="github" data-search="perusak format excel batch excel cleaner: hapus seluruh rumus dan putus external links file .xlsx secara massal. perusak format excel cleaner strip formula links">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🧹</div>
-            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
-          </div>
-          <h3>Perusak format Excel</h3>
-          <p>Batch Excel Cleaner: hapus seluruh rumus dan putus external links file .xlsx secara massal.</p>
-        </div>
-        <a href="https://amirset141-arch.github.io/AMIR/excel_formula_link_cleaner" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="gas" data-search="prodsus command center pusat kendali dan monitoring terpadu seluruh aktivitas &amp; performa produk khusus. prodsus command center produk khusus monitoring">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#eff6ff;color:#2563eb;">🎛️</div>
-            <span class="badge" style="background:#dbeafe;color:#1e40af;">Apps Script</span>
-          </div>
-          <h3>PRODSUS COMMAND CENTER</h3>
-          <p>Pusat kendali dan monitoring terpadu seluruh aktivitas &amp; performa produk khusus.</p>
-        </div>
-        <a href="https://script.google.com/macros/s/AKfycbw_mSLvjG2lfdNd75NnUmecRTNcNaj4Q_te74EaVw9T3Wd4_5ifN002htpEeq89Ikol/exec" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="gas" data-search="proposal prodsus web app pengelolaan, pengajuan, dan monitoring proposal produk khusus (prodsus). proposal prodsus produk khusus pengajuan">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#eff6ff;color:#2563eb;">📑</div>
-            <span class="badge" style="background:#dbeafe;color:#1e40af;">Apps Script</span>
-          </div>
-          <h3>Proposal Prodsus</h3>
-          <p>Web app pengelolaan, pengajuan, dan monitoring proposal produk khusus (Prodsus).</p>
-        </div>
-        <a href="https://script.google.com/macros/s/AKfycbxO-SRhspDMUkwQuyWtrQBCHs_5pIKSNCVlruuyqjM2VEs3ASmZZ6aBVZzfcQq4k9vADw/exec" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="github" data-search="range to jpg utilitas konversi range tabel atau data menjadi gambar jpg langsung di browser. range to jpg range2jpg gambar convert excel tabel">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🖼️</div>
-            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
-          </div>
-          <h3>Range to JPG</h3>
-          <p>Utilitas konversi range tabel atau data menjadi gambar JPG langsung di browser.</p>
-        </div>
-        <a href="https://amirset141-arch.github.io/ASN/Range2JPG" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="gas" data-search="regis proyek (v3) aplikasi registrasi dan tracking data proyek toko versi 3. regis proyek v3 registrasi project toko">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#eff6ff;color:#2563eb;">🏗️</div>
-            <span class="badge" style="background:#dbeafe;color:#1e40af;">Apps Script</span>
-          </div>
-          <h3>Regis Proyek (v3)</h3>
-          <p>Aplikasi registrasi dan tracking data proyek toko versi 3.</p>
-        </div>
-        <a href="https://script.google.com/macros/s/AKfycbz02a5bM0Dg8dmHPea8510h4f6O3mLnJL4On8yo-Vcb7ZXj0ASNZ06mIA-JDIb1xAQ-bw/exec" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="github" data-search="regis proyek (v4) aplikasi registrasi dan tracking data proyek layout toko versi 4. regis proyek v4 layout as1c registrasi project toko">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🏗️</div>
-            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
-          </div>
-          <h3>Regis Proyek (v4)</h3>
-          <p>Aplikasi registrasi dan tracking data proyek layout toko versi 4.</p>
-        </div>
-        <a href="https://devgrs26.github.io/AS1C/Proyek_Layout" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="github" data-search="regis usulan layout approval ho registrasi dan rekap usulan approval layout toko untuk pengajuan ke head office (ho). regis usulan layout approval ho">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">📋</div>
-            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
-          </div>
-          <h3>Regis Usulan Layout Approval HO</h3>
-          <p>Registrasi dan rekap usulan approval layout toko untuk pengajuan ke Head Office (HO).</p>
-        </div>
-        <a href="https://amirset141-arch.github.io/DEV/Regis_Usulan_Layout_Approval_HO" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="gas" data-search="sales analis dashboard dashboard interaktif analisis performa penjualan, tren, dan pencapaian target. sales analis dashboard penjualan grafik">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#eff6ff;color:#2563eb;">📈</div>
-            <span class="badge" style="background:#dbeafe;color:#1e40af;">Apps Script</span>
-          </div>
-          <h3>SALES ANALIS DASHBOARD</h3>
-          <p>Dashboard interaktif analisis performa penjualan, tren, dan pencapaian target.</p>
-        </div>
-        <a href="https://script.google.com/macros/s/AKfycbyLt6yb9qHXqvBTOSABySzP_KwMVCJRAo6UOlxmZMudf4SIcF9GD60oNuBwF7oAf5gB7w/exec" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="github" data-search="sales modis (v4) utilitas pengolahan dan analisis data sales modis versi 4 langsung di browser. sales modis v4 penjualan rak as1c">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🛒</div>
-            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
-          </div>
-          <h3>Sales Modis (v4)</h3>
-          <p>Utilitas pengolahan dan analisis data Sales Modis versi 4 langsung di browser.</p>
-        </div>
-        <a href="https://devgrs26.github.io/AS1C/Sales_Modis_v4" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="github" data-search="sales per departemen analisis dan rekap performa penjualan per toko per departemen langsung di browser. sales per departemen dept toko penjualan as1c">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🏬</div>
-            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
-          </div>
-          <h3>Sales per Departemen</h3>
-          <p>Analisis dan rekap performa penjualan per toko per departemen langsung di browser.</p>
-        </div>
-        <a href="https://devgrs26.github.io/AS1C/Sales_Dept_v1" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="github" data-search="update master promosi utilitas pembaruan dan sinkronisasi data master promosi secara terpusat. update master promosi promo diskon event">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">🏷️</div>
-            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
-          </div>
-          <h3>Update Master Promosi</h3>
-          <p>Utilitas pembaruan dan sinkronisasi data master promosi secara terpusat.</p>
-        </div>
-        <a href="https://amirset141-arch.github.io/DEV/Update_Promosi" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="sites" data-search="upload sales (harian) portal unggah dan rekap laporan data sales harian. upload sales harian laporan penjualan">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#faf5ff;color:#9333ea;">📤</div>
-            <span class="badge" style="background:#f3e8ff;color:#6b21a8;">Google Sites</span>
-          </div>
-          <h3>Upload Sales (Harian)</h3>
-          <p>Portal unggah dan rekap laporan data sales harian.</p>
-        </div>
-        <a href="https://sites.google.com/view/upload-sales-harian/full-page-embed" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Sites ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="sites" data-search="upload sales (prodsus) portal unggah dan rekap data sales khusus item prodsus. upload sales prodsus produk khusus">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#faf5ff;color:#9333ea;">📦</div>
-            <span class="badge" style="background:#f3e8ff;color:#6b21a8;">Google Sites</span>
-          </div>
-          <h3>Upload Sales (Prodsus)</h3>
-          <p>Portal unggah dan rekap data sales khusus item Prodsus.</p>
-        </div>
-        <a href="https://sites.google.com/view/upload-sales-prodsus/full-page-embed" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Sites ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="github" data-search="usulan for provity portal pengajuan dan pengelolaan usulan untuk tim provity. usulan for provity pengajuan as1c">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f0fdf4;color:#16a34a;">💡</div>
-            <span class="badge" style="background:#dcfce7;color:#166534;">GitHub HTML</span>
-          </div>
-          <h3>Usulan for Provity</h3>
-          <p>Portal pengajuan dan pengelolaan usulan untuk tim Provity.</p>
-        </div>
-        <a href="https://devgrs26.github.io/AS1C/Usulan_Provity" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Aplikasi ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="internal" data-search="web plano (md) - new portal planogram merchandising (md) untuk pengaturan display dan rak produk toko. web plano md planogram merchandising display">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f1f5f9;color:#334155;">📐</div>
-            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
-          </div>
-          <h3>Web Plano (MD) - NEW</h3>
-          <p>Portal planogram merchandising (MD) untuk pengaturan display dan rak produk toko.</p>
-        </div>
-        <a href="http://172.20.20.178/webb_plano/" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Portal ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="internal" data-search="web tracking sistem pelacakan status pengiriman, dokumen, dan alur proses operasional. web tracking pelacakan status internal">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f1f5f9;color:#334155;">🚚</div>
-            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
-          </div>
-          <h3>Web Tracking</h3>
-          <p>Sistem pelacakan status pengiriman, dokumen, dan alur proses operasional.</p>
-        </div>
-        <a href="http://172.24.16.160:8942/default" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Portal ↗
-        </a>
-      </div>
-
-      <div class="card" data-category="internal" data-search="wrc portal work request center (wrc) untuk pengajuan dan monitoring permintaan kerja/perbaikan. wrc work request center maintenance perbaikan">
-        <div>
-          <div class="card-top">
-            <div class="icon-box" style="background:#f1f5f9;color:#334155;">🛠️</div>
-            <span class="badge" style="background:#e2e8f0;color:#1e293b;">Web Internal</span>
-          </div>
-          <h3>WRC</h3>
-          <p>Portal Work Request Center (WRC) untuk pengajuan dan monitoring permintaan kerja/perbaikan.</p>
-        </div>
-        <a href="http://172.31.68.78:8123/default.aspx" target="_blank" rel="noopener noreferrer" class="btn-open">
-          Buka Portal ↗
-        </a>
       </div>
     </div>
+  </div>
 
-    <div class="empty" id="empty">Tidak ada aplikasi yang cocok dengan pencarian Anda.</div>
+  <!-- ===================== MODAL PANDUAN & CODE.GS ===================== -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Panduan &amp; Kode Google Apps Script (Code.gs Dinamis)</h2>
+          <p class="text-xs text-slate-500">Otomatis membaca header baris 1–3 secara dinamis (tahan <em>insert</em> kolom) + Log Aktivitas WIB</p>
+        </div>
+        <button id="closeGuideBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-3 flex-1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-700">Salin kode ini ke Google Apps Script → Deploy sebagai Web App (Akses: Siapa saja)</span>
+          <button id="copyCodeGsBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white">Salin Code.gs</button>
+        </div>
+        <pre id="codeGsPreview" class="bg-slate-900 text-slate-100 rounded-xl p-4 text-[11px] font-mono overflow-x-auto leading-relaxed"></pre>
+      </div>
+    </div>
   </div>
 
   <script>
-    var currentCat = 'all';
-    function setCat(cat, btn) {
-      currentCat = cat;
-      var btns = document.querySelectorAll('.f-btn');
-      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
-      btn.classList.add('active');
-      filterApps();
+    /*************************************************************************
+     * KONFIGURASI DEFAULT & SKEMA DINAMIS (A-AQ+)
+     *************************************************************************/
+    const DEFAULT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxT0tEWMN63zyerRXfD6IgCTokW7qv-kJNFGiMnfeSJxSZz8JliUPHt9z3rz0EaZcI3/exec';
+    const DEFAULT_SPREADSHEET_ID = '1IGav278E50gKnncZNLHmycGSeIfx8jCHbj5Un0zNiI4';
+    const DEFAULT_SHEET_NAME = 'TOKO';
+    const STORAGE_KEY_CONFIG = 'provity_layout_config_v2';
+    const STORAGE_KEY_DATA = 'provity_layout_data_v2';
+    const STORAGE_KEY_SESSION = 'provity_layout_session_v1';
+
+    // Daftar user fallback (jika belum terhubung ke sheet USER)
+    const DEFAULT_USERS = [
+      { user: 'admin', password: 'provity2026', role: 'ADMIN' }
+    ];
+
+    const KETERANGAN_OPTIONS = ['', 'LAYOUT ACC', 'REVISI', 'PROSES', 'PENDING', 'BATAL'];
+
+    // Grup kolom yang otomatis dianggap DAPAT DIEDIT (Dinamis berdasarkan nama grup header baris 1)
+    const EDITABLE_GROUPS = ['PROGRES LAYOUT', 'DT3', 'KETERANGAN2', 'LAINNYA'];
+
+    // Skema header default (A-AQ) untuk mode offline / sebelum koneksi Apps Script
+    // Saat terhubung Apps Script, skema ini OTOMATIS diganti oleh baris 1-3 asli dari Spreadsheet
+    const DEFAULT_SCHEMA = [
+      // Identitas (A-E)
+      { key: 'TOKO', group: 'IDENTITAS', label: 'TOKO', type: 'TEXT', editable: false, colIndex: 1 },
+      { key: 'NAMA', group: 'IDENTITAS', label: 'NAMA', type: 'TEXT', editable: false, colIndex: 2 },
+      { key: 'AS', group: 'IDENTITAS', label: 'AS', type: 'TEXT', editable: false, colIndex: 3 },
+      { key: 'AM', group: 'IDENTITAS', label: 'AM', type: 'TEXT', editable: false, colIndex: 4 },
+      { key: 'DUPLIKAT', group: 'IDENTITAS', label: 'DUPLIKAT', type: 'TEXT', editable: false, colIndex: 5 },
+      // PROYEK (F-S)
+      { key: 'PCE', group: 'PROYEK', label: 'PCE', type: 'TEXT', editable: false, colIndex: 6 },
+      { key: 'MBF', group: 'PROYEK', label: 'MBF', type: 'TEXT', editable: false, colIndex: 7 },
+      { key: 'COCA COLA', group: 'PROYEK', label: 'COCA COLA', type: 'TEXT', editable: false, colIndex: 8 },
+      { key: 'JML ATM', group: 'PROYEK', label: 'JML ATM', type: 'TEXT', editable: false, colIndex: 9 },
+      { key: 'NAMA ATM', group: 'PROYEK', label: 'NAMA ATM', type: 'TEXT', editable: false, colIndex: 10 },
+      { key: 'MTOY', group: 'PROYEK', label: 'MTOY', type: 'TEXT', editable: false, colIndex: 11 },
+      { key: 'RGIFT', group: 'PROYEK', label: 'RGIFT', type: 'TEXT', editable: false, colIndex: 12 },
+      { key: 'SDP', group: 'PROYEK', label: 'SDP', type: 'TEXT', editable: false, colIndex: 13 },
+      { key: 'OPEN FLAG SOSIS', group: 'PROYEK', label: 'OPEN FLAG SOSIS', type: 'TEXT', editable: false, colIndex: 14 },
+      { key: 'CLOSE FLAG SIOMAY', group: 'PROYEK', label: 'CLOSE FLAG SIOMAY', type: 'TEXT', editable: false, colIndex: 15 },
+      { key: 'CLOSE FLAG BUAH LOKAL', group: 'PROYEK', label: 'CLOSE FLAG BUAH LOKAL', type: 'TEXT', editable: false, colIndex: 16 },
+      { key: 'SDN', group: 'PROYEK', label: 'SDN', type: 'TEXT', editable: false, colIndex: 17 },
+      { key: 'SDS-FRC', group: 'PROYEK', label: 'SDS-FRC', type: 'TEXT', editable: false, colIndex: 18 },
+      { key: 'SDS-REG', group: 'PROYEK', label: 'SDS-REG', type: 'TEXT', editable: false, colIndex: 19 },
+      // TERIMA INFO (T-U)
+      { key: 'EMAIL PROJECT', group: 'TERIMA INFO', label: 'EMAIL PROJECT', type: 'TEXT', editable: false, colIndex: 20 },
+      { key: 'NOTULEN FRCSEE', group: 'TERIMA INFO', label: 'NOTULEN FRCSEE', type: 'TEXT', editable: false, colIndex: 21 },
+      // USULAN MASUK ATM (V-X)
+      { key: 'TGL USULAN', group: 'USULAN MASUK ATM', label: 'TGL USULAN', type: 'INPUT TGL', editable: false, colIndex: 22 },
+      { key: 'NAMA ATM__2', group: 'USULAN MASUK ATM', label: 'NAMA ATM', type: 'TEXT', editable: false, colIndex: 23 },
+      { key: 'ESTIMASI MASUK', group: 'USULAN MASUK ATM', label: 'ESTIMASI MASUK', type: 'TEXT', editable: false, colIndex: 24 },
+      // Pemisah (Y)
+      { key: 'PEMISAH_Y', group: '', label: '', type: '', editable: false, colIndex: 25, isSpacer: true },
+      // USULAN / SUPER... (Z-AC)
+      { key: 'PENGUSUL', group: 'USULAN / SUPER...', label: 'PENGUSUL', type: 'TEXT', editable: false, colIndex: 26 },
+      { key: 'USULAN', group: 'USULAN / SUPER...', label: 'USULAN', type: 'TEXT', editable: false, colIndex: 27 },
+      { key: 'LAMPIRAN', group: 'USULAN / SUPER...', label: 'LAMPIRAN', type: 'TEXT', editable: false, colIndex: 28 },
+      { key: 'TGL USULAN__2', group: 'USULAN / SUPER...', label: 'TGL USULAN', type: 'INPUT TGL', editable: false, colIndex: 29 },
+      // PROGRES LAYOUT (AD-AM) -> EDITABLE
+      { key: 'DRAFTER', group: 'PROGRES LAYOUT', label: 'DRAFTER', type: 'PILIH', editable: true, colIndex: 30 },
+      { key: 'TGL GAMBAR', group: 'PROGRES LAYOUT', label: 'TGL GAMBAR', type: 'INPUT TGL', editable: true, colIndex: 31 },
+      { key: 'CEK DEV SPV', group: 'PROGRES LAYOUT', label: 'CEK DEV SPV', type: 'INPUT TGL', editable: true, colIndex: 32 },
+      { key: 'DEV MGR', group: 'PROGRES LAYOUT', label: 'DEV MGR', type: 'INPUT TGL', editable: true, colIndex: 33 },
+      { key: 'FRC MGR', group: 'PROGRES LAYOUT', label: 'FRC MGR', type: 'INPUT TGL', editable: true, colIndex: 34 },
+      { key: 'MASUK DBM / BM', group: 'PROGRES LAYOUT', label: 'MASUK DBM / BM', type: 'INPUT TGL', editable: true, colIndex: 35 },
+      { key: 'ACC BM', group: 'PROGRES LAYOUT', label: 'ACC BM', type: 'INPUT TGL', editable: true, colIndex: 36 },
+      { key: 'KIRIM RSM', group: 'PROGRES LAYOUT', label: 'KIRIM RSM', type: 'INPUT TGL', editable: true, colIndex: 37 },
+      { key: 'ACC RSM', group: 'PROGRES LAYOUT', label: 'ACC RSM', type: 'INPUT TGL', editable: true, colIndex: 38 },
+      { key: 'KETERANGAN', group: 'PROGRES LAYOUT', label: 'KETERANGAN', type: 'PILIH', editable: true, colIndex: 39 },
+      // DT3 (AN-AP) -> EDITABLE
+      { key: 'CABANG INPUT', group: 'DT3', label: 'CABANG INPUT', type: 'INPUT TGL', editable: true, colIndex: 40 },
+      { key: 'APPROVE HO', group: 'DT3', label: 'APPROVE HO', type: 'INPUT TGL', editable: true, colIndex: 41 },
+      { key: 'TGL TRANSFER', group: 'DT3', label: 'TGL TRANSFER', type: 'INPUT TGL', editable: true, colIndex: 42 },
+      // KETERANGAN2 (AQ) -> EDITABLE
+      { key: 'KETERANGAN2', group: 'KETERANGAN2', label: 'KETERANGAN2', type: 'INPUT', editable: true, colIndex: 43 }
+    ];
+
+    // 9 Data Sampel Asli dari sheet TOKO (berbasis nama header dinamis)
+    const SAMPLE_ROWS = [
+      { TOKO: 'T7DJ', NAMA: 'KEDUNGCOWEK 319', AS: 'STY', AM: 'PWO', DUPLIKAT: '', PCE: '', MBF: '', 'COCA COLA': '', 'JML ATM': '', 'NAMA ATM': '', MTOY: '', RGIFT: '', SDP: '', 'OPEN FLAG SOSIS': '', 'CLOSE FLAG SIOMAY': '', 'CLOSE FLAG BUAH LOKAL': '', SDN: '', 'SDS-FRC': '', 'SDS-REG': '', 'EMAIL PROJECT': '', 'NOTULEN FRCSEE': '', 'TGL USULAN': '', 'NAMA ATM__2': '', 'ESTIMASI MASUK': '', PENGUSUL: '', USULAN: '', LAMPIRAN: '', 'TGL USULAN__2': '', DRAFTER: '', 'TGL GAMBAR': '', 'CEK DEV SPV': '', 'DEV MGR': '', 'FRC MGR': '', 'MASUK DBM / BM': '', 'ACC BM': '', 'KIRIM RSM': '', 'ACC RSM': '', KETERANGAN: 'LAYOUT ACC', 'CABANG INPUT': '2026-09-23', 'APPROVE HO': '2026-09-25', 'TGL TRANSFER': '2026-10-01', KETERANGAN2: '' },
+      { TOKO: 'TILD', NAMA: 'BANJARAN', AS: 'RFI', AM: 'ALO', DUPLIKAT: '', PCE: '', MBF: '', 'COCA COLA': '', 'JML ATM': '', 'NAMA ATM': '', MTOY: '', RGIFT: '', SDP: '', 'OPEN FLAG SOSIS': '', 'CLOSE FLAG SIOMAY': '', 'CLOSE FLAG BUAH LOKAL': '', SDN: '', 'SDS-FRC': '', 'SDS-REG': '', 'EMAIL PROJECT': '', 'NOTULEN FRCSEE': '', 'TGL USULAN': '', 'NAMA ATM__2': '', 'ESTIMASI MASUK': '', PENGUSUL: '', USULAN: '', LAMPIRAN: '', 'TGL USULAN__2': '', DRAFTER: '', 'TGL GAMBAR': '', 'CEK DEV SPV': '', 'DEV MGR': '', 'FRC MGR': '', 'MASUK DBM / BM': '', 'ACC BM': '', 'KIRIM RSM': '', 'ACC RSM': '', KETERANGAN: 'LAYOUT ACC', 'CABANG INPUT': '2026-09-23', 'APPROVE HO': '2026-09-25', 'TGL TRANSFER': '2026-10-01', KETERANGAN2: '' },
+      { TOKO: 'T1BK', NAMA: 'PERAK TIMUR 80', AS: 'DWO', AM: 'FIK', DUPLIKAT: '', PCE: '', MBF: '', 'COCA COLA': '', 'JML ATM': '', 'NAMA ATM': '', MTOY: '', RGIFT: '', SDP: '', 'OPEN FLAG SOSIS': '', 'CLOSE FLAG SIOMAY': '', 'CLOSE FLAG BUAH LOKAL': '', SDN: '', 'SDS-FRC': '', 'SDS-REG': '', 'EMAIL PROJECT': '', 'NOTULEN FRCSEE': '', 'TGL USULAN': '', 'NAMA ATM__2': '', 'ESTIMASI MASUK': '', PENGUSUL: '', USULAN: '', LAMPIRAN: '', 'TGL USULAN__2': '', DRAFTER: '', 'TGL GAMBAR': '', 'CEK DEV SPV': '', 'DEV MGR': '', 'FRC MGR': '', 'MASUK DBM / BM': '', 'ACC BM': '', 'KIRIM RSM': '', 'ACC RSM': '', KETERANGAN: 'LAYOUT ACC', 'CABANG INPUT': '2026-09-23', 'APPROVE HO': '2026-09-25', 'TGL TRANSFER': '2026-10-01', KETERANGAN2: '' },
+      { TOKO: 'THLJ', NAMA: 'SEPULU', AS: 'DCO', AM: 'NEX', DUPLIKAT: '', PCE: '', MBF: '', 'COCA COLA': '', 'JML ATM': '', 'NAMA ATM': '', MTOY: '', RGIFT: '', SDP: '', 'OPEN FLAG SOSIS': '', 'CLOSE FLAG SIOMAY': '', 'CLOSE FLAG BUAH LOKAL': '', SDN: '', 'SDS-FRC': '', 'SDS-REG': '', 'EMAIL PROJECT': '', 'NOTULEN FRCSEE': '', 'TGL USULAN': '', 'NAMA ATM__2': '', 'ESTIMASI MASUK': '', PENGUSUL: '', USULAN: '', LAMPIRAN: '', 'TGL USULAN__2': '', DRAFTER: '', 'TGL GAMBAR': '', 'CEK DEV SPV': '', 'DEV MGR': '', 'FRC MGR': '', 'MASUK DBM / BM': '', 'ACC BM': '', 'KIRIM RSM': '', 'ACC RSM': '', KETERANGAN: 'LAYOUT ACC', 'CABANG INPUT': '2026-09-24', 'APPROVE HO': '2026-09-25', 'TGL TRANSFER': '2026-10-02', KETERANGAN2: '' },
+      { TOKO: 'TDIT', NAMA: 'AENG SAREH SAMPANG', AS: 'ADO', AM: 'PWO', DUPLIKAT: '', PCE: '', MBF: '', 'COCA COLA': '', 'JML ATM': '', 'NAMA ATM': '', MTOY: '', RGIFT: '', SDP: '', 'OPEN FLAG SOSIS': '', 'CLOSE FLAG SIOMAY': '', 'CLOSE FLAG BUAH LOKAL': '', SDN: '', 'SDS-FRC': '', 'SDS-REG': '', 'EMAIL PROJECT': '', 'NOTULEN FRCSEE': '', 'TGL USULAN': '', 'NAMA ATM__2': '', 'ESTIMASI MASUK': '', PENGUSUL: '', USULAN: '', LAMPIRAN: '', 'TGL USULAN__2': '', DRAFTER: 'NINO', 'TGL GAMBAR': '', 'CEK DEV SPV': '', 'DEV MGR': '', 'FRC MGR': '', 'MASUK DBM / BM': '', 'ACC BM': '', 'KIRIM RSM': '', 'ACC RSM': '2026-09-17', KETERANGAN: 'LAYOUT ACC', 'CABANG INPUT': '2026-09-28', 'APPROVE HO': '2026-09-29', 'TGL TRANSFER': '2026-10-05', KETERANGAN2: '' },
+      { TOKO: 'TBT1', NAMA: 'HALIM PERDANA KUSUMA', AS: 'EFD', AM: 'NEX', DUPLIKAT: '', PCE: '', MBF: '', 'COCA COLA': '', 'JML ATM': '', 'NAMA ATM': '', MTOY: '', RGIFT: '', SDP: '', 'OPEN FLAG SOSIS': '', 'CLOSE FLAG SIOMAY': '', 'CLOSE FLAG BUAH LOKAL': '', SDN: '', 'SDS-FRC': '', 'SDS-REG': '', 'EMAIL PROJECT': '', 'NOTULEN FRCSEE': '', 'TGL USULAN': '', 'NAMA ATM__2': '', 'ESTIMASI MASUK': '', PENGUSUL: '', USULAN: '', LAMPIRAN: '', 'TGL USULAN__2': '', DRAFTER: 'NINO', 'TGL GAMBAR': '', 'CEK DEV SPV': '', 'DEV MGR': '', 'FRC MGR': '', 'MASUK DBM / BM': '', 'ACC BM': '', 'KIRIM RSM': '', 'ACC RSM': '2026-09-17', KETERANGAN: 'LAYOUT ACC', 'CABANG INPUT': '2026-09-28', 'APPROVE HO': '2026-09-29', 'TGL TRANSFER': '2026-10-05', KETERANGAN2: '' },
+      { TOKO: 'TQ5N', NAMA: 'REMBANG', AS: 'AFI', AM: 'NYN', DUPLIKAT: '', PCE: '', MBF: '', 'COCA COLA': '', 'JML ATM': '', 'NAMA ATM': '', MTOY: '', RGIFT: '', SDP: '', 'OPEN FLAG SOSIS': '', 'CLOSE FLAG SIOMAY': '', 'CLOSE FLAG BUAH LOKAL': '', SDN: '', 'SDS-FRC': '', 'SDS-REG': '', 'EMAIL PROJECT': '', 'NOTULEN FRCSEE': '', 'TGL USULAN': '', 'NAMA ATM__2': '', 'ESTIMASI MASUK': '', PENGUSUL: '', USULAN: '', LAMPIRAN: '', 'TGL USULAN__2': '', DRAFTER: 'HADI', 'TGL GAMBAR': '', 'CEK DEV SPV': '', 'DEV MGR': '', 'FRC MGR': '', 'MASUK DBM / BM': '', 'ACC BM': '', 'KIRIM RSM': '', 'ACC RSM': '2026-09-17', KETERANGAN: 'LAYOUT ACC', 'CABANG INPUT': '2026-09-28', 'APPROVE HO': '2026-09-29', 'TGL TRANSFER': '2026-10-05', KETERANGAN2: '' },
+      { TOKO: 'FT3B', NAMA: 'REJOSARI', AS: 'STO', AM: 'MSA', DUPLIKAT: '', PCE: '', MBF: '', 'COCA COLA': '', 'JML ATM': '', 'NAMA ATM': '', MTOY: '', RGIFT: '', SDP: '', 'OPEN FLAG SOSIS': '', 'CLOSE FLAG SIOMAY': '', 'CLOSE FLAG BUAH LOKAL': '', SDN: '', 'SDS-FRC': '', 'SDS-REG': '', 'EMAIL PROJECT': '', 'NOTULEN FRCSEE': '', 'TGL USULAN': '', 'NAMA ATM__2': '', 'ESTIMASI MASUK': '', PENGUSUL: '', USULAN: '', LAMPIRAN: '', 'TGL USULAN__2': '', DRAFTER: 'ZAKI', 'TGL GAMBAR': '', 'CEK DEV SPV': '', 'DEV MGR': '', 'FRC MGR': '', 'MASUK DBM / BM': '', 'ACC BM': '', 'KIRIM RSM': '', 'ACC RSM': '', KETERANGAN: 'LAYOUT ACC', 'CABANG INPUT': '2026-09-28', 'APPROVE HO': '2026-09-29', 'TGL TRANSFER': '2026-10-05', KETERANGAN2: '' },
+      { TOKO: 'FPS7', NAMA: 'SOKOBANAH', AS: 'HRI', AM: 'NEX', DUPLIKAT: '', PCE: '', MBF: '', 'COCA COLA': '', 'JML ATM': '', 'NAMA ATM': '', MTOY: '', RGIFT: '', SDP: '', 'OPEN FLAG SOSIS': '', 'CLOSE FLAG SIOMAY': '', 'CLOSE FLAG BUAH LOKAL': '', SDN: '', 'SDS-FRC': '', 'SDS-REG': '', 'EMAIL PROJECT': '', 'NOTULEN FRCSEE': '', 'TGL USULAN': '', 'NAMA ATM__2': '', 'ESTIMASI MASUK': '', PENGUSUL: '', USULAN: '', LAMPIRAN: '', 'TGL USULAN__2': '', DRAFTER: 'ZAKI', 'TGL GAMBAR': '', 'CEK DEV SPV': '', 'DEV MGR': '', 'FRC MGR': '', 'MASUK DBM / BM': '', 'ACC BM': '', 'KIRIM RSM': '', 'ACC RSM': '2026-09-08', KETERANGAN: 'LAYOUT ACC', 'CABANG INPUT': '2026-09-28', 'APPROVE HO': '2026-09-29', 'TGL TRANSFER': '2026-10-05', KETERANGAN2: '' }
+    ];
+
+    // Kode Google Apps Script (Code.gs) DINAMIS (tahan insert kolom)
+    const CODE_GS_TEMPLATE = `const SPREADSHEET_ID = '1IGav278E50gKnncZNLHmycGSeIfx8jCHbj5Un0zNiI4';
+const SHEET_NAME = 'TOKO';
+const USER_SHEET_NAME = 'USER';
+const LOG_SHEET_NAME = 'Log_Aktivitas';
+const HEADER_GROUP_ROW = 1; // Baris 1: Grup Header (PROGRES LAYOUT, DT3, dll)
+const HEADER_NAME_ROW  = 2; // Baris 2: Nama Kolom
+const HEADER_TYPE_ROW  = 3; // Baris 3: Tipe Input (INPUT TGL, PILIH, INPUT)
+const DATA_START_ROW   = 4; // Baris 4+: Data Toko
+
+const EDITABLE_GROUPS = ['PROGRES LAYOUT', 'DT3', 'KETERANGAN2', 'LAINNYA'];
+
+function formatCellValue(val) {
+  if (val === null || val === undefined || val === '') return '';
+  if (val instanceof Date && !isNaN(val.getTime())) {
+    return Utilities.formatDate(val, 'Asia/Jakarta', 'yyyy-MM-dd');
+  }
+  return String(val).trim();
+}
+
+function buildDynamicSchema(sheet) {
+  const lastCol = sheet.getLastColumn();
+  if (lastCol < 1) return [];
+  const headerVals = sheet.getRange(1, 1, 3, lastCol).getValues();
+  const row1 = headerVals[0]; // Grup
+  const row2 = headerVals[1]; // Nama Kolom
+  const row3 = headerVals[2]; // Tipe Input
+
+  const schema = [];
+  const keyCount = {};
+  let activeGroup = 'IDENTITAS';
+  let editableStarted = false;
+
+  for (let c = 0; c < lastCol; c++) {
+    const rawGroup = String(row1[c] || '').trim();
+    const rawLabel = String(row2[c] || '').trim();
+    const rawType  = String(row3[c] || '').trim();
+
+    if (rawGroup) activeGroup = rawGroup.toUpperCase();
+    const isSpacer = !rawLabel && !rawGroup && c > 0;
+
+    // Buat key unik jika ada nama kolom kembar (mis. TGL USULAN, NAMA ATM)
+    let baseKey = rawLabel ? rawLabel.toUpperCase() : ('COL_' + (c + 1));
+    keyCount[baseKey] = (keyCount[baseKey] || 0) + 1;
+    const uniqueKey = keyCount[baseKey] > 1 ? (baseKey + '__' + keyCount[baseKey]) : baseKey;
+
+    if (EDITABLE_GROUPS.some(g => activeGroup.indexOf(g) !== -1)) {
+      editableStarted = true;
     }
-    function filterApps() {
-      var q = document.getElementById('q').value.toLowerCase().trim();
-      var cards = document.querySelectorAll('.card');
-      var shown = 0;
-      for (var i = 0; i < cards.length; i++) {
-        var c = cards[i];
-        var matchCat = (currentCat === 'all') || (c.getAttribute('data-category') === currentCat);
-        var matchText = !q || (c.getAttribute('data-search').indexOf(q) !== -1);
-        if (matchCat && matchText) {
-          c.style.display = 'flex';
-          shown++;
-        } else {
-          c.style.display = 'none';
+
+    const isEditable = editableStarted && !isSpacer && !!rawLabel;
+
+    schema.push({
+      key: uniqueKey,
+      group: isSpacer ? '' : activeGroup,
+      label: rawLabel || ('Kolom ' + (c + 1)),
+      type: rawType.toUpperCase(),
+      editable: isEditable,
+      colIndex: c + 1,
+      isSpacer: isSpacer
+    });
+  }
+  return schema;
+}
+
+function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName(SHEET_NAME) || ss.getSheets()[0];
+    const schema = buildDynamicSchema(sheet);
+    const lastRow = sheet.getLastRow();
+    const lastCol = sheet.getLastColumn();
+    const rows = [];
+
+    if (lastRow >= DATA_START_ROW && lastCol >= 1) {
+      const count = lastRow - DATA_START_ROW + 1;
+      const values = sheet.getRange(DATA_START_ROW, 1, count, lastCol).getValues();
+      for (let i = 0; i < count; i++) {
+        const toko = String(values[i][0] || '').trim();
+        if (!toko) continue;
+        const obj = { _rowNumber: DATA_START_ROW + i };
+        for (let c = 0; c < schema.length; c++) {
+          obj[schema[c].key] = formatCellValue(values[i][c]);
+        }
+        rows.push(obj);
+      }
+    }
+    // Baca sheet USER (A: NIK, B: NAMA, C: PASS, D: ROLE)
+    const users = [];
+    const userSheet = ss.getSheetByName(USER_SHEET_NAME);
+    if (userSheet && userSheet.getLastRow() >= 2) {
+      const uVals = userSheet.getRange(2, 1, userSheet.getLastRow() - 1, 4).getValues();
+      uVals.forEach(r => {
+        if (String(r[0] || '').trim()) {
+          users.push({
+            user: String(r[0]).trim(),
+            nama: String(r[1] || '').trim(),
+            password: String(r[2] || '').trim(),
+            role: String(r[3] || 'USER').trim().toUpperCase()
+          });
+        }
+      });
+    }
+
+    return jsonOut({ status: 'ok', schema: schema, rows: rows, users: users });
+  } catch (err) {
+    return jsonOut({ status: 'error', message: err.toString() });
+  }
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents || '{}');
+    const ss = SpreadsheetApp.openById(payload.spreadsheetId || SPREADSHEET_ID);
+    const sheet = ss.getSheetByName(payload.sheetName || SHEET_NAME) || ss.getSheets()[0];
+    const lastRow = sheet.getLastRow();
+    if (lastRow < DATA_START_ROW) {
+      return jsonOut({ status: 'error', message: 'Tidak ada data toko di sheet.' });
+    }
+
+    // Bangun peta nama header -> indeks kolom (1-based) secara dinamis
+    const schema = buildDynamicSchema(sheet);
+    const keyToCol = {};
+    schema.forEach(col => {
+      if (col.editable) keyToCol[col.key] = col.colIndex;
+    });
+
+    // Cari baris berdasarkan kode TOKO (kolom A)
+    const count = lastRow - DATA_START_ROW + 1;
+    const tokoValues = sheet.getRange(DATA_START_ROW, 1, count, 1).getValues();
+    const tokoToRow = {};
+    for (let i = 0; i < tokoValues.length; i++) {
+      const code = String(tokoValues[i][0] || '').trim().toUpperCase();
+      if (code) tokoToRow[code] = DATA_START_ROW + i;
+    }
+
+    const changedCodes = [];
+    (payload.updates || []).forEach(item => {
+      const code = String(item.toko || '').trim().toUpperCase();
+      const targetRow = tokoToRow[code];
+      if (!targetRow || !item.changes) return;
+
+      let rowTouched = false;
+      Object.keys(item.changes).forEach(key => {
+        const targetCol = keyToCol[key];
+        if (targetCol) {
+          sheet.getRange(targetRow, targetCol).setValue(item.changes[key]);
+          rowTouched = true;
+        }
+      });
+      if (rowTouched) changedCodes.push(code);
+    });
+
+    SpreadsheetApp.flush();
+
+    // Catat ke Log_Aktivitas dengan waktu WIB
+    let logSheet = ss.getSheetByName(LOG_SHEET_NAME);
+    if (!logSheet) logSheet = ss.insertSheet(LOG_SHEET_NAME);
+    if (logSheet.getLastRow() === 0) {
+      logSheet.appendRow(['Waktu (WIB)', 'User', 'Role', 'Jumlah Toko Diubah', 'Daftar Kode Toko']);
+    }
+    const waktuWib = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'dd/MM/yyyy HH:mm:ss');
+    logSheet.appendRow([
+      waktuWib,
+      (payload.user && payload.user.user) || 'unknown',
+      (payload.user && payload.user.role) || 'USER',
+      changedCodes.length,
+      changedCodes.join(', ')
+    ]);
+
+    return jsonOut({ status: 'ok', updated: changedCodes.length, updatedAt: waktuWib });
+  } catch (err) {
+    return jsonOut({ status: 'error', message: err.toString() });
+  }
+}
+
+function jsonOut(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    /*************************************************************************
+     * STATE APLIKASI
+     *************************************************************************/
+    const state = {
+      config: {
+        webappUrl: DEFAULT_WEBAPP_URL,
+        spreadsheetId: DEFAULT_SPREADSHEET_ID,
+        sheetName: DEFAULT_SHEET_NAME
+      },
+      users: [...DEFAULT_USERS],
+      currentUser: null,
+      schema: [...DEFAULT_SCHEMA],
+      rows: [],
+      originalMap: {},
+      dirtySet: new Set(),
+      activeEditToko: null
+    };
+
+    /*************************************************************************
+     * UTILITAS SKEMA, UI & PENYIMPANAN LOKAL
+     *************************************************************************/
+    function getEditableSchema() {
+      return state.schema.filter(col => col.editable && String(col.label || '').trim() !== '.');
+    }
+
+    function getReadOnlySchema() {
+      return state.schema.filter(col => !col.editable);
+    }
+
+    function formatDisplayDate(val, isDateCol = false) {
+      const s = String(val ?? '').trim();
+      if (!s || s === '-') return s;
+      // Jika sudah berformat YYYY-MM-DD
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      // Jika berupa string tanggal panjang JS seperti "Wed Sep 23 2026 00:00:00 GMT+0700..."
+      if (isDateCol || s.includes('GMT+') || s.includes('Western Indonesia Time')) {
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) {
+          const yyyy = d.getFullYear();
+          const mm = String(d.getMonth() + 1).padStart(2, '0');
+          const dd = String(d.getDate()).padStart(2, '0');
+          return `${yyyy}-${mm}-${dd}`;
         }
       }
-      document.getElementById('empty').style.display = (shown === 0) ? 'block' : 'none';
+      return s;
     }
+
+    function getGroupStyle(groupName) {
+      const g = String(groupName || '').toUpperCase();
+      if (g.includes('PROGRES LAYOUT')) return 'bg-layoutBlue text-slate-900';
+      if (g.includes('DT3') || g.includes('KETERANGAN2') || g.includes('LAINNYA')) return 'bg-dtGreen text-slate-900';
+      if (g.includes('PROYEK')) return 'bg-indigo-50 text-indigo-900';
+      if (g.includes('TERIMA INFO')) return 'bg-sky-50 text-sky-900';
+      if (g.includes('USULAN MASUK ATM')) return 'bg-amber-50 text-amber-900';
+      if (g.includes('USULAN')) return 'bg-purple-50 text-purple-900';
+      if (!g) return 'bg-slate-200 text-slate-400';
+      return 'bg-slate-100 text-slate-800';
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-red-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        info: 'bg-slate-800 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function cloneRows(list) {
+      return list.map(item => ({ ...item }));
+    }
+
+    function pickEditable(row) {
+      const obj = {};
+      getEditableSchema().forEach(col => {
+        obj[col.key] = String(row[col.key] ?? '').trim();
+      });
+      return obj;
+    }
+
+    function getTokoCode(row) {
+      return String(row.TOKO ?? row.toko ?? '').trim();
+    }
+
+    function snapshotOriginals() {
+      state.originalMap = {};
+      state.rows.forEach(r => {
+        state.originalMap[getTokoCode(r)] = JSON.stringify(pickEditable(r));
+      });
+      state.dirtySet.clear();
+    }
+
+    function saveLocalData() {
+      try {
+        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify({
+          schema: state.schema,
+          rows: state.rows,
+          users: state.users
+        }));
+      } catch (e) {
+        console.warn('Gagal menyimpan cadangan lokal:', e);
+      }
+    }
+
+    function loadLocalState() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem(STORAGE_KEY_CONFIG) || 'null');
+        if (cfg) {
+          state.config.webappUrl = (cfg.webappUrl || '').trim() || DEFAULT_WEBAPP_URL;
+          state.config.spreadsheetId = cfg.spreadsheetId || DEFAULT_SPREADSHEET_ID;
+          state.config.sheetName = cfg.sheetName || DEFAULT_SHEET_NAME;
+        } else {
+          state.config.webappUrl = DEFAULT_WEBAPP_URL;
+        }
+      } catch (e) {
+        state.config.webappUrl = DEFAULT_WEBAPP_URL;
+      }
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA) || 'null');
+        if (saved && Array.isArray(saved.rows) && saved.rows.length > 0) {
+          if (Array.isArray(saved.schema) && saved.schema.length > 0) {
+            state.schema = saved.schema;
+          }
+          state.rows = saved.rows;
+          if (Array.isArray(saved.users) && saved.users.length > 0) {
+            state.users = saved.users;
+          }
+        } else {
+          state.schema = [...DEFAULT_SCHEMA];
+          state.rows = cloneRows(SAMPLE_ROWS);
+        }
+      } catch (e) {
+        state.schema = [...DEFAULT_SCHEMA];
+        state.rows = cloneRows(SAMPLE_ROWS);
+      }
+
+      snapshotOriginals();
+      document.getElementById('webappUrlInput').value = state.config.webappUrl;
+      document.getElementById('spreadsheetIdInput').value = state.config.spreadsheetId;
+      document.getElementById('sheetNameInput').value = state.config.sheetName;
+      updateConnectionBadge();
+    }
+
+    function updateConnectionBadge(mode) {
+      const badge = document.getElementById('connBadge');
+      if (mode === 'live' || (!mode && state.config.webappUrl)) {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Siap Sinkron';
+      } else {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Mode Lokal';
+      }
+    }
+
+    /*************************************************************************
+     * SINKRONISASI GOOGLE SHEETS (doGet & doPost DINAMIS)
+     *************************************************************************/
+    async function loadFromGoogleSheets(silent = false) {
+      const url = (state.config.webappUrl || '').trim();
+      if (!url) {
+        if (!silent) showToast('Masukkan URL Web App Apps Script terlebih dahulu.', 'warning');
+        return false;
+      }
+      const btn = document.getElementById('loadSheetBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Memuat...'; }
+
+      try {
+        const res = await fetch(url, { method: 'GET' });
+        const json = await res.json();
+        if (json.status === 'ok' && Array.isArray(json.rows)) {
+          if (Array.isArray(json.schema) && json.schema.length > 0) {
+            state.schema = json.schema;
+          }
+          state.rows = json.rows;
+          if (Array.isArray(json.users) && json.users.length > 0) {
+            state.users = json.users;
+          }
+          snapshotOriginals();
+          saveLocalData();
+          populateFilterOptions();
+          renderTableHeader();
+          renderTable();
+          updateKPI();
+          updateConnectionBadge('live');
+          if (!silent) showToast(`Berhasil memuat ${state.rows.length} toko & ${state.schema.length} kolom dinamis.`, 'success');
+          return true;
+        } else {
+          throw new Error(json.message || 'Format respons tidak sesuai.');
+        }
+      } catch (err) {
+        if (!silent) showToast(`Gagal memuat dari Sheet: ${err.message}. Menggunakan cadangan lokal.`, 'error');
+        return false;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Muat Data dari Sheet'; }
+      }
+    }
+
+    async function saveToGoogleSheets() {
+      const dirtyCodes = Array.from(state.dirtySet);
+      if (dirtyCodes.length === 0) {
+        showToast('Tidak ada perubahan baru untuk disimpan.', 'info');
+        return;
+      }
+
+      saveLocalData();
+
+      const url = (state.config.webappUrl || '').trim();
+      if (!url) {
+        snapshotOriginals();
+        renderTable();
+        updateKPI();
+        showToast(`${dirtyCodes.length} perubahan tersimpan di Mode Lokal (Browser). Isi URL Apps Script untuk kirim ke Sheet.`, 'warning');
+        return;
+      }
+
+      const updates = state.rows
+        .filter(r => state.dirtySet.has(getTokoCode(r)))
+        .map(r => ({
+          toko: getTokoCode(r),
+          rowNumber: r._rowNumber || null,
+          changes: pickEditable(r)
+        }));
+
+      const saveBtn = document.getElementById('saveBtn');
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<span>Menyimpan...</span>';
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            spreadsheetId: state.config.spreadsheetId,
+            sheetName: state.config.sheetName,
+            user: state.currentUser,
+            updates: updates
+          })
+        });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          snapshotOriginals();
+          saveLocalData();
+          renderTable();
+          updateKPI();
+          showToast(`Berhasil! ${json.updated} toko diperbarui secara dinamis di Google Sheets.`, 'success');
+        } else {
+          throw new Error(json.message || 'Gagal menulis ke Spreadsheet.');
+        }
+      } catch (err) {
+        showToast(`Gagal kirim ke Google Sheets (${err.message}). Data tetap aman di browser.`, 'error');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span>Save</span>`;
+      }
+    }
+
+    /*************************************************************************
+     * FILTER, KPI & RENDER TABEL DINAMIS (A-AC + RINGKASAN + AKSI)
+     *************************************************************************/
+    function populateFilterOptions() {
+      const fill = (id, values, labelAll) => {
+        const sel = document.getElementById(id);
+        const current = sel.value;
+        sel.innerHTML = `<option value="">${labelAll}</option>` +
+          values.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+        if (values.includes(current)) sel.value = current;
+      };
+
+      const uniq = (key) => [...new Set(state.rows.map(r => String(r[key] ?? '').trim()).filter(Boolean))].sort();
+      fill('filterAS', uniq('AS'), 'Semua AS');
+      fill('filterAM', uniq('AM'), 'Semua AM');
+      fill('filterDrafter', uniq('DRAFTER'), 'Semua Drafter');
+      fill('filterKet', uniq('KETERANGAN'), 'Semua Status');
+    }
+
+    function getFilteredRows() {
+      const q = document.getElementById('searchInput').value.trim().toUpperCase();
+      const fAS = document.getElementById('filterAS').value;
+      const fAM = document.getElementById('filterAM').value;
+      const fDr = document.getElementById('filterDrafter').value;
+      const fKet = document.getElementById('filterKet').value;
+
+      return state.rows.filter(r => {
+        const code = getTokoCode(r);
+        const nama = String(r.NAMA ?? '').trim();
+        if (q && !(`${code} ${nama}`.toUpperCase().includes(q))) return false;
+        if (fAS && String(r.AS ?? '').trim() !== fAS) return false;
+        if (fAM && String(r.AM ?? '').trim() !== fAM) return false;
+        if (fDr && String(r.DRAFTER ?? '').trim() !== fDr) return false;
+        if (fKet && String(r.KETERANGAN ?? '').trim() !== fKet) return false;
+        return true;
+      });
+    }
+
+    function updateKPI() {
+      document.getElementById('kpiTotal').textContent = state.rows.length;
+      document.getElementById('kpiAcc').textContent = state.rows.filter(r => String(r.KETERANGAN ?? '').toUpperCase() === 'LAYOUT ACC').length;
+      document.getElementById('kpiTransfer').textContent = state.rows.filter(r => String(r['TGL TRANSFER'] ?? '').trim() !== '').length;
+      document.getElementById('kpiDirty').textContent = state.dirtySet.size;
+      document.getElementById('discardChangesBtn').classList.toggle('hidden', state.dirtySet.size === 0);
+
+      const badge = document.getElementById('schemaInfoBadge');
+      if (badge) {
+        badge.textContent = `${getReadOnlySchema().length} Kolom Info (Dikunci) • ${getEditableSchema().length} Field Form Vertikal`;
+      }
+    }
+
+    function renderTableHeader() {
+      const thead = document.getElementById('tableHead');
+      // Kelompokkan header baris 1 secara berurutan
+      const groups = [];
+      state.schema.forEach(col => {
+        const gLabel = col.isSpacer ? '' : (col.group || 'IDENTITAS');
+        const last = groups[groups.length - 1];
+        if (last && last.name === gLabel && last.isSpacer === !!col.isSpacer) {
+          last.span += 1;
+        } else {
+          groups.push({ name: gLabel, span: 1, isSpacer: !!col.isSpacer });
+        }
+      });
+
+      const groupRowHtml = groups.map(g => {
+        if (g.isSpacer) {
+          return `<th colspan="${g.span}" class="bg-slate-200 border-b border-r border-slate-300 w-3"></th>`;
+        }
+        return `<th colspan="${g.span}" class="${getGroupStyle(g.name)} border-b border-r border-slate-300 px-2 py-2 text-[10px] font-extrabold tracking-wide text-center uppercase whitespace-nowrap">${escapeHtml(g.name)}</th>`;
+      }).join('') + `<th rowspan="2" class="sticky-col-action bg-blue-700 text-white border-b border-l border-blue-800 px-2 py-2 text-[10px] font-extrabold tracking-wide text-center uppercase">AKSI<br/><span class="text-[9px] font-normal text-blue-100">Vertikal</span></th>`;
+
+      const colRowHtml = state.schema.map((col, idx) => {
+        if (col.isSpacer) {
+          return `<th class="bg-slate-200 border-b border-r border-slate-300 min-w-[12px] max-w-[12px]"></th>`;
+        }
+        let stickyCls = '';
+        if (idx === 0) stickyCls = 'sticky-col-1 bg-slate-100';
+        else if (idx === 1) stickyCls = 'sticky-col-2 bg-slate-100';
+        else stickyCls = getGroupStyle(col.group);
+
+        const editableTag = col.editable
+          ? `<span class="block text-[8px] font-semibold text-blue-700 mt-0.5">EDITABLE</span>`
+          : '';
+
+        return `<th class="${stickyCls} border-b border-r border-slate-300 px-2 py-2 text-[10px] font-bold uppercase tracking-tight text-center whitespace-nowrap">${escapeHtml(col.label)}${editableTag}</th>`;
+      }).join('');
+
+      thead.innerHTML = `<tr>${groupRowHtml}</tr><tr>${colRowHtml}</tr>`;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('tableBody');
+      const empty = document.getElementById('emptyState');
+      const filtered = getFilteredRows();
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map(r => {
+        const code = getTokoCode(r);
+        const isDirty = state.dirtySet.has(code);
+
+        const cellsHtml = state.schema.map((col, idx) => {
+          if (col.isSpacer) {
+            return `<td class="bg-slate-100 border-r border-slate-200"></td>`;
+          }
+          const isDateCol = String(col.type || '').toUpperCase().includes('TGL') || String(col.label || '').toUpperCase().includes('TGL');
+          const val = formatDisplayDate(r[col.key], isDateCol);
+          let cls = 'border-r border-slate-200 px-2 py-2 whitespace-nowrap ';
+          if (idx === 0) cls += 'sticky-col-1 bg-white text-center font-mono font-bold text-slate-900';
+          else if (idx === 1) cls += 'sticky-col-2 bg-white font-medium text-slate-800 truncate';
+          else if (col.editable) cls += 'bg-blue-50/15 text-slate-700 text-center';
+          else cls += 'text-slate-600 text-center';
+
+          let displayVal = escapeHtml(val);
+          if (col.key === 'KETERANGAN' && val === 'LAYOUT ACC') {
+            displayVal = `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">${escapeHtml(val)}</span>`;
+          } else if (col.key === 'DRAFTER' && val) {
+            displayVal = `<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-100 text-blue-800">${escapeHtml(val)}</span>`;
+          } else if (!val) {
+            displayVal = `<span class="text-slate-300">-</span>`;
+          }
+
+          return `<td class="${cls}" title="${escapeHtml(val)}">${displayVal}</td>`;
+        }).join('');
+
+        return `
+          <tr data-toko="${escapeHtml(code)}" class="${isDirty ? 'row-dirty' : 'hover:bg-blue-50/40'} transition-colors cursor-pointer">
+            ${cellsHtml}
+            <td class="sticky-col-action bg-white border-l border-slate-200 px-2 py-1.5 text-center">
+              <button type="button" data-open-drawer="${escapeHtml(code)}" class="w-full px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition">
+                Isi Progres
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /*************************************************************************
+     * DRAWER FORM VERTIKAL (KE BAWAH) & DINAMIS
+     *************************************************************************/
+    function openEditDrawer(tokoCode) {
+      const row = state.rows.find(r => getTokoCode(r) === tokoCode);
+      if (!row) return;
+      state.activeEditToko = tokoCode;
+
+      document.getElementById('drawerTokoCode').textContent = tokoCode;
+      document.getElementById('drawerTokoNama').textContent = row.NAMA || '-';
+      document.getElementById('drawerTokoMeta').textContent = `AS: ${row.AS || '-'}  •  AM: ${row.AM || '-'}`;
+
+      // Ringkasan info non-kosong dari kolom A-AC
+      const infoItems = getReadOnlySchema()
+        .filter(c => !c.isSpacer && !['TOKO', 'NAMA', 'AS', 'AM'].includes(c.key))
+        .map(c => ({ label: c.label, val: String(row[c.key] ?? '').trim() }))
+        .filter(x => x.val !== '');
+
+      const summaryEl = document.getElementById('drawerInfoSummary');
+      if (infoItems.length > 0) {
+        summaryEl.innerHTML = `<div class="text-[10px] font-bold uppercase text-slate-500 mb-1.5">Info Kolom A–AC</div>
+          <div class="flex flex-wrap gap-1.5">${infoItems.map(i => `<span class="bg-white border border-slate-200 px-2 py-0.5 rounded-md text-[11px]"><strong class="text-slate-700">${escapeHtml(i.label)}:</strong> ${escapeHtml(i.val)}</span>`).join('')}</div>`;
+      } else {
+        summaryEl.innerHTML = `<span class="text-[11px] text-slate-500">Tidak ada catatan tambahan pada kolom proyek (E–AC).</span>`;
+      }
+
+      // Bangun field vertikal berkelompok berdasarkan grup header baris 1
+      const editableCols = getEditableSchema();
+      const grouped = [];
+      editableCols.forEach(col => {
+        const gName = col.group || 'LAINNYA';
+        let grp = grouped.find(x => x.name === gName);
+        if (!grp) { grp = { name: gName, cols: [] }; grouped.push(grp); }
+        grp.cols.push(col);
+      });
+
+      const form = document.getElementById('drawerForm');
+      form.innerHTML = grouped.map(grp => {
+        const badgeCls = grp.name.includes('PROGRES')
+          ? 'bg-layoutBlue text-slate-900 border-layoutBlueDark'
+          : 'bg-dtGreen text-slate-900 border-dtGreenDark';
+
+        const fieldsHtml = grp.cols.map(col => {
+          const t = String(col.type || '').toUpperCase();
+          const isDateCol = t.includes('TGL') || col.label.toUpperCase().includes('TGL');
+          const val = formatDisplayDate(row[col.key], isDateCol);
+          let inputHtml = '';
+
+          if (isDateCol) {
+            inputHtml = `<input type="date" name="${escapeHtml(col.key)}" value="${escapeHtml(val)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />`;
+          } else if (col.key === 'KETERANGAN') {
+            const opts = [...new Set([...KETERANGAN_OPTIONS, val])].map(opt =>
+              `<option value="${escapeHtml(opt)}" ${val === opt ? 'selected' : ''}>${opt || '— Pilih Status —'}</option>`
+            ).join('');
+            inputHtml = `<select name="${escapeHtml(col.key)}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">${opts}</select>`;
+          } else if (col.key === 'DRAFTER' || t.includes('PILIH')) {
+            inputHtml = `<input type="text" list="drafterOptions" name="${escapeHtml(col.key)}" value="${escapeHtml(val)}" placeholder="Ketik atau pilih ${escapeHtml(col.label)}..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs uppercase text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />`;
+          } else if (col.label.toUpperCase().includes('KETERANGAN')) {
+            inputHtml = `<textarea name="${escapeHtml(col.key)}" rows="2" placeholder="Tulis ${escapeHtml(col.label)}..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">${escapeHtml(val)}</textarea>`;
+          } else {
+            inputHtml = `<input type="text" name="${escapeHtml(col.key)}" value="${escapeHtml(val)}" placeholder="Isi ${escapeHtml(col.label)}..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />`;
+          }
+
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-bold text-slate-700">${escapeHtml(col.label)}</label>
+                ${col.type ? `<span class="text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200">${escapeHtml(col.type)}</span>` : ''}
+              </div>
+              ${inputHtml}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-3">
+            <div class="inline-flex items-center px-2.5 py-1 rounded-lg border text-[11px] font-extrabold tracking-wide uppercase ${badgeCls}">
+              ${escapeHtml(grp.name)}
+            </div>
+            <div class="space-y-3 pl-1">
+              ${fieldsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const drawer = document.getElementById('editDrawer');
+      const panel = document.getElementById('editDrawerPanel');
+      drawer.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        drawer.classList.remove('opacity-0');
+        panel.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeEditDrawer() {
+      const drawer = document.getElementById('editDrawer');
+      const panel = document.getElementById('editDrawerPanel');
+      if (!drawer || !panel) return;
+      drawer.classList.add('opacity-0');
+      panel.classList.add('translate-x-full');
+      setTimeout(() => {
+        drawer.classList.add('hidden');
+        state.activeEditToko = null;
+      }, 220);
+    }
+
+    function applyDrawerChanges(saveNow = false) {
+      const tokoCode = state.activeEditToko;
+      if (!tokoCode) return;
+      const row = state.rows.find(r => getTokoCode(r) === tokoCode);
+      if (!row) return;
+
+      const form = document.getElementById('drawerForm');
+      const formData = new FormData(form);
+      getEditableSchema().forEach(col => {
+        if (formData.has(col.key)) {
+          let val = String(formData.get(col.key) || '').trim();
+          if (col.key === 'DRAFTER') val = val.toUpperCase();
+          row[col.key] = val;
+        }
+      });
+
+      const currentSerialized = JSON.stringify(pickEditable(row));
+      if (state.originalMap[tokoCode] !== currentSerialized) {
+        state.dirtySet.add(tokoCode);
+      } else {
+        state.dirtySet.delete(tokoCode);
+      }
+
+      saveLocalData();
+      populateFilterOptions();
+      renderTable();
+      updateKPI();
+      closeEditDrawer();
+
+      if (saveNow) {
+        saveToGoogleSheets();
+      } else {
+        showToast(`Perubahan toko ${tokoCode} diterapkan ke antrean Save.`, 'info');
+      }
+    }
+
+    function enterApp(userObj) {
+      state.currentUser = userObj;
+      sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(userObj));
+      document.getElementById('activeUserLabel').textContent = userObj.user;
+      document.getElementById('activeRoleLabel').textContent = userObj.role || 'USER';
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+
+      // Kontrol tampilan khusus ADMIN (User biasa tidak perlu melihat konfigurasi & panduan)
+      const isAdmin = String(userObj.role || '').trim().toUpperCase() === 'ADMIN';
+      const connBadge = document.getElementById('connBadge');
+      const openGuideBtn = document.getElementById('openGuideBtn');
+      const adminConfigPanel = document.getElementById('adminConfigPanel');
+      if (connBadge) connBadge.classList.toggle('hidden', !isAdmin);
+      if (openGuideBtn) openGuideBtn.classList.toggle('hidden', !isAdmin);
+      if (adminConfigPanel) adminConfigPanel.classList.toggle('hidden', !isAdmin);
+
+      populateFilterOptions();
+      renderTableHeader();
+      renderTable();
+      updateKPI();
+
+      if (state.config.webappUrl) {
+        loadFromGoogleSheets(true);
+      }
+    }
+
+    // Event listeners & inisialisasi
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLocalState();
+
+      const codePreview = document.getElementById('codeGsPreview');
+      if (codePreview) codePreview.textContent = CODE_GS_TEMPLATE;
+
+      // Cek sesi login aktif
+      try {
+        const sess = JSON.parse(sessionStorage.getItem(STORAGE_KEY_SESSION) || 'null');
+        if (sess && sess.user) enterApp(sess);
+      } catch (e) {}
+
+      // Toggle lihat password
+      const togglePassBtn = document.getElementById('togglePassBtn');
+      const loginPasswordEl = document.getElementById('loginPassword');
+      if (togglePassBtn && loginPasswordEl) {
+        togglePassBtn.addEventListener('click', () => {
+          loginPasswordEl.type = loginPasswordEl.type === 'password' ? 'text' : 'password';
+        });
+      }
+
+      // Login (prioritas ambil data terbaru dari sheet USER jika URL Apps Script sudah diisi)
+      const loginForm = document.getElementById('loginForm');
+      if (loginForm) {
+        loginForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const u = document.getElementById('loginUser').value.trim();
+          const p = document.getElementById('loginPassword').value.trim();
+          const errEl = document.getElementById('loginError');
+          const submitBtn = document.getElementById('loginSubmitBtn');
+          errEl.classList.add('hidden');
+
+          if (state.config.webappUrl) {
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Memverifikasi sheet USER...'; }
+            await loadFromGoogleSheets(true);
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Masuk ke Aplikasi'; }
+          }
+
+          const matchedNik = state.users.find(x => {
+            const xUser = String(x.user ?? x.nik ?? x.NIK ?? '').trim().toLowerCase();
+            return xUser === u.toLowerCase();
+          });
+
+          const found = state.users.find(x => {
+            const xUser = String(x.user ?? x.nik ?? x.NIK ?? '').trim().toLowerCase();
+            const xPass = String(x.password ?? x.pass ?? x.PASS ?? '').trim();
+            return xUser === u.toLowerCase() && xPass === p;
+          });
+
+          if (found) {
+            enterApp(found);
+          } else if (matchedNik) {
+            errEl.textContent = 'NIK ditemukan, tetapi PASS tidak cocok. Pastikan Code.gs sudah di-deploy ulang (Versi baru) agar membaca kolom C sebagai PASS.';
+            errEl.classList.remove('hidden');
+          } else {
+            errEl.textContent = state.config.webappUrl
+              ? 'NIK tidak ditemukan di sheet USER (cek kembali angka/spasi atau status Deploy Web App).'
+              : 'NIK atau PASS tidak valid.';
+            errEl.classList.remove('hidden');
+          }
+        });
+      }
+
+      // Logout
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+          sessionStorage.removeItem(STORAGE_KEY_SESSION);
+          state.currentUser = null;
+          document.getElementById('mainApp').classList.add('hidden');
+          document.getElementById('loginScreen').classList.remove('hidden');
+        });
+      }
+
+      // Simpan Konfigurasi & Muat Data
+      const saveConfigBtn = document.getElementById('saveConfigBtn');
+      if (saveConfigBtn) {
+        saveConfigBtn.addEventListener('click', () => {
+          state.config.webappUrl = document.getElementById('webappUrlInput').value.trim();
+          state.config.spreadsheetId = document.getElementById('spreadsheetIdInput').value.trim() || DEFAULT_SPREADSHEET_ID;
+          state.config.sheetName = document.getElementById('sheetNameInput').value.trim() || DEFAULT_SHEET_NAME;
+          localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(state.config));
+          updateConnectionBadge();
+          showToast('Konfigurasi koneksi berhasil disimpan.', 'success');
+        });
+      }
+
+      const loadSheetBtn = document.getElementById('loadSheetBtn');
+      if (loadSheetBtn) loadSheetBtn.addEventListener('click', () => loadFromGoogleSheets(false));
+
+      const saveBtn = document.getElementById('saveBtn');
+      if (saveBtn) saveBtn.addEventListener('click', saveToGoogleSheets);
+
+      // Modal Panduan & Code.gs
+      const guideModal = document.getElementById('guideModal');
+      const openGuideBtn = document.getElementById('openGuideBtn');
+      const closeGuideBtn = document.getElementById('closeGuideBtn');
+      const copyCodeGsBtn = document.getElementById('copyCodeGsBtn');
+      if (openGuideBtn && guideModal) openGuideBtn.addEventListener('click', () => guideModal.classList.remove('hidden'));
+      if (closeGuideBtn && guideModal) closeGuideBtn.addEventListener('click', () => guideModal.classList.add('hidden'));
+      if (copyCodeGsBtn) {
+        copyCodeGsBtn.addEventListener('click', () => {
+          const ta = document.createElement('textarea');
+          ta.value = CODE_GS_TEMPLATE;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('Kode Code.gs dinamis berhasil disalin!', 'success');
+        });
+      }
+
+      // Batal Ubah
+      const discardBtn = document.getElementById('discardChangesBtn');
+      if (discardBtn) {
+        discardBtn.addEventListener('click', () => {
+          state.rows.forEach(r => {
+            const code = getTokoCode(r);
+            const orig = JSON.parse(state.originalMap[code] || '{}');
+            getEditableSchema().forEach(col => { r[col.key] = orig[col.key] || ''; });
+          });
+          state.dirtySet.clear();
+          saveLocalData();
+          renderTable();
+          updateKPI();
+          showToast('Perubahan belum tersimpan dibatalkan.', 'info');
+        });
+      }
+
+      // Klik baris atau tombol "Isi Progres" untuk membuka Drawer Form Vertikal
+      const tableBodyEl = document.getElementById('tableBody');
+      if (tableBodyEl) {
+        tableBodyEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-open-drawer]');
+          if (btn) {
+            openEditDrawer(btn.dataset.openDrawer);
+            return;
+          }
+          const tr = e.target.closest('tr[data-toko]');
+          if (tr) {
+            openEditDrawer(tr.dataset.toko);
+          }
+        });
+      }
+
+      // Event Drawer Vertikal
+      const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+      if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeEditDrawer);
+
+      const drawerCancelBtn = document.getElementById('drawerCancelBtn');
+      if (drawerCancelBtn) drawerCancelBtn.addEventListener('click', closeEditDrawer);
+
+      const editDrawerEl = document.getElementById('editDrawer');
+      if (editDrawerEl) {
+        editDrawerEl.addEventListener('click', (e) => {
+          if (e.target.id === 'editDrawer') closeEditDrawer();
+        });
+      }
+
+      const drawerApplyBtn = document.getElementById('drawerApplyBtn');
+      if (drawerApplyBtn) drawerApplyBtn.addEventListener('click', () => applyDrawerChanges(false));
+
+      const drawerSaveNowBtn = document.getElementById('drawerSaveNowBtn');
+      if (drawerSaveNowBtn) drawerSaveNowBtn.addEventListener('click', () => applyDrawerChanges(true));
+
+      // Filter & Pencarian
+      ['searchInput', 'filterAS', 'filterAM', 'filterDrafter', 'filterKet'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', renderTable);
+          el.addEventListener('change', renderTable);
+        }
+      });
+    });
   </script>
 </body>
 </html>
