@@ -146,6 +146,34 @@
       margin-bottom: 18px;
     }
     .card h2 { margin: 0 0 14px; font-size: 16px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .toolbar-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1 1 560px;
+      align-items: center;
+    }
+    .toolbar-filters input,
+    .toolbar-filters select {
+      margin-bottom: 0;
+      width: auto;
+      min-width: 160px;
+      flex: 1 1 180px;
+    }
+    .toolbar-meta {
+      font-size: 12px;
+      color: #475569;
+      white-space: nowrap;
+      font-weight: 600;
+    }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; vertical-align: top; }
@@ -166,6 +194,10 @@
       white-space: nowrap;
     }
     th.sticky-col { background: #f8fafc; z-index: 2; cursor: default; }
+    .catatan-cell {
+      max-width: 280px;
+      word-break: break-word;
+    }
     .badge {
       display: inline-block;
       padding: 3px 8px;
@@ -176,6 +208,29 @@
     .st-menunggu { background: #fef3c7; color: #92400e; }
     .st-diproses { background: #dbeafe; color: #1e40af; }
     .st-selesai { background: #dcfce7; color: #166534; }
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+    }
+    .pagination-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .pagination-controls button {
+      width: auto;
+      padding: 7px 12px;
+      font-size: 13px;
+    }
+    .page-info {
+      font-size: 13px;
+      color: #334155;
+      font-weight: 600;
+    }
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -277,6 +332,30 @@
     <!-- Daftar Usulan -->
     <div class="card">
       <h2 id="listTitle">Daftar Usulan</h2>
+
+      <div class="toolbar">
+        <div class="toolbar-filters">
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Cari ID, toko, perihal, pengusul, eksekutor, catatan..."
+            oninput="onFilterChange()"
+          />
+          <select id="statusFilter" onchange="onFilterChange()">
+            <option value="">Semua Status</option>
+            <option value="Menunggu">Menunggu</option>
+            <option value="Diproses">Diproses</option>
+            <option value="Selesai">Selesai</option>
+          </select>
+          <select id="executorFilter" onchange="onFilterChange()" style="display:none;">
+            <option value="">Semua Eksekutor</option>
+            <option value="__UNASSIGNED__">Belum Diambil</option>
+          </select>
+          <button type="button" class="btn-outline btn-sm" onclick="resetFilters()">Reset</button>
+        </div>
+        <div id="resultCount" class="toolbar-meta">0 data</div>
+      </div>
+
       <div class="table-wrap">
         <table>
           <thead>
@@ -299,6 +378,23 @@
           </thead>
           <tbody id="complaintsBody"></tbody>
         </table>
+      </div>
+
+      <div class="pagination">
+        <div class="pagination-controls">
+          <label for="pageSizeSelect" style="margin:0;font-size:12px;">Baris/hal:</label>
+          <select id="pageSizeSelect" onchange="onPageSizeChange()" style="margin:0;width:auto;padding:6px 10px;">
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </div>
+        <div class="pagination-controls">
+          <button id="prevPageBtn" type="button" class="btn-outline" onclick="changePage(-1)">← Prev</button>
+          <span id="pageInfo" class="page-info">Hal 1 / 1</span>
+          <button id="nextPageBtn" type="button" class="btn-outline" onclick="changePage(1)">Next →</button>
+        </div>
       </div>
     </div>
   </div>
@@ -386,6 +482,8 @@
     let activeEditId = null;
     let selectedAttachment = { name: '', mimeType: '', base64: '' };
     let sortState = { key: 'ID', dir: 'desc' };
+    let filterState = { query: '', status: '', executor: '' };
+    let paginationState = { page: 1, pageSize: 10 };
 
     function initBrandLogos() {
       document.querySelectorAll('img.brand-logo').forEach(img => {
@@ -559,6 +657,7 @@
       }
 
       currentUser = found;
+      paginationState.page = 1;
       renderSession();
     }
 
@@ -578,6 +677,7 @@
       currentUser = pendingLoginUser;
       pendingLoginUser = null;
       document.getElementById('loginPwdModal').style.display = 'none';
+      paginationState.page = 1;
       renderSession();
     }
 
@@ -586,10 +686,14 @@
       document.getElementById('loginPwdModal').style.display = 'none';
     }
 
+    function isCurrentUserExecutor() {
+      const roleLower = currentUser ? String(currentUser.Role || '').trim().toLowerCase() : '';
+      return roleLower === 'eksekutor' || roleLower === 'admin';
+    }
+
     function renderSession() {
       if (!currentUser) return;
-      const roleLower = String(currentUser.Role || '').trim().toLowerCase();
-      const isExecutor = (roleLower === 'eksekutor' || roleLower === 'admin');
+      const isExecutor = isCurrentUserExecutor();
 
       document.getElementById('loginView').style.display = 'none';
       document.getElementById('appView').style.display = 'block';
@@ -603,9 +707,101 @@
         ? 'Menu Eksekutor — Daftar Usulan'
         : `Menu Pengusul — Usulan Saya (${currentUser.Nama})`;
 
+      const execFilterEl = document.getElementById('executorFilter');
+      if (execFilterEl) {
+        execFilterEl.style.display = isExecutor ? 'inline-block' : 'none';
+        populateExecutorFilter();
+      }
+
       populateTokoDatalist();
       updateSortIcons();
       renderComplaintsTable(isExecutor);
+    }
+
+    function populateExecutorFilter() {
+      const select = document.getElementById('executorFilter');
+      if (!select) return;
+      const currentVal = select.value;
+      const names = Array.from(new Set(
+        (dbState.complaints || [])
+          .map(c => String(c.Eksekutor || '').trim())
+          .filter(Boolean)
+      )).sort((a, b) => a.localeCompare(b, 'id'));
+
+      select.innerHTML = `
+        <option value="">Semua Eksekutor</option>
+        <option value="__UNASSIGNED__">Belum Diambil</option>
+        ${names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('')}
+      `;
+      select.value = currentVal || '';
+    }
+
+    function onFilterChange() {
+      filterState.query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      filterState.status = document.getElementById('statusFilter')?.value || '';
+      filterState.executor = document.getElementById('executorFilter')?.value || '';
+      paginationState.page = 1;
+      renderComplaintsTable(isCurrentUserExecutor());
+    }
+
+    function resetFilters() {
+      filterState = { query: '', status: '', executor: '' };
+      const qEl = document.getElementById('searchInput');
+      const sEl = document.getElementById('statusFilter');
+      const eEl = document.getElementById('executorFilter');
+      if (qEl) qEl.value = '';
+      if (sEl) sEl.value = '';
+      if (eEl) eEl.value = '';
+      paginationState.page = 1;
+      renderComplaintsTable(isCurrentUserExecutor());
+    }
+
+    function onPageSizeChange() {
+      const val = parseInt(document.getElementById('pageSizeSelect')?.value || '10', 10);
+      paginationState.pageSize = isNaN(val) ? 10 : val;
+      paginationState.page = 1;
+      renderComplaintsTable(isCurrentUserExecutor());
+    }
+
+    function changePage(delta) {
+      paginationState.page = Math.max(1, paginationState.page + delta);
+      renderComplaintsTable(isCurrentUserExecutor());
+    }
+
+    function matchesFilters(item, isExecutor) {
+      if (filterState.status) {
+        const st = String(item.Status || 'Menunggu').trim();
+        if (st !== filterState.status) return false;
+      }
+
+      if (isExecutor && filterState.executor) {
+        const execName = String(item.Eksekutor || '').trim();
+        if (filterState.executor === '__UNASSIGNED__') {
+          if (execName) return false;
+        } else if (execName !== filterState.executor) {
+          return false;
+        }
+      }
+
+      if (filterState.query) {
+        const haystack = [
+          item.ID,
+          item.Toko,
+          extractTokoFromPerihal(item.Perihal),
+          item.Perihal,
+          item.Estimasi_GO,
+          item.Status,
+          item.Pengusul,
+          item.Eksekutor,
+          item.Tanggal_Usulan,
+          item.Tanggal_Diambil,
+          item.Tanggal_Selesai,
+          item.Catatan
+        ].join(' ').toLowerCase();
+        if (!haystack.includes(filterState.query)) return false;
+      }
+
+      return true;
     }
 
     function isOwnedByCurrentUser(item) {
@@ -677,9 +873,7 @@
         sortState.dir = 'asc';
       }
       updateSortIcons();
-      const roleLower = currentUser ? String(currentUser.Role || '').trim().toLowerCase() : '';
-      const isExecutor = (roleLower === 'eksekutor' || roleLower === 'admin');
-      renderComplaintsTable(isExecutor);
+      renderComplaintsTable(isCurrentUserExecutor());
     }
 
     function updateSortIcons() {
@@ -697,7 +891,9 @@
       tbody.innerHTML = '';
 
       const allItems = dbState.complaints || [];
-      const filtered = isExecutor ? allItems.slice() : allItems.filter(isOwnedByCurrentUser);
+      const filtered = allItems
+        .filter(item => isExecutor || isOwnedByCurrentUser(item))
+        .filter(item => matchesFilters(item, isExecutor));
 
       filtered.sort((a, b) => {
         const va = getComparableValue(a, sortState.key);
@@ -711,17 +907,40 @@
         return sortState.dir === 'asc' ? cmp : -cmp;
       });
 
+      const totalItems = filtered.length;
+      const pageSize = paginationState.pageSize;
+      const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+      if (paginationState.page > totalPages) paginationState.page = totalPages;
+
+      const startIdx = (paginationState.page - 1) * pageSize;
+      const pageItems = filtered.slice(startIdx, startIdx + pageSize);
+
+      const countEl = document.getElementById('resultCount');
+      if (countEl) {
+        const showingStart = totalItems === 0 ? 0 : startIdx + 1;
+        const showingEnd = Math.min(totalItems, startIdx + pageItems.length);
+        countEl.textContent = `Menampilkan ${showingStart}-${showingEnd} dari ${totalItems} usulan`;
+      }
+
+      const pageInfoEl = document.getElementById('pageInfo');
+      const prevBtn = document.getElementById('prevPageBtn');
+      const nextBtn = document.getElementById('nextPageBtn');
+      if (pageInfoEl) pageInfoEl.textContent = `Hal ${paginationState.page} / ${totalPages}`;
+      if (prevBtn) prevBtn.disabled = paginationState.page <= 1;
+      if (nextBtn) nextBtn.disabled = paginationState.page >= totalPages;
+
       const colSpan = isExecutor ? 14 : 13;
 
-      if (!filtered.length) {
-        const emptyText = isExecutor
-          ? 'Belum ada data usulan.'
-          : 'Belum ada usulan yang Anda ajukan.';
+      if (!pageItems.length) {
+        const hasFilter = Boolean(filterState.query || filterState.status || filterState.executor);
+        const emptyText = hasFilter
+          ? 'Tidak ada usulan yang cocok dengan filter.'
+          : (isExecutor ? 'Belum ada data usulan.' : 'Belum ada usulan yang Anda ajukan.');
         tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center;">${emptyText}</td></tr>`;
         return;
       }
 
-      filtered.forEach(item => {
+      pageItems.forEach(item => {
         const st = String(item.Status || 'Menunggu');
         const stClass = st === 'Selesai' ? 'st-selesai' : (st === 'Diproses' ? 'st-diproses' : 'st-menunggu');
         const tr = document.createElement('tr');
@@ -753,7 +972,7 @@
           <td>${escapeHtml(item.Eksekutor)}</td>
           <td>${escapeHtml(item.Tanggal_Diambil)}</td>
           <td>${escapeHtml(item.Tanggal_Selesai)}</td>
-          <td>${formatCatatanWithLink(item.Catatan)}</td>
+          <td class="catatan-cell">${formatCatatanWithLink(item.Catatan)}</td>
           ${actionCell}
         `;
         tbody.appendChild(tr);
@@ -819,6 +1038,7 @@
         clearAttachment();
         msgEl.style.color = '#15803d';
         msgEl.textContent = 'Usulan berhasil dikirim.';
+        paginationState.page = 1;
         renderSession();
       } catch (err) {
         msgEl.style.color = '#dc2626';
@@ -976,6 +1196,8 @@
     function logout() {
       currentUser = null;
       pendingLoginUser = null;
+      filterState = { query: '', status: '', executor: '' };
+      paginationState.page = 1;
       clearAttachment();
       document.getElementById('nikInput').value = '';
       document.getElementById('loginError').textContent = '';
