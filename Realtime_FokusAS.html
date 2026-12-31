@@ -333,6 +333,7 @@
           am: t.am,
           target: target,
           sales: sales,
+          origSales: sales, // simpan nilai awal untuk deteksi perubahan
           achive: ex.achive !== undefined ? ex.achive : '',
           achiveNum: target > 0 && sales !== '' ? (toNum(sales) / target) * 100 : 0
         };
@@ -482,11 +483,16 @@
     }
 
     async function submitPerformance() {
+      // hanya kirim baris yang nilai sales-nya berubah dari nilai awal
       const toSend = state.inputRows
-        .filter(r => String(r.sales).trim() !== '')
+        .filter(r => {
+          const cur = String(r.sales).trim();
+          const orig = String(r.origSales ?? '').trim();
+          return cur !== '' && cur !== orig;
+        })
         .map(r => ({ kode: r.kode, sales: r.sales }));
 
-      if (toSend.length === 0) return showToast('Isi minimal 1 nilai Sales sebelum Submit', 'err');
+      if (toSend.length === 0) return showToast('Tidak ada perubahan nilai Sales untuk disubmit', 'err');
 
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
